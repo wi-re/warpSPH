@@ -25,6 +25,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 | Plan | State | Kind | Next step / limitation | Last worked | Last surveyed |
 |---|---|---|---|---|---|
+| [Smoothed particle magnetohydrodynamics](SPMHD_PLAN.md) | Investigation | ambitious | Survey methods and reference codes before selecting a baseline and quantitative cases. | 2026-12-22 | 2026-12-22 |
 | [Forget your memory](DENSITY_MEMORY_PLAN.md) | Shear dataset and first fit complete | ambitious | One-frame Δv fit 99.01%; verified particle-frame equivariance. Cross-frame skill varies by launch. | 2026-12-14 | 2026-12-14 |
 | [Reference dataset for verification and training](REFERENCE_DATASET_PLAN.md) | 1D acoustic and Sod samples verified | ambitious | Review generator run settings before regenerating. Extend the two exact setups to a cross-scheme refinement matrix. | 2026-12-18 | 2026-12-18 |
 | [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | DDT gradients verified on CPU and CUDA. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-19 | 2026-12-14 |
@@ -39,7 +40,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [Coordinated 0.7.1 GitHub checkpoint](RELEASE_0_7_1_PLAN.md) | Published; deployment files checked | practical | Versioned runtime/bundles and local compiler/graph/restart gates retained. Physical site qualification remains separate. | 2026-11-03 | 2026-11-11 |
 | [Particle layout, identity and changing counts](PARTICLE_LAYOUT_PLAN.md) | Fixed-count native support qualified | practical | UID/history/export, Morton ordering and owned-row integration qualified. Changing populations/inlets/outlets remain separate. | 2026-11-03 | 2026-11-11 |
 | [Whole-row neighbour chunks and multi-GPU execution](CHUNKED_NEIGHBORS_MULTI_GPU_PLAN.md) | Local integration qualified | ambitious | Core/main and frontend include paired ownership/layout integration and local Gloo/NCCL checks. Historical scratch evidence relocated to the frontend worktree archive. Native distributed execution and site scaling remain separate. | 2026-12-18 | 2026-11-11 |
-| [Driven compressible turbulence and multiphysics](DRIVEN_TURBULENCE_PLAN.md) | Stage A qualification; later stages planned | ambitious | Stationary/ensemble statistics unqualified. 32³–128³ t4 controls complete; 164³ stops at allocation headroom, no t40 continuation. Infrastructure tracked separately. | 2026-11-12 | 2026-12-03 |
+| [Driven compressible turbulence and multiphysics](DRIVEN_TURBULENCE_PLAN.md) | Stage A qualification; later stages planned | ambitious | Stationary/ensemble statistics unqualified. 32³–128³ t4 controls complete; 164³ stops at allocation headroom, no t40 continuation. Infrastructure tracked separately. | 2026-11-12 | 2026-12-22 |
 | [RICHTMYER_MESHKOV_PLAN.md](RICHTMYER_MESHKOV_PLAN.md) | Frozen by user | ambitious | Qualitative breakup accepted for current scope despite cold/dense mass-loss discrepancy. No further runs or tuning unless reopened. | 2026-10-21 | 2026-11-11 |
 | [WALL_CONTACT_PLAN.md](WALL_CONTACT_PLAN.md) | Historical contact work; delta sticking parked | practical | Later ACSPH D3/D5 controls removed the earlier sloshing blow-up; use current ACSPH source-restored baseline. Contact/circulation limits remain owner-plan questions. | 2026-10-13 | 2026-11-11 |
 | [ACSPH_PLAN.md](ACSPH_PLAN.md) | Restored-source row complete; accuracy differences open | practical | Original Lobovsky and all seven FP32 endpoints complete. TGV pressure and wedge residual-motion caveats remain. Retain particle-wall control for analytic integration. | 2026-11-11 | 2026-12-03 |
@@ -64,6 +65,8 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- On 22 December 2026, the user requested a separate worktree for a literature-first SPH magnetohydrodynamics investigation, implementation, validation and examples.
 
 - On 20 December 2026, the user chose a Core-only 0.8.1 PyPI patch and GitHub fixes for the release workflow failures.
 
