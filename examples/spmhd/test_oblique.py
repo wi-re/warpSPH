@@ -148,7 +148,7 @@ def test_instantaneous_continuum_polarizations(family, direction):
     assert max(abs(value) for key, value in split.items() if key != branch) < 1e-14
 
 
-@pytest.mark.parametrize('coefficient', ['alphaViscosity', 'alphaResistivity'])
+@pytest.mark.parametrize('coefficient', ['alphaViscosity', 'alphaResistivity', 'alphaConductivity'])
 def test_oblique_rejects_explicit_dissipation(coefficient, tmp_path):
     from oblique import runOblique
 

@@ -44,6 +44,7 @@ class SPMHDSystem(BaseSystem):
         from ..modules.spmhd import refreshDensity
         self.adjacency = returnValues[-1][0]
         model = kwargs.get('schemeConfig')
-        refreshDensity(self, kwargs['config'], volumeDensity=model.volumeDensity if model is not None else None)
+        refreshDensity(self, kwargs['config'], volumeDensity=model.volumeDensity if model is not None else None,
+                       volumeExponent=model.volumeExponent if model is not None else 1.)
         return BaseIntegrationSystem.finalize(self, initialState, dt, returnValues,
                                               updateValues, weights, *args, **kwargs)

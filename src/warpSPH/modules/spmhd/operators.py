@@ -16,9 +16,10 @@ from ..density import computeDensities
 class VolumeConstraint(NamedTuple):
     densityScale: torch.Tensor
     weights: torch.Tensor
+    exponent: float = 1.
 
 
-def refreshDensity(system, config, *, volumeDensity=None):
+def refreshDensity(system, config, *, volumeDensity=None, volumeExponent=1.):
     state = system.state
     system.adjacency = buildVerletList(
         state, config.domain, config.verletScale, SupportScheme.SuperSymmetric,
@@ -27,13 +28,15 @@ def refreshDensity(system, config, *, volumeDensity=None):
     if volumeDensity is None:
         state.densities = density
         return None
-    # Scale raw densities by Σw / V*, where w_i=m_i/ρraw_i and V*=Σm/ρmean.
-    # Normalized raw volume weights are also the constrained volume fractions.
+    # With w_i=m_i/ρraw_i and V*=Σm/ρmean, scale raw densities by (Σw / V*)^χ.
+    # A common scaling leaves the normalized volume weights unchanged.
     rawVolume = state.masses / density
     totalVolume = rawVolume.sum()
     densityScale = totalVolume * volumeDensity / state.masses.sum()
+    if volumeExponent != 1.:
+        densityScale = densityScale.pow(volumeExponent)
     state.densities = density * densityScale
-    return VolumeConstraint(densityScale, rawVolume / totalVolume)
+    return VolumeConstraint(densityScale, rawVolume / totalVolume, volumeExponent)
 
 
 def fastBound(state, sound, mu):
@@ -82,8 +85,11 @@ def stressAcceleration(system, config, pressure, mu, *, referencePressure=0.,
         deltaB = b
         magneticPressure = b.square().sum(1) / (2 * mu)
     if volumeConstraint is not None:
-        # Adjoint of subtracting the mean dilation while retaining raw B induction.
-        pressure = pressure - (volumeConstraint.weights * (pressure - magneticPressure)).sum()
+        # Adjoint of subtracting χ times the mean dilation, with raw B induction.
+        meanEffectivePressure = (volumeConstraint.weights * (pressure - magneticPressure)).sum()
+        if volumeConstraint.exponent != 1.:
+            meanEffectivePressure = volumeConstraint.exponent * meanEffectivePressure
+        pressure = pressure - meanEffectivePressure
     isotropic = pressure + magneticPressure
     stress = deltaB[:, :, None] * b[:, None, :config.dim] / mu
     stress.diagonal(dim1=1, dim2=2).sub_(isotropic[:, None])
@@ -118,8 +124,10 @@ def induction(system, config, *, volumeConstraint=None):
     if volumeConstraint is not None:
         rawDivV = divV * volumeConstraint.densityScale
         meanDilation = (volumeConstraint.weights * rawDivV).sum()
-        # Since B=ρq, the global dilation cancels in dB/dt. It only changes
-        # the discrete volume rate, continuity and the corresponding work.
+        if volumeConstraint.exponent != 1.:
+            meanDilation = volumeConstraint.exponent * meanDilation
+        # The weighted dilation is d(log densityScale)/dt. It cancels in
+        # dB/dt = d(ρq)/dt, leaving the raw physical induction law.
         dq = dq * volumeConstraint.densityScale - meanDilation * s.fieldOverDensity
         divV = rawDivV - meanDilation
     return dq, divV

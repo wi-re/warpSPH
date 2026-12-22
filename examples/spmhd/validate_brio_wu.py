@@ -19,6 +19,8 @@ REFERENCE = ('referencePath', 'referencePointCount')
 def load(directory):
     metrics = directory / 'metrics.json'
     row = json.loads(metrics.read_text())
+    if row.get('volumeDensity') is not None:
+        raise ValueError('This control requires ordinary summation density')
     if (row['case'] != 'brio-wu' or row['gamma'] != 2. or row['mu'] != 1.
             or not math.isclose(row['time'], END, rel_tol=0., abs_tol=1e-12)
             or not isinstance(row['steps'], int) or row['steps'] <= 0

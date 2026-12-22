@@ -12,7 +12,8 @@ from ...systems.spmhd import SPMHDUpdate
 def spmhdStep(system, dt, config, schemeConfig, verbose=False):
     s = system.state
     with record_function('[warpSPH] - [SPMHD] summation and EOS'):
-        volume = refreshDensity(system, config, volumeDensity=schemeConfig.volumeDensity)
+        volume = refreshDensity(system, config, volumeDensity=schemeConfig.volumeDensity,
+                                volumeExponent=schemeConfig.volumeExponent)
         _, _, pressure, sound = idealGasEOS(None, s.internalEnergies, None,
                                             s.densities, schemeConfig.gamma)
     with record_function('[warpSPH] - [SPMHD] stress and induction'):

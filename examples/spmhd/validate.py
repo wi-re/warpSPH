@@ -15,6 +15,8 @@ def load(directory, case, nx, *, sigma=None, xi=0.):
     # Older records predate the optional shock operators and imply zero.
     if any(row.get(key, 0.) != 0. for key in ('alphaViscosity', 'alphaResistivity', 'alphaConductivity')):
         raise ValueError(f'{directory}: smooth controls require disabled shock dissipation')
+    if row.get('volumeDensity') is not None:
+        raise ValueError('This control requires ordinary summation density')
     if row.get('referencePressure', 0.) or any(row.get('referenceField', ())):
         raise ValueError(f'{directory}: baseline controls require unshifted stress')
     end = {'alfven': 1., 'divergence': 0.5, 'guide': 0.125, 'sound': 0.125}[case]

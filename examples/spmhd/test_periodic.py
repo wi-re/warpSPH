@@ -148,7 +148,7 @@ def test_nonuniform_correction_has_momentum_and_work_costs():
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='requires CUDA')
-@pytest.mark.parametrize('variant', [None, 'fast', 'transverse', 'reference', 'conduction', 'volume'])
+@pytest.mark.parametrize('variant', [None, 'fast', 'transverse', 'reference', 'conduction', 'volume', 'partial'])
 def test_cuda_stage_replay(variant):
     """Capture only the RHS on a valid list. Reject any deferred stale result."""
     from warpSPHCore.radiusSearch import deferVerletChecks
@@ -157,6 +157,8 @@ def test_cuda_stage_replay(variant):
         model = replace(model, alphaViscosity=1., alphaResistivity=1., resistivitySignal=variant)
     if variant == 'volume':
         model = SPMHDConfig(mu=1.7, volumeDensity=1.)
+    if variant == 'partial':
+        model = SPMHDConfig(mu=1.7, volumeDensity=1., volumeExponent=0.96)
     if variant == 'conduction':
         model = replace(model, alphaConductivity=1.)
     if variant == 'reference':
@@ -304,3 +306,16 @@ def test_reference_stress_directional_autograd():
 
     scale = s.positions.new_tensor(0.02, requires_grad=True)
     assert torch.autograd.gradcheck(force, (scale,), atol=2e-7, rtol=1e-4)
+
+
+def test_volume_variant_cannot_be_mislabeled_as_baseline(tmp_path):
+    from brio_wu import runBrioWu
+    from oblique import runOblique
+    from periodic import runControl
+
+    model = SPMHDConfig(volumeDensity=1.)
+    for run, args in ((runBrioWu, (64, replace(model, gamma=2.))),
+                      (runOblique, ('slow', 32, model)), (runControl, ('alfven', 64, model))):
+        with pytest.raises(ValueError, match='vortex'):
+            run(*args, exportRoot=tmp_path / 'unused')
+    assert not (tmp_path / 'unused').exists()

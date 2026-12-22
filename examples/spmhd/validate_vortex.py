@@ -7,7 +7,7 @@ from pathlib import Path
 from validate_execution import validateExecution
 
 
-MATCH_SETTINGS = ('referencePressure', 'volumeDensity', 'kernel', 'device', 'verletScale')
+MATCH_SETTINGS = ('referencePressure', 'volumeDensity', 'volumeExponent', 'kernel', 'device', 'verletScale')
 
 
 def load(path):
@@ -23,12 +23,15 @@ def load(path):
     # Archived runs used cubic. CPU runs previously omitted device metadata.
     row.setdefault('kernel', 'cubic')
     row.setdefault('volumeDensity', None)
+    row.setdefault('volumeExponent', 1. if row['volumeDensity'] is not None else 0.)
     row.setdefault('device', 'cuda' if row.get('cudaGraph') else 'cpu')
     if row['kernel'] not in ('cubic', 'wendland2'):
         raise ValueError(f'{path} contains an unknown vortex kernel')
     if not math.isfinite(row['verletScale']) or row['verletScale'] < 1.:
         raise ValueError(f'{path} contains an invalid Verlet scale')
-    if row['volumeDensity'] not in (None, 1.) or (row['volumeDensity'] is not None and row['referencePressure']):
+    density, exponent = row['volumeDensity'], row['volumeExponent']
+    if (density not in (None, 1.) or type(exponent) not in (int, float) or not 0. <= exponent <= 1.
+            or (density is None) != (exponent == 0.) or (density is not None and row['referencePressure'])):
         raise ValueError(f'{path} contains invalid fixed-volume or reference-stress settings')
     validateExecution(path, row)
     return row
@@ -47,7 +50,7 @@ def check(message, passed):
 def report(label, row):
     metrics = row['vortex']
     print(f'{label} nx={row["nx"]}, boost={row["boost"]:g}, P0={row["referencePressure"]:g}, '
-          f'{row["kernel"]}, {row["device"]}, Verlet scale {row["verletScale"]:g}, '
+          f'χ={row["volumeExponent"]:g}, {row["kernel"]}, {row["device"]}, Verlet scale {row["verletScale"]:g}, '
           f'{row["steps"]} steps, {row["seconds"]:.3f} s, {row["msPerStep"]:.3f} ms/step')
     for key in ('velocityRMS', 'fieldRMS', 'densityRMS', 'totalPressureRMS', 'peakSwirlRatio',
                 'normalizedDifferenceDivBRMS', 'normalizedSymmetricDivBRMS'):
@@ -62,6 +65,17 @@ def report(label, row):
         print(f'  physical energy change {row["energyChange"]:+.6g}, '
               f'energy–volume pair change {row["energyVolumePairChange"]:+.6g}, '
               f'absolute mean field drift {row["meanFieldDrift"]:.6g}')
+    else:
+        volumes = volumeHistory(row)
+        if len(volumes) >= 2 and all(v is not None for v in volumes):
+            peak = max(abs(v - volumes[0]) for v in volumes)
+            print(f'  volume change {volumes[-1] - volumes[0]:+.6g}, max absolute change {peak:.6g}')
+        else:
+            print('  volume drift unavailable in archived metrics')
+
+
+def volumeHistory(row):
+    return [sample.get('volumeSum') for sample in row.get('history', ())]
 
 
 def gates(label, row, *, profile=True):
@@ -75,8 +89,8 @@ def gates(label, row, *, profile=True):
               and (not row['referencePressure'] or abs(row['shiftedEnergyDrift']) < 1e-5)),
         check(f'{label} absolute momentum drift below 1e-6', 0 <= row['momentumDrift'] < 1e-6),
     ]
-    if row['volumeDensity'] is not None:
-        volumes = [sample.get('volumeSum') for sample in row.get('history', ())]
+    if row['volumeExponent'] == 1.:
+        volumes = volumeHistory(row)
         conserved = (len(volumes) >= 2 and all(v is not None and math.isfinite(v) and v > 0 for v in volumes)
                      and all(abs(v - volumes[0]) < 1e-10 for v in volumes))
         passed.append(check(f'{label} sampled volume changes below 1e-10', conserved))
@@ -92,7 +106,7 @@ def gates(label, row, *, profile=True):
 
 
 def bufferGates(coarse, buffered):
-    settings = ('nx', 'boost', 'referencePressure', 'volumeDensity', 'kernel', 'device', 'dtMax')
+    settings = ('nx', 'boost', 'dtMax', *(key for key in MATCH_SETTINGS if key != 'verletScale'))
     if not sameSettings(coarse, buffered, settings) or buffered['verletScale'] <= coarse['verletScale']:
         raise ValueError('The buffered run must match the coarse vortex with a larger Verlet scale')
     report('Wider Verlet buffer', buffered)

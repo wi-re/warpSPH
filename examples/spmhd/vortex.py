@@ -59,7 +59,8 @@ def vortexBudgetMetrics(common, model):
                 meanFieldDrift=math.dist(initial['meanField'], final['meanField']))
 
 
-def runVortex(nx, model=SPMHDConfig(), *, exportRoot, boost=1., referenceStress='none', fixedVolume=False, dtMax=None,
+def runVortex(nx, model=SPMHDConfig(), *, exportRoot, boost=1., referenceStress='none', fixedVolume=False,
+              volumeExponent=None, dtMax=None,
               kernel='cubic', verletScale=1.2, plot=True, video=True, progress=True, cudaGraph=False,
               velocityAlarmPlotInterval=1, stallProgress=1e-3):
     if boost not in (0., 1.):
@@ -70,14 +71,17 @@ def runVortex(nx, model=SPMHDConfig(), *, exportRoot, boost=1., referenceStress=
     if referenceStress not in ('none', 'gas') or model.usesReferenceStress:
         raise ValueError('Choose none or the unit gas pressure reference through referenceStress')
     if model.volumeDensity is not None:
-        raise ValueError('Select the fixed-volume vortex through fixedVolume')
-    if fixedVolume and referenceStress != 'none':
-        raise ValueError('Choose either fixedVolume or referenceStress for the vortex')
+        raise ValueError('Select the volume constraint through fixedVolume or volumeExponent')
+    if sum((fixedVolume, volumeExponent is not None, referenceStress != 'none')) > 1:
+        raise ValueError('The vortex accepts one of fixedVolume, volumeExponent or referenceStress')
+    if volumeExponent is not None and not 0. < volumeExponent < 1.:
+        raise ValueError('volumeExponent must lie strictly between 0 and 1')
     if kernel not in VORTEX_KERNELS:
         raise ValueError('kernel must be cubic or wendland2')
     device = periodicDevice(dtMax, plot, video, cudaGraph)
-    if fixedVolume:
-        model = replace(model, volumeDensity=1.)
+    exponent = 1. if fixedVolume else volumeExponent
+    if exponent is not None:
+        model = replace(model, volumeDensity=1., volumeExponent=exponent)
     else:
         model = withReference(model, referenceStress, (0., 0., 0.))
     system, config, driver, vortex = vortexSPMHD(
@@ -100,6 +104,7 @@ def runVortex(nx, model=SPMHDConfig(), *, exportRoot, boost=1., referenceStress=
                   tensileCorrection=model.tensileCorrection, cleaningSigma=model.cleaningSigma,
                   alphaViscosity=model.alphaViscosity, alphaResistivity=model.alphaResistivity,
                   alphaConductivity=model.alphaConductivity, volumeDensity=model.volumeDensity,
+                  volumeExponent=0. if exponent is None else exponent,
                   verletScale=config.verletScale, vortex=common['history'][-1])
     result.update(common, **vortexBudgetMetrics(common, model))
     savePeriodic(Path(exportRoot), result, video=video)
@@ -115,11 +120,13 @@ if __name__ == '__main__':
     variant = parser.add_mutually_exclusive_group()
     variant.add_argument('--reference-stress', choices=('none', 'gas'), default='none')
     variant.add_argument('--fixed-volume', action='store_true', help='Constrain the sum of particle volumes')
+    variant.add_argument('--volume-exponent', type=float, help='Partial volume constraint with 0 < χ < 1')
     parser.add_argument('--dt-max', type=float, help='Additional timestep cap in box units')
     parser.add_argument('--cuda-graph', action='store_true', help='Replay whole RK4 steps on CUDA')
     parser.add_argument('--export-root', type=Path, required=True, help='New directory for this run')
     args = parser.parse_args()
     runVortex(args.nx, exportRoot=args.export_root, boost=args.boost, referenceStress=args.reference_stress,
-              fixedVolume=args.fixed_volume, dtMax=args.dt_max, kernel=args.kernel, verletScale=args.verlet_scale,
+              fixedVolume=args.fixed_volume, volumeExponent=args.volume_exponent, dtMax=args.dt_max,
+              kernel=args.kernel, verletScale=args.verlet_scale,
               cudaGraph=args.cuda_graph, plot=True, video=True, progress=True,
               velocityAlarmPlotInterval=1, stallProgress=1e-3)

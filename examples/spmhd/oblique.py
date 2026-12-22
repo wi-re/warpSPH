@@ -46,7 +46,9 @@ def waveMetrics(system, mode, model):
 def runOblique(family, nx, model, *, exportRoot, dtMax=None, periods=1.,
                plot=True, video=True, progress=True, cudaGraph=False, referenceStress='none',
                velocityAlarmPlotInterval=1, stallProgress=1e-3):
-    if model.alphaViscosity or model.alphaResistivity or getattr(model, 'alphaConductivity', 0):
+    if model.volumeDensity is not None:
+        raise ValueError('Use the vortex example for the volume constraint')
+    if model.alphaViscosity or model.alphaResistivity or model.alphaConductivity:
         raise ValueError('The linear oblique control requires zero viscosity and resistivity coefficients and no conductivity')
     if not math.isfinite(periods) or periods <= 0:
         raise ValueError('periods must be finite and positive')

@@ -212,6 +212,8 @@ class ParticleOrder:
 def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='cubic',
               supportDx=DEFAULT_SUPPORT_DX, plot=True, video=True, progress=True,
               velocityAlarmPlotInterval=1, stallProgress=1e-3):
+    if model.volumeDensity is not None:
+        raise ValueError('Use the vortex example for the volume constraint')
     if video and not plot:
         raise ValueError('Video requires plot=True')
     if model.usesReferenceStress:

@@ -17,6 +17,8 @@ PARITY_LIMIT = 1e-7
 
 def load(path):
     row = json.loads((path / 'metrics.json').read_text())
+    if row.get('volumeDensity') is not None:
+        raise ValueError('This control requires ordinary summation density')
     if (row['case'] not in ('slow', 'fast') or row['dtype'] != 'torch.float64'
             or row['dim'] != 2 or row['plasmaBeta'] != 1 / 8 or row['cleaningSigma'] is not None
             or row.get('alphaViscosity', 0.) != 0. or row.get('alphaResistivity', 0.) != 0.

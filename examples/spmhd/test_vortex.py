@@ -155,7 +155,7 @@ def savedVortex(root, nx, **overrides):
 
 def test_vortex_validator_accepts_archived_cubic_metrics(tmp_path):
     baseline = savedVortex(tmp_path / 'baseline', 64)
-    refined = savedVortex(tmp_path / 'refined', 128, kernel='cubic', device='cpu')
+    refined = savedVortex(tmp_path / 'refined', 128, kernel='cubic', device='cpu', volumeExponent=0.)
     assert validate(baseline, refined)
 
 
@@ -222,9 +222,16 @@ def test_fixed_volume_preserves_vortex_startup(kernel):
     assert math.isclose(ordinary['volumeSum'], expected, abs_tol=tolerance, rel_tol=0.)
 
 
-def test_vortex_runner_selects_fixed_volume(monkeypatch, tmp_path):
+@pytest.mark.parametrize(('options', 'density', 'exponent'), (
+    ({}, None, 0.),
+    ({'fixedVolume': True}, 1., 1.),
+    ({'volumeExponent': 0.96, 'kernel': 'wendland2'}, 1., 0.96),
+))
+def test_vortex_runner_selects_volume_mode(monkeypatch, tmp_path, options, density, exponent):
     def recordStartup(system, config, _driver, model, *, sample, **kwargs):
-        assert model.volumeDensity == 1.
+        assert model.volumeDensity == density
+        if density is not None:
+            assert model.volumeExponent == exponent
         metrics = sample(system, 0.)
         state = system.state
         totals = dict(total=2., meanField=[0., 0., 0.])
@@ -233,16 +240,29 @@ def test_vortex_runner_selects_fixed_volume(monkeypatch, tmp_path):
 
     monkeypatch.setattr('vortex.runPeriodic', recordStartup)
     monkeypatch.setattr('vortex.savePeriodic', lambda *args, **kwargs: None)
-    result = runVortex(16, exportRoot=tmp_path, fixedVolume=True, plot=False, video=False)
-    assert result['volumeDensity'] == 1.
+    result = runVortex(16, exportRoot=tmp_path, plot=False, video=False, **options)
+    assert result['volumeDensity'] == density
+    assert result['volumeExponent'] == exponent
     assert result['maxVolumeChange'] == result['meanFieldDrift'] == 0.
 
 
 def test_vortex_rejects_mixed_volume_and_pressure_reference(tmp_path):
-    with pytest.raises(ValueError, match='either fixedVolume or referenceStress'):
+    with pytest.raises(ValueError, match='one of fixedVolume, volumeExponent or referenceStress'):
         runVortex(16, exportRoot=tmp_path, fixedVolume=True, referenceStress='gas', plot=False, video=False)
     with pytest.raises(ValueError, match='volumeDensity to be 1 or None'):
         vortexSPMHD(16, model=SPMHDConfig(volumeDensity=2.))
+
+
+@pytest.mark.parametrize('exponent', (-0.2, 0., 1., 1.2, float('nan'), float('inf')))
+def test_vortex_rejects_out_of_range_volume_exponents(tmp_path, exponent):
+    with pytest.raises(ValueError, match='volumeExponent must lie strictly between 0 and 1'):
+        runVortex(16, exportRoot=tmp_path, volumeExponent=exponent, plot=False, video=False)
+
+
+@pytest.mark.parametrize('option', ({'fixedVolume': True}, {'referenceStress': 'gas'}))
+def test_vortex_partial_volume_is_exclusive(tmp_path, option):
+    with pytest.raises(ValueError, match='one of fixedVolume, volumeExponent or referenceStress'):
+        runVortex(16, exportRoot=tmp_path, volumeExponent=0.96, plot=False, video=False, **option)
 
 
 def test_vortex_reports_energy_volume_pair_and_mean_field_change():
@@ -255,19 +275,50 @@ def test_vortex_reports_energy_volume_pair_and_mean_field_change():
                                        meanFieldDrift=0.5))
 
 
-@pytest.mark.parametrize(('incursion', 'expected'), ((1e-11, True), (2e-10, False)))
-def test_vortex_validation_checks_saved_fixed_volume_history(tmp_path, incursion, expected):
+@pytest.mark.parametrize(('exponent', 'incursion', 'expected'), (
+    (None, 1e-11, True), (None, 2e-10, False), (1., 2e-10, False), (0.96, 0.002, True),
+))
+def test_vortex_validation_checks_full_projection_volume_history(tmp_path, capsys, exponent, incursion, expected):
     endpoints = [dict(volumeSum=1., time=0.), dict(volumeSum=1., time=1.)]
-    coarse = savedVortex(tmp_path / 'coarse', 64, volumeDensity=1., history=endpoints)
-    fine = savedVortex(tmp_path / 'fine', 128, volumeDensity=1.,
-                       history=[endpoints[0], dict(volumeSum=1. + incursion, time=0.5), endpoints[1]])
+    settings = dict(volumeDensity=1.)
+    if exponent is not None:
+        settings['volumeExponent'] = exponent
+    archived = dict(volumeDensity=1.) if exponent == 1. else settings
+    coarse = savedVortex(tmp_path / 'coarse', 64, history=endpoints, **archived)
+    fine = savedVortex(tmp_path / 'fine', 128,
+                       history=[endpoints[0], dict(volumeSum=1. + incursion, time=0.5), endpoints[1]],
+                       **settings)
     assert validate(coarse, fine) is expected
+    report = capsys.readouterr().out
+    assert 'max absolute change' in report
+    if exponent == 0.96:
+        assert 'χ=0.96' in report
+        assert 'sampled volume changes below 1e-10' not in report
 
 
 def test_vortex_validation_rejects_fixed_volume_with_reference(tmp_path):
     coarse = savedVortex(tmp_path / 'coarse', 64, volumeDensity=1., referencePressure=1.)
     fine = savedVortex(tmp_path / 'fine', 128, volumeDensity=1., referencePressure=1.)
     with pytest.raises(ValueError, match='fixed-volume or reference-stress'):
+        validate(coarse, fine)
+
+
+def test_vortex_validation_rejects_different_volume_exponents(tmp_path):
+    coarse = savedVortex(tmp_path / 'coarse', 64, volumeDensity=1., volumeExponent=0.96)
+    fine = savedVortex(tmp_path / 'fine', 128, volumeDensity=1., volumeExponent=0.98)
+    with pytest.raises(ValueError, match='same kernel, device, Verlet scale'):
+        validate(coarse, fine)
+
+
+@pytest.mark.parametrize('settings', (
+    {'volumeDensity': None, 'volumeExponent': 0.96},
+    {'volumeDensity': 1., 'volumeExponent': 0.},
+    {'volumeDensity': 1., 'volumeExponent': 1.1},
+))
+def test_vortex_validation_rejects_invalid_volume_exponent_metadata(tmp_path, settings):
+    coarse = savedVortex(tmp_path / 'coarse', 64, **settings)
+    fine = savedVortex(tmp_path / 'fine', 128, **settings)
+    with pytest.raises(ValueError, match='invalid fixed-volume or reference-stress'):
         validate(coarse, fine)
 
 
@@ -305,7 +356,8 @@ def test_vortex_validator_applies_refined_profile_and_volume_gates(tmp_path, cap
 
 @pytest.mark.parametrize('settings', (
     {'nx': 192}, {'boost': 0.}, {'dtMax': 0.001}, {'kernel': 'wendland2'},
-    {'verletScale': 2.}, {'volumeDensity': None}, {'device': 'cuda', 'cudaGraph': graphRecord(500, 250)},
+    {'verletScale': 2.}, {'volumeDensity': None}, {'volumeExponent': 0.96},
+    {'device': 'cuda', 'cudaGraph': graphRecord(500, 250)},
 ))
 def test_vortex_validator_requires_matched_256_refinement(tmp_path, settings):
     coarse, fine, refined = savedFineVortices(tmp_path, **settings)

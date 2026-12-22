@@ -46,6 +46,8 @@ def snapshot(system, config, model):
 def runControl(case, nx, model, *, exportRoot, dtMax=None, plot=True, video=True,
                progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3):
     """CPU-only measurement driver. No runner registration or GPU synchronization."""
+    if model.volumeDensity is not None:
+        raise ValueError('Use the vortex example for the volume constraint')
     from plot import Profiles
 
     if dtMax is not None and (not math.isfinite(dtMax) or dtMax <= 0):

@@ -44,10 +44,12 @@ class VortexFrames:
         state = system.state
         position = state.positions
         vortex = self.vortex
-        if self.model.volumeDensity is not None:
+        if self.model.volumeDensity is None:
+            tag = 'gas reference stress' if self.model.referencePressure else 'unshifted stress'
+        elif self.model.volumeExponent == 1.:
             tag = 'fixed volume'
         else:
-            tag = 'gas reference stress' if self.model.referencePressure else 'unshifted stress'
+            tag = f'volume exponent χ={self.model.volumeExponent:g}'
         self.title.text = f'Compact MHD vortex   |   boost = {vortex.boost:g}   |   {tag}   |   t = {time:.3f}'
 
         points = (position.detach().cpu().numpy() + 0.5) % 1.

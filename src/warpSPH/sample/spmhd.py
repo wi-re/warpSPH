@@ -58,7 +58,7 @@ def periodicSPMHD(case, nx=64, *, dim=1, model=SPMHDConfig(), device='cpu',
         fieldOverDensity=b, cleaning=x.new_zeros(n), kinds=torch.zeros_like(ids),
         materials=torch.zeros_like(ids), UIDs=ids, UIDcounter=n)
     system = SPMHDSystem(state=state, domain=domain)
-    refreshDensity(system, config, volumeDensity=model.volumeDensity)
+    refreshDensity(system, config, volumeDensity=model.volumeDensity, volumeExponent=model.volumeExponent)
     torch.testing.assert_close(state.densities, torch.ones_like(state.densities))
     state.fieldOverDensity = b / state.densities[:, None]
     return system, config, driver
