@@ -84,7 +84,7 @@ def test_reflected_box_preserves_the_discrete_rest_balance(runtime):
                                atol=p0 * budget, rtol=0)
 
 
-def _reflected_density_and_rate(gas, rows):
+def _reflected_density_and_rate(gas, rows, speeds=(0, 0)):
     """Evaluate maple/105_crk_reflected_rate.mpl's fixed-basis sums exactly.
 
     Use the binary inputs of this stage, including its current supports.
@@ -95,11 +95,11 @@ def _reflected_density_and_rate(gas, rows):
         for field in (gas.positions[:, 0], gas.supports, gas.masses, gas.velocities[:, 0])
     ]
     donors = [(j, pos, v[j]) for j, pos in enumerate(x)]
-    for pose, body in zip(gas.bodyPoses, gas.rigidBodies):
+    for pose, body, speed in zip(gas.bodyPoses, gas.rigidBodies, speeds, strict=True):
         endpoints = pose + wp.to_torch(body.discretization.points)[0, :, 0]
         face, outer = map(Fraction, endpoints.tolist())
         lo, hi = sorted((face, outer))
-        donors.extend((j, 2 * face - pos, -v[j]) for j, pos in enumerate(x) if lo <= 2 * face - pos <= hi)
+        donors.extend((j, 2 * face - pos, 2 * Fraction(speed) - v[j]) for j, pos in enumerate(x) if lo <= 2 * face - pos <= hi)
 
     knots = ((1, 1), (Fraction(5, 7), -7), (Fraction(3, 7), 21), (Fraction(1, 7), -35))
 
@@ -177,3 +177,69 @@ def test_periodic_column_has_no_isolated_half_kernel(runtime):
     ctx, system = _column(closedBoxCase, runtime, periodic=True)
     with pytest.raises(NotImplementedError, match='nonperiodic'):
         ctx.stepFunction(system, ctx.config.dt, ctx.config, ctx.schemeConfig)
+
+
+@pytest.mark.parametrize("speed", [1.0, -1.0], ids=["push", "withdraw"])
+def test_reflected_piston_wave_and_work(runtime, speed):
+    """Registered piston at its configured resolution, with an impulsive start."""
+    from warpSPH.cases.compressibleWalls.piston import pistonCase
+
+    spec = CaseSpec(scheme='CRKSPH', params=dict(pistonCase.params, wallRepresentation='reflected',
+                                                 pistonSpeed=speed), **pistonCase.defaults)
+    ctx = prepareContext(pistonCase, spec.merged(device=str(runtime.device), precision=runtime.precision,
+                                                supportMode='KernelMeanSymmetric'))
+    system = pistonCase.buildSystem(ctx)
+    # The runner stores the end time at clock precision after initialization.
+    # The physical face must still bound the original gas lattice.
+    ctx.spec.tLimit = float(torch.tensor(ctx.spec.tLimit, dtype=system.state.positions.dtype))
+    assert pistonCase.diagnostics(ctx, system)['penetrating'] == 0
+    eps = torch.finfo(system.state.positions.dtype).eps
+    # Maple 107. The empty lattice behind the withdrawing piston includes
+    # its full 0.6 travel plus four cells. The other endpoint stays fixed.
+    start = -0.92 if speed > 0 else -0.30
+    pressure = 2.92664852060673 if speed > 0 else 0.273586141714808
+    elapsed = 0.0
+    for index in range(3):
+        before = system.state
+        dt = float(ctx.config.dt)
+        step = ctx.integrator.function(state=system, f=ctx.stepFunction, dt=ctx.config.dt,
+                                       config=ctx.config, schemeConfig=ctx.schemeConfig)
+        assert step.step_status.successful
+        if index == 0:
+            first = step.stages[0]
+            load = first.aux[-1].bodies[:, BodyLoadChannel.pressure, 0]
+            # The O(dx) stencil resolves gas coordinates stored in length
+            # units. Allow coordinate rounding in units of a lattice spacing.
+            lattice_tol = 4 * ctx.spec.nx * eps
+            assert -load[0].item() == pytest.approx(pressure, rel=lattice_tol)
+            assert load[1].item() == pytest.approx(1 - 2**-21, rel=lattice_tol)
+            # The Owen table shifts H slightly away from ideal 4 dx.
+            # Evaluate the Maple 105 basis at the actual binary radii.
+            _, rate = _reflected_density_and_rate(first.aux[1], [0], (speed, 0))
+            assert speed * rate[0] > 0.5 / ctx.config.dx
+            assert first.update.drhodt[0].item() == pytest.approx(rate[0], rel=96 * eps)
+            assert first.update.dEdt.sum().item() == pytest.approx(speed * pressure, rel=lattice_tol)
+
+        _, _, boundary, loads = step.stages[-1].aux
+        assert boundary.status.item() == 0
+        faces = wp.to_torch(boundary.groups['intervals'].world_points)[:, 0, 0]
+        assert faces.tolist() == pytest.approx([start + speed * (elapsed + dt / 2), 0.92], abs=8 * eps)
+        elapsed += dt
+        system = step.state
+        gas = system.state
+        # The left centre lies half a layer stack outside its face.
+        assert gas.bodyPoses[:, 0].tolist() == pytest.approx([start - 0.04 + speed * elapsed, 0.96], abs=8 * eps)
+        assert gas.bodyVelocities[:, 0].tolist() == [speed, 0.0]
+        reaction = loads.bodies[:, BodyLoadChannel.pressure, 0].double()
+        # Subtract per row before reducing. The gas starts to move, so
+        # the kinetic term and gas-pair work matter for every accepted step.
+        mass = gas.masses.double()
+        v, old = gas.velocities[:, 0].double(), before.velocities[:, 0].double()
+        thermal = gas.internalEnergies.double() - before.internalEnergies.double()
+        change = (mass * (thermal + 0.5 * (v - old) * (v + old))).sum()
+        work = -dt * speed * reaction[0]
+        assert work.item() * speed > 0
+        assert abs(change - work) <= 4 * eps * (mass * before.internalEnergies.double()).sum()
+        impulse = (mass * (v - old)).sum()
+        assert abs(impulse + dt * reaction.sum()) <= 64 * eps * dt * reaction.abs().sum()
+        ctx.config.dt = pistonCase.timestep(ctx, system)
