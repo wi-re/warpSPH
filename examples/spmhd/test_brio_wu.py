@@ -1,4 +1,6 @@
 """Static checks for the Brio–Wu initializer and the spatial comparison."""
+from dataclasses import asdict, replace
+import json
 import math
 
 import numpy as np
@@ -7,6 +9,7 @@ import torch
 
 from brio_wu import END, ParticleOrder, loadReference, parseArgs, positiveState, profileErrors, runBrioWu
 from warpSPH.configurations.spmhd import SPMHDConfig
+from warpSPH.modules.spmhd import refreshDensity
 from warpSPH.sample.brioWuSPMHD import BRIO_WU_KERNELS, brioWuSPMHD
 
 
@@ -88,6 +91,8 @@ def test_brio_wu_cleaning_and_kernel_flags():
     assert parseArgs((*required, '--kernel', 'wendland2')).kernel == 'wendland2'
     assert parseArgs(required).support_dx == 4.
     assert parseArgs((*required, '--support-dx', '5.656854249492381')).support_dx == 4 * math.sqrt(2)
+    assert not parseArgs(required).save_crossing
+    assert parseArgs((*required, '--save-crossing')).save_crossing
 
 
 def writeAthenaTable(path, data, *, columns='i x1v rho press vel1 vel2 vel3 Bcc1 Bcc2 Bcc3', indices=None):
@@ -239,3 +244,47 @@ def test_brio_wu_tracks_first_light_pairs_through_endpoint():
         assert pair['minimumGap']['time'] == pytest.approx(0.05)
         assert pair['minimumGap']['gapOverDx'] == pytest.approx(0.25)
         assert pair['minimumGap']['relativeVx'] == pytest.approx(-0.5)
+
+
+
+@pytest.mark.parametrize('kernel', ['cubic', 'wendland2'])
+def test_saved_pre_crossing_forces_close_against_core(kernel, tmp_path):
+    from brio_wu_crossing import auditCrossing
+
+    nx = 64
+    model = SPMHDConfig(gamma=2., tensileCorrection=0.5, alphaViscosity=1.)
+    system, config, _ = brioWuSPMHD(nx, model=model, kernel=BRIO_WU_KERNELS[kernel])
+    state = system.state
+    b = state.magneticField
+    b[:, 0] += 0.05 * state.positions[:, 0].sin()
+    state.positions[nx + 1, 0] = state.positions[nx, 0] + 1e-6
+    state.positions[-2, 0] = 1 - state.positions[nx + 1, 0]
+    state.velocities[nx, 0] = 0.3
+    state.velocities[-1, 0] = -0.3
+    refreshDensity(system, config)
+    state.fieldOverDensity = b / state.densities[:, None]
+    pressure, _ = positiveState(state, model, 0.025)
+    path = tmp_path / 'crossing.npz'
+    probe = ParticleOrder(state, pressure, config.dx, 0.025, crossingPath=path,
+                          crossingMetadata=dict(nx=nx, kernel=kernel, supportDx=config.n_h,
+                                                verletScale=config.verletScale, model=json.dumps(asdict(model))))
+    assert not path.exists()
+    moved = replace(state, positions=state.positions.clone(), internalEnergies=2 * state.internalEnergies,
+                    fieldOverDensity=2 * state.fieldOverDensity)
+    moved.positions[nx + 1, 0] = moved.positions[nx, 0] - 1e-6
+    moved.positions[-2, 0] = 1 - moved.positions[nx + 1, 0]
+    probe.observe(moved, 2 * pressure, 1, 0.0251)
+    with np.load(path, allow_pickle=False) as saved:
+        np.testing.assert_array_equal(saved['positions'], state.positions.numpy())
+        np.testing.assert_array_equal(saved['field'], state.magneticField.numpy())
+        np.testing.assert_array_equal(saved['pressure'], pressure.numpy())
+    report = auditCrossing(path)
+    assert report['closed'] and report['time'] == 0.025 and report['crossingTime'] == 0.0251
+    assert report['primaryPairUIDs'] == [64, 65]
+    assert {tuple(row['pairUIDs']) for row in report['pairs']} == {(64, 65), (126, 127)}
+    for pair in report['pairs']:
+        assert pair['signedGap'] > 0 and pair['relativeVelocityX'] < 0
+        assert len(pair['neighbors']) >= 6
+        assert abs(pair['relativeAccelerationX']['viscosity']) > 0
+        assert set(pair['closure']) == {'gasPressure', 'magneticPressure', 'tension', 'xi',
+                                        'viscosity', 'stageFromCorePieces', 'stageFromPairSums'}

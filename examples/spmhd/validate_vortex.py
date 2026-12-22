@@ -78,6 +78,17 @@ def volumeHistory(row):
     return [sample.get('volumeSum') for sample in row.get('history', ())]
 
 
+def validSpectrum(sample):
+    total, smooth, high, fraction, residual = (
+        sample.get(key, math.nan) for key in ('labelVelocityErrorRMS', 'labelSmoothErrorRMS',
+                                             'labelHighErrorRMS', 'labelHighErrorFraction',
+                                             'labelParsevalResidual'))
+    return (all(math.isfinite(v) and v >= 0 for v in (total, smooth, high, fraction, residual))
+            and residual < 1e-12 and fraction <= 1.
+            and math.isclose(total, math.hypot(smooth, high), rel_tol=1e-10, abs_tol=1e-15)
+            and math.isclose(fraction, (high / total)**2 if total else 0., abs_tol=1e-12))
+
+
 def gates(label, row, *, profile=True):
     metrics = row['vortex']
     passed = [
@@ -89,6 +100,11 @@ def gates(label, row, *, profile=True):
               and (not row['referencePressure'] or abs(row['shiftedEnergyDrift']) < 1e-5)),
         check(f'{label} absolute momentum drift below 1e-6', 0 <= row['momentumDrift'] < 1e-6),
     ]
+    if 'labelHighMinWavenumber' in row or 'labelHighErrorFraction' in metrics:
+        history = row.get('history', ())
+        passed.append(check(f'{label} consistent label spectrum and Parseval residual below 1e-12',
+                            row.get('labelHighMinWavenumber') == row['nx'] / 4 and len(history) >= 2
+                            and validSpectrum(metrics) and all(map(validSpectrum, history))))
     if row['volumeExponent'] == 1.:
         volumes = volumeHistory(row)
         conserved = (len(volumes) >= 2 and all(v is not None and math.isfinite(v) and v > 0 for v in volumes)

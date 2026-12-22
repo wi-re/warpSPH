@@ -1,5 +1,6 @@
 """Run the periodic Brio–Wu SPMHD example and save its measured wave fan."""
 import argparse
+from dataclasses import asdict
 import json
 import math
 from pathlib import Path
@@ -130,7 +131,7 @@ def wrapX(x):
 
 class ParticleOrder:
     """Measure original neighbors in cyclic UID order at accepted CPU states."""
-    def __init__(self, state, pressure, dx, t):
+    def __init__(self, state, pressure, dx, t, *, crossingPath=None, crossingMetadata=None):
         self.dx = dx
         self.uids = state.UIDs.numpy().copy()
         self.initialX = state.positions[:, 0].numpy().copy()
@@ -139,6 +140,9 @@ class ParticleOrder:
         self.minimumGap = None
         self.firstOrderViolation = None
         self.previous = None
+        self.crossingPath = crossingPath
+        self.crossingMetadata = crossingMetadata
+        self.previousFields = None
         # In initial slot order, the central pair is the first two light
         # particles and the reflected pair is the last two light particles.
         self.lightPairs = dict(center=len(self.uids) // 2, periodicSeam=len(self.uids) - 2)
@@ -188,11 +192,29 @@ class ParticleOrder:
             self.firstOrderViolation['sameStepPairUIDs'] = self.uids[np.column_stack((violations, following))].tolist()
             if self.previous is not None:
                 self.firstOrderViolation['previousAccepted'] = self.describe(first, self.previous)
+                if self.crossingPath is not None:
+                    self.saveCrossing()
         for side, pair in self.lightPairs.items():
             priorMinimum = self.lightMinima.get(side)
             if priorMinimum is None or gaps[pair] < priorMinimum[3][pair]:
                 self.lightMinima[side] = sample
         self.previous = sample
+        if self.crossingPath is not None and self.firstOrderViolation is None:
+            # RK4 puts integrated fields in a fresh accepted state. Hold the
+            # previous tensor references and convert only when a crossing occurs.
+            self.previousFields = (state.fieldOverDensity, state.internalEnergies, state.cleaning, state.supports)
+
+    def saveCrossing(self):
+        step, t, values, _ = self.previous
+        q, u, cleaning, supports = (field.numpy() for field in self.previousFields)
+        event = self.firstOrderViolation
+        np.savez(self.crossingPath, time=t, step=step, crossingTime=event['time'], crossingStep=event['step'],
+                 positions=values[:, :1], velocities=values[:, 3:6], field=values[:, 1:2] * q, fieldOverDensity=q,
+                 densities=values[:, 1], pressure=values[:, 2], masses=self.initialMasses,
+                 internalEnergies=u, cleaning=cleaning, supports=supports, uids=self.uids,
+                 pairUIDs=event['pairUIDs'], sameStepPairUIDs=event['sameStepPairUIDs'], **self.crossingMetadata)
+        event['snapshot'] = self.crossingPath.name
+        self.previousFields = None
 
     def lightPairAt(self, index, sample):
         step, time, values, gaps = sample
@@ -210,7 +232,7 @@ class ParticleOrder:
 
 
 def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='cubic',
-              supportDx=DEFAULT_SUPPORT_DX, plot=True, video=True, progress=True,
+              supportDx=DEFAULT_SUPPORT_DX, plot=True, video=True, progress=True, saveCrossing=False,
               velocityAlarmPlotInterval=1, stallProgress=1e-3):
     if model.volumeDensity is not None:
         raise ValueError('Use the vortex example for the volume constraint')
@@ -232,7 +254,12 @@ def runBrioWu(nx, model, *, exportRoot, referencePath=None, dtMax=None, kernel='
     initial = snapshot(system, config, model)
     pressure, minima = positiveState(system.state, model, system.t)
     step, nextFrame = 0, END / 40
-    order = ParticleOrder(system.state, pressure, config.dx, system.t)
+    crossingPath = path / 'crossing.npz' if saveCrossing else None
+    crossingMetadata = (dict(nx=nx, kernel=kernel, supportDx=supportMetadata['supportDx'],
+                             verletScale=config.verletScale, model=json.dumps(asdict(model)))
+                        if saveCrossing else None)
+    order = ParticleOrder(system.state, pressure, config.dx, system.t, crossingPath=crossingPath,
+                          crossingMetadata=crossingMetadata)
     frames = None
     if plot:
         from brio_wu_plot import BrioWuProfiles
@@ -366,6 +393,8 @@ def parseArgs(argv=None):
     parser.add_argument('--dt-max', type=float, help='Additional timestep cap in box units')
     parser.add_argument('--reference', type=Path,
                         help='Single-block Athena++ primitive .tab or NPZ with time, x, rho, vx, vy, p, Bx and By')
+    parser.add_argument('--save-crossing', action='store_true',
+                        help='Save the accepted state before the first order violation to crossing.npz')
     parser.add_argument('--export-root', type=Path, required=True, help='New directory for this run')
     return parser.parse_args(argv)
 
@@ -376,5 +405,6 @@ if __name__ == '__main__':
                         alphaViscosity=args.alpha_viscosity, alphaResistivity=args.alpha_resistivity,
                         resistivitySignal=args.resistivity_signal, alphaConductivity=args.alpha_conductivity)
     runBrioWu(args.nx, model, kernel=args.kernel, supportDx=args.support_dx, dtMax=args.dt_max,
-              exportRoot=args.export_root, referencePath=args.reference, plot=True, video=True,
+              exportRoot=args.export_root, referencePath=args.reference, saveCrossing=args.save_crossing,
+              plot=True, video=True,
               progress=True, velocityAlarmPlotInterval=1, stallProgress=1e-3)

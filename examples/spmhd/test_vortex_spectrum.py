@@ -75,3 +75,17 @@ def test_vortex_spectrum_compares_deformed_particles_to_current_analytic_state()
     assert metrics['labelCheckerboardErrorRMS'] < 1e-7
     assert metrics['labelHighErrorFraction'] == pytest.approx(1.)
     assert metrics['labelParsevalResidual'] < 1e-9
+
+
+def test_saved_spectrum_checks_partition_and_zero_error():
+    from validate_vortex import validSpectrum
+
+    exact = dict(labelVelocityErrorRMS=0., labelSmoothErrorRMS=0., labelHighErrorRMS=0.,
+                 labelHighErrorFraction=0., labelParsevalResidual=0.)
+    assert validSpectrum(exact)
+    sample = exact | dict(labelVelocityErrorRMS=5., labelSmoothErrorRMS=3.,
+                          labelHighErrorRMS=4., labelHighErrorFraction=0.64)
+    assert validSpectrum(sample)
+    for key, value in [('labelHighErrorFraction', 0.8), ('labelHighErrorRMS', 2.),
+                       ('labelParsevalResidual', 1e-4), ('labelVelocityErrorRMS', float('nan'))]:
+        assert not validSpectrum(sample | {key: value})
