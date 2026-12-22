@@ -70,9 +70,9 @@ def magnetosonicMode(family, model, positions):
                             densityAmplitude, speed, model.gamma)
 
 
-def obliqueSPMHD(family, nx=32, *, model=SPMHDConfig()):
+def obliqueSPMHD(family, nx=32, *, model=SPMHDConfig(), device='cpu'):
     """Seed an equal-mass displacement wave using the existing 2D periodic setup."""
-    system, config, driver = periodicSPMHD('uniform', nx, dim=2, model=model)
+    system, config, driver = periodicSPMHD('uniform', nx, dim=2, model=model, device=device)
     state = system.state
     mode = magnetosonicMode(family, model, state.positions)
     # -div(displacement) is the leading-order fractional density perturbation.

@@ -41,22 +41,23 @@ class ObliqueFrames:
         self.legend = scene.visuals.Text('Density: blue = −0.001   /   orange = +0.001',
                                          pos=(231, 530), color='#ccdbe8', parent=parent)
 
-    def draw(self, system, step):
+    def draw(self, system, step, *, time=None):
         state = system.state
-        time = system.t
+        time = system.t if time is None else time
+        stress = 'shifted stress' if self.model.usesReferenceStress else f'ξ = {self.model.tensileCorrection:g}'
         self.title.text = (f'{self.mode.family.capitalize()} magnetosonic wave   |   β = 1/8   |   '
-                           f'ξ = {self.model.tensileCorrection:g}   |   t / T = {time / self.mode.period:.3f}')
-        positions = (state.positions.numpy() + 0.5) % 1
+                           f'{stress}   |   t / T = {time / self.mode.period:.3f}')
+        positions = (state.positions.cpu().numpy() + 0.5) % 1
         xy = np.column_stack((53 + 356 * positions[:, 0], 465 - 356 * positions[:, 1]))
-        density = (state.densities.numpy() - 1) / self.mode.densityAmplitude
+        density = (state.densities.cpu().numpy() - 1) / self.mode.densityAmplitude
         self.map.set_data(xy.astype('f'), face_color=self.colors.map(np.clip(density / 2 + 0.5, 0, 1)),
                           edge_width=0, size=self.pointSize)
 
         perturbation = (state.magneticField - self.mode.backgroundField) @ self.mode.transverse
-        phase = (state.positions @ self.mode.wavevector).numpy() / (2 * np.pi) % 1
+        phase = (state.positions @ self.mode.wavevector).cpu().numpy() / (2 * np.pi) % 1
         scale = max(self.fieldScale, float(perturbation.abs().max()))
         self.fieldTick.text = f'δB / {scale:.3g}'
-        xy = np.column_stack((530 + 393 * phase, 298 - 124 * perturbation.numpy() / scale))
+        xy = np.column_stack((530 + 393 * phase, 298 - 124 * perturbation.cpu().numpy() / scale))
         self.profile.set_data(xy.astype('f'), face_color='#59dfce', edge_width=0, size=4)
         phase = np.linspace(0, 1, 401)
         magnitude = float(self.mode.fieldAmplitude @ self.mode.transverse)

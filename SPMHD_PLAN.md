@@ -344,3 +344,23 @@ throughout, decreasing profile errors on refinement (except Bx near zero)
 and the existing budgets. The [Dehnen & Aly analysis](https://arxiv.org/abs/1204.2471)
 motivates a sensitivity test. Its three-dimensional pairing results do
 not diagnose this one-dimensional shock.
+
+### Nonlinear equilibrium in motion
+
+Test the low-amplitude results against a nonlinear rotating equilibrium.
+Use a compact, periodic variant of the [Balsara vortex](https://arxiv.org/abs/astro-ph/0308249)
+with unit density, mu=1, gamma=5/3, uniform pressure plus magnetic pressure
+equal to 1, and equal magnetic and rotational speeds. Choose radius 0.3
+in a unit square, peak swirl 0.2, background velocity (1, 0) and one box
+crossing. Use a compact radial factor (1−r²/R²)^4 inside the vortex and
+zero outside so the periodic seam is exact. Compare the unshifted
+conservative scheme against P0=1 alone. Use identical physical states,
+fresh RK4, no cleaning, xi=0 and no pair dissipation. Check the advected
+profiles at current positions, pressure balance and both divergence
+estimators. At 128² require normalized velocity and magnetic RMS <0.10
+and decreasing from 64², density and total pressure RMS <0.01, peak
+swirl within 10%, positive states, absolute momentum change <1e-6,
+relative energy and entropy drift <1e-5, and report normalized divergence.
+Repeat the better control at half dt and with zero bulk velocity to
+separate timestep and frame effects. Keep errors relative to rotational
+motion after subtracting the prescribed boost.
