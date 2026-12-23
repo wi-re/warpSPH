@@ -2,7 +2,11 @@
 
 On 22 December 2026 the user requested a separate investigation, literature survey first, followed by schemes, validation and useful examples. Branch `codex/spmhd` starts from dev fast-forwarded to the committed frontend at 745cef1c.
 
-**Current scope.** The isolated solver covers periodic, fixed-support
+**Current priority.** Reproduce one published method end to end. The
+[Paper I comparison](#paper-i-verdict-23-december-2026) fails the profile
+gates. Hold all mixing and default changes.
+
+**Earlier work.** The isolated solver covers periodic, fixed-support
 ideal SPMHD, constrained cleaning and optional shock terms. Known-field
 wave tests pass. Particle crossings in Brio–Wu and late vortex overshoot
 prevent production qualification. Keep the registered solver roster and
@@ -748,3 +752,125 @@ and 2,850 decoded frames for this phase. It retains the failed trajectory
 checks, timings, frozen source hashes and evidence checksums. The
 solver remains experimental pending a convergent contact treatment and
 a nonlinear formulation that meets both profile and conservation gates.
+
+## Single published method first, 23 December 2026
+
+The user requested one established method from initialization through
+time integration and comparison to the paper before mixing methods.
+Pause the local variants. Check the paper and available primary source,
+identify a complete published configuration with minimal optional physics,
+and document the exact benchmark and comparison criteria before running.
+Record omissions or disagreements explicitly. Do not use the earlier
+hybrid results as verification of a named method.
+
+### Paper I reproduction gates, declared before trajectories
+
+Use [Price & Monaghan 2004, Paper I](https://arxiv.org/abs/astro-ph/0310789)
+§7.3 Figure 2. This is a one-dimensional, fixed-end test of the paper's
+switched total-energy method. Retain its continuity and h equations, symmetric
+kernel average, direct induction, short-range stress and work, approach-only
+dissipation, and previous-midpoint predictor. Do not add later grad-h,
+cleaning, resistivity switches, force subtraction or contact corrections.
+Read the 804 dots per panel and their spacing from the vector figure. Use
+the smoothed equal-mass recurrence with left spacing 0.0007. Record any
+interpretations of inconsistent print or unspecified startup separately.
+
+* Compare the six profiles at t=0.1 on 4096 uniform cell centres over
+  [-0.45, 0.45] by piecewise linear interpolation. Require mean absolute
+  error below 2% of each published marker range and max error below 25%
+  of each range for a profile match. These are local reproduction criteria.
+  Also measure corresponding-particle errors and the distance to the
+  separately drawn Balsara reference. Do not tune to the plot.
+* Require positive density, h, pressure and thermal energy throughout,
+  no particle crossings, unchanged fixed ends, and max |Bx−0.75| < 1e-10
+  in FP64. Track entropy proxy, switch extrema, energy drift and endpoint
+  impulse against the continuum stress difference (0.09, −0.15, 0).
+  Report the artificial stress work and numerical budget separately.
+* Keep one baseline with Courant 0.8. Check half Courant at 804 and
+  nominal half/double resolution at fixed Courant. Report timings with
+  rendering and retain stopped runs. A converging continuum error and
+  agreement with finite-resolution SPH dots are separate questions.
+
+### Diagnose the Paper I mismatch before further model work
+
+The published-Courant run missed five of six mean profile gates. The
+half-Courant control quieted the left plateau but retained the right-edge
+transverse spike. Check the discrete Nyquist mode of the published predictor,
+the centred-spacing recurrence against the plotted fixed ends, and neighbour
+coverage. Independently accumulate the omitted fixed-row midpoint energy and
+impulse. Require the discrete budgets after these reactions and (54) to close
+within 1e-10 in FP64. Repeat the resolution series at half Courant to test
+the timestep explanation. No coefficient changes or added physics.
+
+The exact centred recurrence alternates the final gaps by ±2.406%,
+whereas uniform spacing is consistent with the vector figure. As a separate
+initial-condition diagnosis, compare only the spacing update with the
+[author's later midpoint placement](https://github.com/danieljprice/ndspmhd/blob/2795d57843ea5d7451187723c0f7e68b7084469e/src/setup_shock1DND_mhd2.f90#L152-L187).
+Hold all physical profiles, left seed, mass, width, stepper and pair terms
+fixed. Predict a reduction of peak |vy| by a factor of at least two in
+0.42 < x < 0.46 at 804, using both existing timestep settings. No such
+change is expected to cure the left Nyquist instability. Check the fine
+grid at half Courant. Exclude this initialization from the reproduction
+verdict because it violates (67) in the transition.
+
+### Paper I verdict, 23 December 2026
+
+**Unresolved.** Keep the implementation for reproduction and diagnostic
+work only. The [guide](docs/mhd_scaffolding.md#reproducing-price--monaghan-i)
+records the printed sign and energy conflicts, numerical interpretations,
+initialization and commands. Spheral 116c71f2e has no corresponding MHD
+solver. Its SPH.cc:422–439 uses a hydrodynamic pressure correction with
+a fourth power. Its CheapSynchronousRK2.cc:75–108 has related stage history
+but different rejection and boundary handling. Neither supplies the missing
+original Figure 2 source. Price's thesis and later NDSPMHD support the
+transverse energy pairing but differ in other numerical choices.
+
+At 804 particles and the paper's C = 0.8 the six normalized errors against
+the *SPH markers* were as follows. The mean and peak limits are 2% and 25%.
+
+| Error / marker range | ρ | P | vx | vy | By | u |
+|---|---:|---:|---:|---:|---:|---:|
+| Mean (%) | 2.17 | 2.07 | 4.07 | 2.34 | 1.84 | 2.50 |
+| Peak (%) | 17.50 | 23.69 | 24.41 | 34.76 | 11.43 | 26.06 |
+
+The tube reached t = 0.1 with positive density, pressure and u (minima
+0.11136, 0.08537, 0.68110), ordered particles (minimum gap 0.000553),
+K in [0.05, 0.4363], fixed ends and unchanged Bx. Entropy proxy increased
+by 0.04371. Physical energy increased by 0.006178, comprising 0.011132
+artificial stress work and −0.004954 exchanged with the ends. The impulse
+was (0.09218, −0.14733, 0) versus (0.09, −0.15, 0) in the continuum.
+Discrete energy and impulse residuals were below 4e−16. An independent
+all-pairs check and 1025 frozen geometries found no missing or asymmetric
+interactions. The nominal 402, 804 and 1608 sequence had 402, 804 and
+1607 rows. Normal velocity MAE against the separate 4096-cell Athena++
+reference was 0.0408, 0.0423, 0.0780. Refining this setup fails.
+
+Two controls localize different problems.
+
+1. At a uniform spacing Δ, the alternating axial mode gives
+   ω²Δ² = 3.2/ρ and damping times Δ = (32/27) Kmin cf. At fixed dt
+   the history predictor on a linear mode has characteristic polynomial
+   g² − (1 + 3z/2)g + z/2, with z = λ dt. The left spectral radius at the
+   measured first dt is 1.04077, falling to 0.99245 at half dt.
+   Max |vx| for x < −0.3 fell from 0.214 to 1.76e−12. This frozen result
+   explains a source of left noise. It does not predict shock dynamics.
+2. At C = 0.8 changing only the initial spacing to the author's later
+   midpoint rule reduced right-side max |vy| from 0.558 to 0.000349
+   but left max |vx| at 0.221. At C = 0.4 the right peak fell from
+   0.539 to 0.000401. This placement violates (67) by up to 2.89%.
+   With both controls all six mean profile errors lie between 0.48% and
+   1.46%, but the u peak error is 26.74% near x = 0.066. That control
+   cannot verify Paper I. It also shows the uniform-lattice impulse
+   factor 80/81 from the uncalibrated 1D cubic gradient sum at h/Δ = 1.5.
+
+The [local evidence index](reports/spmhd/pm04/README.md) records 19
+completed short CPU fixtures and the cold-start failure, all timings,
+frozen source hashes, 780 decoded frames and the separate Balsara and
+Athena++ comparisons. The final 448-step baseline took 2.69–3.63 s
+(6.01–8.09 ms/step including rendering). The last paired rendering check
+was 6.19 before and 6.01 ms/step after the marker visibility fix.
+These are instrumented example costs. No GPU or production-speed claim.
+
+Seek the original Figure 2 particle setup, timestep history and energy
+implementation or an author-confirmed correction before claiming an
+exact reproduction. No evidence here justifies promoting a new default.

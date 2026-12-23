@@ -5,6 +5,100 @@ formulation and its validation gates. The [driven turbulence plan](../DRIVEN_TUR
 owns magnetic extensions to meshless fluxes and forcing. Both can use the
 [independent continuum references](../scripts/_mhdReference.py).
 
+## Reproducing Price & Monaghan I
+
+The [Paper I shock tube](../examples/spmhd/pm04_brio_wu.py) isolates the
+method described in [Price & Monaghan (2004), §§3–7, Figure 2](https://doi.org/10.1111/j.1365-2966.2004.07345.x).
+It runs in FP64 on the CPU. This historical one-dimensional method predates
+the [Phantom formulation](https://arxiv.org/abs/1702.03930). It has no grad-h
+correction, independent resistivity switch, divergence cleaning or normal
+force subtraction. Its fixed normal field makes it unsuitable for assessing
+multidimensional divergence control. The registered solvers are unchanged.
+
+Use a checkout install with VisPy and ffmpeg. Only the offline extraction
+step needs pypdf and NumPy and it can run in another environment. Obtain
+the exact [arXiv vector PDF](https://arxiv.org/pdf/astro-ph/0310789).
+The extractor checks its SHA-256 and reads the paths on page 9. Use a
+fresh directory for each trajectory. In a headless environment use
+`xvfb-run -a` as shown here.
+
+```sh
+export warpSPHCore_PRECISION=float64
+out=reports/spmhd/pm04-local
+mkdir -p "$out"
+curl -fL https://arxiv.org/pdf/astro-ph/0310789 -o "$out/paper.pdf"
+python examples/spmhd/pm04_figure.py "$out/paper.pdf" "$out/figure.npz"
+xvfb-run -a python -u examples/spmhd/pm04_brio_wu.py \
+    --figure "$out/figure.npz" --exportRoot "$out/nominal"
+python examples/spmhd/validate_pm04.py "$out/nominal" "$out/figure.npz"
+```
+
+The validator returns nonzero on a missed criterion. The current published
+Courant setting misses the [declared profile gates](../SPMHD_PLAN.md#paper-i-reproduction-gates-declared-before-trajectories).
+Each movie overlays the particle markers from the paper at the last frame.
+The figure's separate solid curve represents Balsara's numerical solution.
+The extractor calibrates each axis with the printed major ticks and finds
+804 markers in each of six panels. The original coordinate quantization is
+about 0.00036 in x. Comparison uses linear interpolation at 4096 cell centres
+over [−0.45, 0.45]. Vertical reference segments are right-continuous.
+The script reports spatial mean and maximum absolute errors, and same-index
+errors for equal counts. Normalization uses the range of the published dots
+for each field. These measurements cannot resolve sub-pixel differences or
+establish that the original unpublished source has been recovered.
+
+Run the same command with `--n 402` or `--n 1608` to change resolution.
+The right face sets the final particle count. Use `--halfCourant` to halve
+the pair timestep bound. The optional `--midpointPlacement` is an isolated
+initialization test from [later author code](https://github.com/danieljprice/ndspmhd/blob/2795d57843ea5d7451187723c0f7e68b7084469e/src/setup_shock1DND_mhd2.f90#L152-L187).
+It replaces only the centred spacing recurrence and does not satisfy (67)
+at the transition. The validator rejects all these controls as substitutes
+for the published setup. Run `python examples/spmhd/pm04_stability.py`
+for the static alternating-mode check at both timesteps.
+
+### Equation choices and source checks
+
+* The [sampler](../src/warpSPH/sample/pm04.py) uses the logistic profile
+  (66) for density, thermal energy and transverse field. The left spacing
+  inferred from the figure is 0.0007. Seed the first two positions half a
+  spacing from the face and one spacing apart. Equation (67) sets each
+  two-particle span. Use equal mass, initial h = 1.5 m/ρ and support 2h,
+  γ = 2, μ = 1, Bx = 0.75, and fix six particles per end.
+* The [state](../src/warpSPH/systems/pm04.py) carries total specific
+  energy, three-component velocity and field, density, smoothing radius
+  and the single switch K. The [pair operator](../src/warpSPH/modules/spmhd/pm04.py)
+  integrates (15), (17), (19) and (22), using the Core cubic spline and
+  the mean of the two kernel values and derivatives (26–27). The x-only
+  artificial stress (52–54) uses ε = 0.8 and exponent 5. The denominator
+  in (53) averages both kernels evaluated at their own Δp/h = 2/3. The
+  paper leaves that unequal-h detail implicit.
+* Equations (46–51) give β = 1, decay coefficient 0.1, minimum K = 0.05
+  and source multiplier log(4)/log(3). Start K at its minimum. Apply the
+  full relative-velocity dissipation (68–72) on approaching pairs. The
+  final sentence of §7.1.4 reverses the sign stated in (60). With the
+  radius directed from b to a, approach means a negative dot product.
+* The magnetic term printed in (71) uses the normal component. For
+  constant Bx it would contribute no energy exchange while (40) still
+  diffuses transverse B. Use the transverse magnetic energy difference
+  from (35) divided by twice μ times the mean density. Paired with (40),
+  this gives the nonnegative magnetic heating of (37). See also
+  [Price's thesis, §4.5.1](https://users.monash.edu/~dprice/pubs/thesis/price_PhD.pdf#page=108)
+  and [NDSPMHD's transverse contribution](https://github.com/danieljprice/ndspmhd/blob/2795d57843ea5d7451187723c0f7e68b7084469e/src/ratesND_mhd.f90#L1310-L1445).
+  The later code differs in switch and signal choices. Those choices have
+  not been imported here.
+* The [stepper](../src/warpSPH/schemes/experimental/pm04.py) evolves h
+  with (25), predicts with the previous midpoint slope, then uses one
+  fresh midpoint evaluation per corrector (55–58). Bootstrap the missing
+  first slope at the initial state. The [Courant calculation](../src/warpSPH/modules/timestep/pm04.py)
+  uses live accepted pairs, C = 0.8 and the endpoint cap. Core owns the
+  neighbour lists. This exact history rule is local to Paper I and does
+  not change any Butcher integrator or CRKSPH stage.
+* The energy budget measures the mass sum of (54) on moving particles and
+  the negative mass sum of the omitted fixed-end energy rates. Likewise
+  the impulse is the negative of the omitted momentum update. Both use
+  the same midpoint as the step. A small residual checks discrete
+  accounting. The total physical energy can still change. The entropy
+  diagnostic is the mass sum of log(P/ρ²).
+
 ## Running the periodic SPMHD examples
 
 Use a checkout install of this branch, the Warp backend, VisPy and ffmpeg.
