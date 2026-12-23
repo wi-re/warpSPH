@@ -1,29 +1,31 @@
-"""Registered CRK bow-shock startup, traction and prescribed wall work."""
+"""Registered CRK blast and bow-shock startup, traction and prescribed wall work."""
 
 import pytest
 import torch
 
 from warpSPHCore._backend import BACKEND
 from warpSPH.cases.compressibleWalls.bowShock import bowShockCase, bowShockStates
+from warpSPH.cases.compressibleWalls.sedovWalls import sedovWallsCase
 from warpSPH.rigidBody import BodyLoadChannel
 from warpSPH.runner import CaseSpec, prepareContext
 
 pytestmark = pytest.mark.skipif(BACKEND != 'warp', reason='Reflected element walls require Warp')
 
 
-def _bow(runtime, wall_representation, **overrides):
-    params = dict(bowShockCase.params, wallRepresentation=wall_representation)
-    spec = CaseSpec(scheme='CRKSPH', params=params, **bowShockCase.defaults)
+def _planar(runtime, case, wall_representation, **overrides):
+    params = dict(case.params, wallRepresentation=wall_representation)
+    spec = CaseSpec(scheme='CRKSPH', params=params, **case.defaults)
     ctx = prepareContext(
-        bowShockCase,
+        case,
         spec.merged(device=str(runtime.device), precision=runtime.precision, supportMode='KernelMeanSymmetric', **overrides),
     )
-    return ctx, bowShockCase.buildSystem(ctx)
+    return ctx, case.buildSystem(ctx)
 
 
-def test_reflected_bow_matches_registered_gas(runtime):
-    sampled_ctx, sampled = _bow(runtime, 'sampled')
-    ctx, reflected = _bow(runtime, 'reflected')
+@pytest.mark.parametrize('case', [bowShockCase, sedovWallsCase], ids=lambda case: case.name)
+def test_reflected_walls_match_registered_gas(runtime, case):
+    sampled_ctx, sampled = _planar(runtime, case, 'sampled')
+    ctx, reflected = _planar(runtime, case, 'reflected')
     gas = reflected.state
     sampled_gas = sampled.state.kinds == 0
     assert sampled_gas.any() and not sampled_gas.all()
@@ -33,7 +35,7 @@ def test_reflected_bow_matches_registered_gas(runtime):
         torch.testing.assert_close(getattr(gas, field), getattr(sampled.state, field)[sampled_gas],
                                    rtol=0.0, atol=0.0)
     torch.testing.assert_close(ctx.config.dt, sampled_ctx.config.dt, rtol=0.0, atol=0.0)
-    assert not bowShockCase.diagnostics(ctx, reflected)['penetrating']
+    assert not case.diagnostics(ctx, reflected)['penetrating']
 
 
 def _energy_change(before, gas):
@@ -47,7 +49,7 @@ def _energy_change(before, gas):
 def test_unsupported_bow_midpoint_reports_overlap(runtime):
     # The first explicit predictor leaves the initially resting gas fixed.
     # Maple 111 enumerates the enclosed lattice rows without a wall solve.
-    ctx, system = _bow(runtime, 'reflected')
+    ctx, system = _planar(runtime, bowShockCase, 'reflected')
     step = ctx.integrator.function(state=system, f=ctx.stepFunction, dt=ctx.config.dt,
                                    config=ctx.config, schemeConfig=ctx.schemeConfig)
     _, predictor, boundary, _ = step.stages[1].aux
@@ -57,10 +59,24 @@ def test_unsupported_bow_midpoint_reports_overlap(runtime):
     assert boundary.status.any()
 
 
+def test_bow_reports_endpoint_overlap_after_exterior_midpoint(runtime):
+    # Below the first-predictor bound in Maple 111, the first midpoint
+    # stays clear. The disc still passes gas before the end of the step.
+    ctx, system = _planar(runtime, bowShockCase, 'reflected', cflFactor=0.005)
+    step = ctx.integrator.function(state=system, f=ctx.stepFunction, dt=ctx.config.dt,
+                                   config=ctx.config, schemeConfig=ctx.schemeConfig)
+    _, midpoint, _, _ = step.stages[1].aux
+    endpoint = step.state.state
+    radius = ctx.param('radius')
+    assert torch.linalg.vector_norm(midpoint.positions - midpoint.bodyPoses[1, :2], dim=1).min() > radius
+    assert torch.linalg.vector_norm(endpoint.positions - endpoint.bodyPoses[1, :2], dim=1).min() < radius
+    assert step.state.boundaryAdjacency.status.any()
+
+
 def test_reflected_bow_midpoint_impulse_work_and_motion(runtime):
     # Remain before the first contact. This checks the moving load, with
     # no claim about containment at the production CFL or at late times.
-    ctx, system = _bow(runtime, 'reflected', cflFactor=0.001)
+    ctx, system = _planar(runtime, bowShockCase, 'reflected', cflFactor=0.001)
     speed = bowShockStates(ctx)['U']
     radius = ctx.param('radius')
     start = system.state.positions.new_tensor([ctx.param('startX'), ctx.param('startY'), 0.0]).double()
