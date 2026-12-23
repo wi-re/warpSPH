@@ -1,6 +1,6 @@
 # Compressible walls — current plan
 
-Updated 22 December 2026. Index: [PLANS.md](PLANS.md).
+Updated 23 December 2026. Index: [PLANS.md](PLANS.md).
 
 ## Existing support and limitation
 
@@ -62,9 +62,16 @@ The approved [1D piston experiment](docs/crk-analytic-wall-model.md#translating-
 closes against signed work in both directions. Small startup gaps,
 load concentration and local entropy decreases limit the result.
 Keep sampled defaults. See `curvatureBoundaries/results/crk-piston-20261222/README.md`.
-The [static disc analysis](docs/crk-analytic-wall-model.md#circular-wall-feasibility)
-covers candidate reach and uniform startup pressure. The evolving
-curved-wall model remains open. Native and derivative work remain deferred.
+
+On 23 December the user requested the [2D reflected wall experiment](docs/crk-analytic-wall-model.md#reflected-walls-in-two-dimensions).
+Use the present Fluxbridge disc and directed-edge terms. The registered
+Mach-three disc crosses the gas at the first midpoint. The Sedov box
+fails near shock arrival. Pre-contact work closes but the continuous
+traction weights leave a discrete force residual. Keep containment and
+shock qualification open. A [contact analysis](docs/crk-analytic-wall-model.md#what-would-be-needed-at-first-contact)
+records the kinematic and work constraints. No impact model is active.
+See `curvatureBoundaries/results/crk-bow-20261222/README.md`.
+Native and derivative work remain deferred.
 
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
