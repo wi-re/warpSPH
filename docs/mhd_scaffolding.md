@@ -7,8 +7,8 @@ owns magnetic extensions to meshless fluxes and forcing. Both can use the
 
 ## Reproducing Price & Monaghan I
 
-The [Paper I shock tube](../examples/spmhd/pm04_brio_wu.py) isolates the
-method described in [Price & Monaghan (2004), §§3–7, Figure 2](https://doi.org/10.1111/j.1365-2966.2004.07345.x).
+The [Paper I shock tube driver](../examples/spmhd/pm04_brio_wu.py) isolates the
+method described in [Price & Monaghan (2004), §§3–7, Figures 2 and 3](https://doi.org/10.1111/j.1365-2966.2004.07345.x).
 It runs in FP64 on the CPU. This historical one-dimensional method predates
 the [Phantom formulation](https://arxiv.org/abs/1702.03930). It has no grad-h
 correction, independent resistivity switch, divergence cleaning or normal
@@ -18,7 +18,7 @@ multidimensional divergence control. The registered solvers are unchanged.
 Use a checkout install with VisPy and ffmpeg. Only the offline extraction
 step needs pypdf and NumPy and it can run in another environment. Obtain
 the exact [arXiv vector PDF](https://arxiv.org/pdf/astro-ph/0310789).
-The extractor checks its SHA-256 and reads the paths on page 9. Use a
+The extractor checks its SHA-256 and reads the paths on pages 9 and 10. Use a
 fresh directory for each trajectory. In a headless environment use
 `xvfb-run -a` as shown here.
 
@@ -28,41 +28,83 @@ out=reports/spmhd/pm04-local
 mkdir -p "$out"
 curl -fL https://arxiv.org/pdf/astro-ph/0310789 -o "$out/paper.pdf"
 python examples/spmhd/pm04_figure.py "$out/paper.pdf" "$out/figure.npz"
+python examples/spmhd/pm04_figure.py "$out/paper.pdf" "$out/figure3.npz" --figure 3
 xvfb-run -a python -u examples/spmhd/pm04_brio_wu.py \
     --figure "$out/figure.npz" --exportRoot "$out/nominal"
 python examples/spmhd/validate_pm04.py "$out/nominal" "$out/figure.npz"
 ```
 
-The validator returns nonzero on a missed criterion. The current published
-Courant setting misses the [declared profile gates](../SPMHD_PLAN.md#paper-i-reproduction-gates-declared-before-trajectories).
-Each movie overlays the particle markers from the paper at the last frame.
-The figure's separate solid curve represents Balsara's numerical solution.
-The extractor calibrates each axis with the printed major ticks and finds
-804 markers in each of six panels. The original coordinate quantization is
-about 0.00036 in x. Comparison uses linear interpolation at 4096 cell centres
-over [−0.45, 0.45]. Vertical reference segments are right-continuous.
-The script reports spatial mean and maximum absolute errors, and same-index
-errors for equal counts. Normalization uses the range of the published dots
-for each field. These measurements cannot resolve sub-pixel differences or
-establish that the original unpublished source has been recovered.
+The archive selects the case. To run the Figure 3 switch-on shock with
+the published settings, substitute `figure3.npz` and a fresh output directory.
+The Figure 2 run misses the [declared profile gates](../SPMHD_PLAN.md#paper-i-reproduction-gates-declared-before-trajectories).
+Figure 3 loses particle ordering before t = 0.15. A stopped run saves
+`aborted_metrics.json` and `stopped.npz`. The validator returns nonzero on
+a stopped run, a missed criterion or a mismatched setup.
 
-Run the same command with `--n 402` or `--n 1608` to change resolution.
-The right face sets the final particle count. Use `--halfCourant` to halve
-the pair timestep bound. The optional `--midpointPlacement` is an isolated
-initialization test from [later author code](https://github.com/danieljprice/ndspmhd/blob/2795d57843ea5d7451187723c0f7e68b7084469e/src/setup_shock1DND_mhd2.f90#L152-L187).
-It replaces only the centred spacing recurrence and does not satisfy (67)
-at the transition. The validator rejects all these controls as substitutes
-for the published setup. Run `python examples/spmhd/pm04_stability.py`
-for the static alternating-mode check at both timesteps.
+Each completed movie overlays the paper's particle markers on its last
+frame. The extractor calibrates the six panels with the major ticks and
+finds 804 markers per field in Figure 2 and 800 in Figure 3. The separate
+solid curves are Balsara's numerical solution and the
+[Ryu & Jones switch-on solution](https://arxiv.org/pdf/astro-ph/9404074#page=20),
+respectively. Comparison uses linear interpolation at 4096 cell centres
+over [−0.45, 0.45]. Vertical reference segments are right-continuous.
+The script reports mean and maximum absolute errors and, for equal counts,
+same-index errors. The nominal profile gates divide by each published
+marker range. Original x quantization is about 0.00036. The plotted data
+cannot resolve sub-pixel differences.
+
+### Running the diagnostic controls
+
+Use `--halfCourant` or `--quarterCourant` for C = 0.4 or 0.2. The baseline
+uses the printed d = ΔR/2 in (66), where ΔR is the nominal right spacing.
+`--wideStart` uses d = ΔR and keeps the centred recurrence (67).
+Alternatively `--midpointPlacement` changes only the recurrence, which
+then misses (67) near the transition. The [later author setup](https://github.com/danieljprice/ndspmhd/blob/2795d57843ea5d7451187723c0f7e68b7084469e/src/setup_shock1DND_mhd2.f90#L152-L194)
+motivates these separate controls. Its logistic branch uses the wider
+scale, although that revision disables smoothing.
+
+For example, run the Figure 3 control at three resolutions in sequence.
+Use 402, 804 and 1608 with `figure.npz` and fresh directories for Figure 2.
+The right face determines the actual particle count.
+
+```sh
+for n in 400 800 1600
+do
+    xvfb-run -a python -u examples/spmhd/pm04_brio_wu.py \
+        --figure "$out/figure3.npz" --wideStart --halfCourant \
+        --n "$n" --exportRoot "$out/switch-$n" || break
+done
+python examples/spmhd/validate_pm04.py "$out/switch-800" "$out/figure3.npz" \
+    --diagnostic --refinement "$out/switch-400" "$out/switch-1600"
+```
+
+`--diagnostic` scores controls separately from a published setup.
+`--refinement` also checks the physical budgets at each resolution and
+requires decreasing mean absolute errors against the solid curve for
+all six fields. Figure 3 accepts `--dissipation floor-0.1` or
+`--dissipation constant-0.5` to isolate changes in K at fixed β = 1.
+The validator measures the 90–10% width of the last downward By jump
+and the standard deviation on [0.27, 0.32]. A broad shock can encroach on
+this interval. Missing or ambiguous crossings leave the width undefined.
+
+Run `python examples/spmhd/pm04_stability.py` for the frozen uniform
+plateau analysis. It compares predicted and measured alternating-mode
+forces, reports the actual right-hand spacing alternation and scans the
+Fourier modes of the midpoint history update. The compression gate depends
+on the perturbation direction. Projected growth estimates diagnose a
+specific excitation and cannot certify nonlinear stability.
 
 ### Equation choices and source checks
 
 * The [sampler](../src/warpSPH/sample/pm04.py) uses the logistic profile
   (66) for density, thermal energy and transverse field. The left spacing
-  inferred from the figure is 0.0007. Seed the first two positions half a
-  spacing from the face and one spacing apart. Equation (67) sets each
-  two-particle span. Use equal mass, initial h = 1.5 m/ρ and support 2h,
-  γ = 2, μ = 1, Bx = 0.75, and fix six particles per end.
+  inferred from Figure 2 is 0.0007, with γ = 2 and Bx = 0.75. Figure 3
+  uses 0.00075, γ = 5/3 and Bx = 1. Both start at rest with left
+  (ρ, P, By) = (1, 1, 1). The right states are (0.125, 0.1, −1) and
+  (0.2, 0.1, 0). Seed the first two positions half a spacing from the
+  face and one spacing apart. Equation (67) sets each two-particle span.
+  Use equal mass, initial h = 1.5 m/ρ, support 2h and μ = 1. Fix six
+  particles per end.
 * The [state](../src/warpSPH/systems/pm04.py) carries total specific
   energy, three-component velocity and field, density, smoothing radius
   and the single switch K. The [pair operator](../src/warpSPH/modules/spmhd/pm04.py)
@@ -72,7 +114,7 @@ for the static alternating-mode check at both timesteps.
   in (53) averages both kernels evaluated at their own Δp/h = 2/3. The
   paper leaves that unequal-h detail implicit.
 * Equations (46–51) give β = 1, decay coefficient 0.1, minimum K = 0.05
-  and source multiplier log(4)/log(3). Start K at its minimum. Apply the
+  and source multiplier log(4)/log((γ + 1)/(γ − 1)). Start K at its minimum. Apply the
   full relative-velocity dissipation (68–72) on approaching pairs. The
   final sentence of §7.1.4 reverses the sign stated in (60). With the
   radius directed from b to a, approach means a negative dot product.
@@ -97,7 +139,7 @@ for the static alternating-mode check at both timesteps.
   the impulse is the negative of the omitted momentum update. Both use
   the same midpoint as the step. A small residual checks discrete
   accounting. The total physical energy can still change. The entropy
-  diagnostic is the mass sum of log(P/ρ²).
+  diagnostic is the mass sum of log(P/ρ^γ).
 
 ## Running the periodic SPMHD examples
 

@@ -2,9 +2,11 @@
 
 On 22 December 2026 the user requested a separate investigation, literature survey first, followed by schemes, validation and useful examples. Branch `codex/spmhd` starts from dev fast-forwarded to the committed frontend at 745cef1c.
 
-**Current priority.** Reproduce one published method end to end. The
-[Paper I comparison](#paper-i-verdict-23-december-2026) fails the profile
-gates. Hold all mixing and default changes.
+**Current priority.** Verify one published method end to end. The
+[two shock tubes](#two-shock-verdict-23-december-2026) pass the paper
+profile and refinement checks with two explicit controls. The printed
+settings fail. Keep the historical reproduction open and hold mixing
+and changes to defaults pending evidence of the original setup.
 
 **Earlier work.** The isolated solver covers periodic, fixed-support
 ideal SPMHD, constrained cleaning and optional shock terms. Known-field
@@ -874,3 +876,203 @@ These are instrumented example costs. No GPU or production-speed claim.
 Seek the original Figure 2 particle setup, timestep history and energy
 implementation or an author-confirmed correction before claiming an
 exact reproduction. No evidence here justifies promoting a new default.
+
+### Paper I cross-check with a second shock, 23 December 2026
+
+Continue the single-paper investigation. Seek original source or errata,
+test the inferred setup independently against the switch-on shock in §7.3
+Figure 3, and use the second published state to discriminate between
+timestep and spacing sensitivity. Keep one shared Paper I solver, the
+Figure 2 thresholds and all earlier artifacts. No new model terms. Check
+the actual plotted markers, endpoints and reported precision before runs.
+
+The original [source archive](https://arxiv.org/src/astro-ph/0310789)
+contains TeX and PGPLOT strokes from 20 October 2003, with no solver
+or trajectory. The complete Figure 3 series has 800 markers per panel,
+dense-side spacing 0.00075 and t = 0.15. Use γ = 5/3, Bx = 1, left
+(ρ, P, By) = (1, 1, 1), right (0.2, 0.1, 0), both at rest, and the
+same six fixed rows per end. Retain the 2% mean, 25% peak and 1e−10
+discrete budget gates. The physical net impulse is (0.21, −0.15, 0).
+Require the 804-particle Figure 2 saved trajectory endpoint to replay
+bitwise after the shared implementation changes.
+
+Before running, predict stronger left growth at C = 0.8 than in Figure 2
+(uniform axial alternating-mode gain 1.244 vs 1.041). Repeat at C = 0.4
+and check the spacing-only control at each step size. Use C = 0.2 to
+separate timestep effects if growth remains. At a stable common step
+compare the paper's Kmin = 0.05 with 0.1 and a frozen K = 0.5, changing
+only one setting at a time. Hold β = 1 for that isolated comparison.
+Test the reported fast-shock broadening with the width between 90% and
+10% of the By jump in the Ryu–Jones line near x = 0.35. Measure ripple
+by the standard deviation of By on the trailing plateau, x = 0.27–0.32.
+Report features missing or ambiguous when there is no resolved front.
+Repeat the key comparison at half and double particle count. Record any
+loss of positivity or ordering with the stopped state, step and time.
+
+The Figure 3 replay localized a switch-rate reverse-mode discrepancy in
+a new derivative test. Check it against central differences and the
+earlier source, require FP64 directional agreement within 1e−5 relative
+and 2e−8 absolute, and preserve forward results. This is a separate
+implementation check from the profile comparison.
+
+The arXiv TeX confirms that (71) contains only normal magnetic energy,
+in conflict with (35) and the sign proof. In an ignored, frozen copy,
+remove only the transverse magnetic energy difference (zero replacement
+because Bx is constant) to measure the literal (71) interpretation.
+Compare Figures 2 and 3 at C = 0.4 with identical centred starts, and
+Figure 3 at its published step. Keep the approach gate fixed as in (60).
+The energy difference is quadratic in transverse field and vanishes for
+the alternating displacement at fixed B. Predict no cure for the
+full-step instability. Check whether both profiles improve and satisfy
+all existing peak gates, positivity, entropy and budgets. Do not promote
+an interpretation that loses the per-particle heating sign proof.
+
+### Independent width prediction, before the wider-start trajectories
+
+The original EPS tick and endpoint bounds and reconstructed particle energy
+suggest a specific initialization discrepancy. Under (67) the printed
+d = ΔR/2 gives right tips 0.49917789 and 0.49792710. The later author
+[setup routine](https://github.com/danieljprice/ndspmhd/blob/2795d57843ea5d7451187723c0f7e68b7084469e/src/setup_shock1DND_mhd2.f90#L152-L194)
+uses x/ΔR in its logistic branch, though that revision sets the smoothing
+cutoff to zero and uses a different placement rule. Take only that width
+as a hypothesis. With centred (67), d = ΔR predicts 0.49935225 and
+0.49800088, both inside the EPS uniform-tip intervals at nominal mass.
+Right-gap alternation falls from 2.406% and 2.581% to 0.021% and 0.031%.
+Initial energies become 1.32096 and 1.57084, near the plotted final
+energies 1.32141 and 1.57065 before accounting for (54) and reservoirs.
+These estimates motivate a control. They do not identify the historical
+solver or justify changing the published defaults.
+
+For each figure compare d = ΔR against d = ΔR/2 at C = 0.4 and 0.8 with
+otherwise identical solver, centred seed, mass, K, β and stopping rules.
+Predict at least a tenfold reduction in peak right-plateau |vx| over the
+first 20 steps, persistence of the left instability at C = 0.8, and lower
+peak thermal error at C = 0.4. Keep all original gates. Check C = 0.2 and
+nominal half and double counts at C = 0.4 for the width control. Record
+all cases including failed controls. Keep these runs distinct from the
+published-parameter comparisons.
+
+The wider centred control at C = 0.4 passed the nominal marker limits for
+both tubes. Repeat the published dissipation comparison on that width to
+check whether broadening and trailing dispersion are independent of the
+initialization. Replay Figure 2 at half Courant to recover the first-20-step
+plateau trace absent from the older archive. Require exact endpoint parity
+with that archive. Verify the original and corrected gradients by identical
+forward profiles and plateaus. Only the historical defaults can qualify
+as a literal Paper I reproduction.
+
+### Two-shock verdict, 23 December 2026
+
+**Keep the implementation and the two diagnostic examples. Historical
+reproduction remains unresolved.** The same Price & Monaghan I operator
+and history stepper now cover Figures 2 and 3. No subsequent formulation
+or additional dissipation term enters these tests. The [usage guide](docs/mhd_scaffolding.md#reproducing-price--monaghan-i)
+gives commands, source links, and equation choices. The default validator
+requires the published parameters. Controls require an explicit diagnostic
+flag. The [local evidence index](reports/spmhd/pm04-switchon/README.md)
+links all 33 serial FP64 CPU runs, including four stopped states, decoded
+movies, timings, source manifests and the separate validation reports.
+
+**Discriminating the two effects.** The table gives the worst spatial
+mean and peak errors across six fields as percentages of their respective
+marker ranges. Each pair must be below 2% and 25%. ΔR is the initial
+nominal right spacing. All rows use (67) and switched Kmin = 0.05.
+
+| d | Courant | Figure 2 mean / peak (%) | Figure 3 mean / peak (%) |
+|---|---:|---:|---:|
+| ΔR/2 | 0.8 | 4.074 / 34.763 | crossing at step 165, t = 0.039459 |
+| ΔR/2 | 0.4 | 2.317 / 33.536 | 1.479 / 29.751 |
+| ΔR | 0.8 | 2.829 / 30.618 | crossing at step 171, t = 0.040424 |
+| ΔR | 0.4 | 0.452 / 10.319 | 0.569 / 11.124 |
+| ΔR | 0.2 | 0.450 / 10.324 | 0.567 / 11.086 |
+
+* With the printed width and C = 0.8, Figure 3 first crosses near
+  x = −0.257 with a gap of −4.13e−5 despite positive pressure. At C = 0.4
+  it completes, with peak vx and u errors of 26.81% and 29.75% near
+  the slow shock. At C = 0.2 the u peak remains 29.73%. Midpoint
+  placement at C = 0.8 completes with a 302% u peak, and at 0.4 gives
+  27.65%. Reject placement alone as an explanation.
+* The alternating axial gain on the left at C = 0.8 is 1.04077 and
+  1.24371 respectively, falling to 0.99245 and 0.99840 at C = 0.4.
+  A scan across wavenumbers predicts larger peak gains of 1.12104 and
+  1.24861 at C = 0.8. Fitting log max |vx| on the left during early
+  growth from 1e−10 to 1e−3 gives factors of 1.113 and 1.239 per step.
+  The direction-dependent dissipation projection gives onset near
+  C = 0.510 and 0.419. Pure transverse modes can avoid the gate, and
+  Figure 2 has a growing right spatial branch. These are local
+  diagnostics, not universal timestep bounds.
+* At C = 0.4, widening only (66) reduced peak right |vx| in the first
+  20 steps from 0.066737 to 0.000597 and from 0.080915 to 0.000982.
+  Smoothing changes the initial energies, even though the far states,
+  particle masses, centred placement rule and endpoints in time agree.
+* Removing the transverse energy exchange to read (71) literally still
+  produced a Figure 3 crossing at step 164. At C = 0.4 the u peaks were
+  206.25% and 30.10%. Reject this change and retain the pairing in
+  (35) and (40). The printed sign discrepancy remains documented.
+
+**Resolution and budgets.** At d = ΔR and C = 0.4 each tube passes all
+34 checks, including the six decreasing errors against its separate
+solid-line solution at nominal half, full and double counts. Figure 2
+has 1607 particles at nominal 1608. Normal velocity MAE falls from
+0.05137 through 0.02604 to 0.01422 in Figure 2 and from 0.02448 through
+0.01538 to 0.01117 in Figure 3. All six Figure 2 errors also decrease
+against the independent 4096-cell Athena++ reference, with vx MAE
+0.05103, 0.02582 and 0.01390. A decreasing error over this range does
+not establish an asymptotic rate at discontinuities.
+
+At nominal count the minimum pressures are 0.08259 and 0.09823.
+Density, thermal energy and gaps stay positive, fixed ends and Bx are
+unchanged and the entropy proxies rise by 0.011204 and 0.007730.
+Physical energies rise by 0.000618 and 0.000566 including tensile work
+and end exchange. The energy and impulse residuals are below 1e−15.
+The impulses are (0.088876, −0.148162) and (0.207407, −0.148148),
+consistent with the known cubic-lattice traction bias.
+
+**Switch comparison.** The Figure 3 markers give a 90–10% By width
+of 0.02823 and a trailing standard deviation of 0.00498. Holding β = 1
+and C = 0.4 isolates the coefficient effects reported in §7.3.
+
+| K | Printed d, width / standard deviation | Wider d, width / standard deviation |
+|---|---:|---:|
+| Switched, floor 0.05 | 0.02768 / 0.00728 | 0.02761 / 0.00869 |
+| Switched, floor 0.1 | 0.03341 / 0.00208 | 0.03394 / 0.00253 |
+| Constant 0.5 | 0.07794 / 0.01400 | 0.07887 / 0.01549 |
+
+The higher floor quiets the wake at a cost in width. Constant K broadens
+the shock by nearly three times at nominal resolution. Both orderings
+persist at 400 and 1600 with printed d. A broad transition enters the
+trailing window, especially at 400, so this statistic also measures
+smearing. Keep the published floor. Spheral 116c71f2e has related
+compression and decay in MorrisMonaghanReducingViscosity.cc with a
+different decay law and no corresponding MHD benchmark.
+
+**Limits on inference.** The original EPS strokes constrain plausible
+starts independently of profile scoring. Assuming affine axes, nearest
+integer rounding and nominal mass, fit 11 ticks, 150 quiet left markers
+and six fixed right markers in each column. The worst residuals in
+plotter units at printed d are 0.701 and 0.523 compared with a half-unit
+rounding interval. The wider starts give 0.492 and 0.483. Reconstructed
+energy intervals using plotted ρ, u, velocity and field are
+[1.319788, 1.322905] and [1.569862, 1.571422]. The wider final energies
+1.321574 and 1.571403 fit both. Some plotted pressure values disagree
+with the equation of state even allowing for rounding. Wider midpoint
+placement also fits the tips. These conditional bounds cannot recover
+the original initializer, step history or treatment of (71). The
+[arXiv source](https://arxiv.org/src/astro-ph/0310789) contains neither
+the numerical code nor particle dumps. An original input deck, source
+revision or author clarification would discriminate between hypotheses.
+
+**Implementation and cost.** Warp reverse replay lost the compression
+gate and the winning signal in the dynamic neighbour loop. Isolating
+the completed sums and evaluating each winning pair again within the
+same launch restored the switch and Courant gradients against centred
+differences. The four-particle directional discrepancy was below 4e−10.
+Both Figure 2 archived endpoints replay bitwise. The corrected code
+preserves the repeated profiles, stopped state and plateau histories
+byte for byte. No additional host read or kernel launch was introduced.
+The measured Figure 2 and 3 repeats changed from 5.836 to 5.911 and
+3.502 to 3.648 ms/step, respectively. These single CPU pairs show
+1.3% and 4.2% increases with rendering included. They do not separate
+kernel cost from timing noise. The two wider C = 0.4 examples took
+3.433 s for 854 steps (4.019 ms/step) and 4.193 s for 1181 steps
+(3.550 ms/step). No GPU performance claim or production change.
