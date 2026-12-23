@@ -1,4 +1,4 @@
-"""Complete 1D CRK gather sums with images of the existing gas neighbours."""
+"""Complete CRK gather sums with images of the existing gas neighbours."""
 
 import warp as wp
 from warpSPHBoundaries import fluxbridge as fb
@@ -94,10 +94,75 @@ def _complete_gather(rows: fb.InteractionRows1D, kernel: int,
 
 def completeReflectedOwen(state, domain, kernel, adjacency, continuation, value, gradient):
     inputs = (kernel.value, *gasAdjacency(adjacency, domain), state.masses)
-    continuation.evaluate(state, domain, _complete_owen, inputs, (value, gradient))
+    operation = (_complete_owen if domain.dim == 1
+                 else {"discs": _complete_owen_2d, "polygons": _complete_owen_2d})
+    continuation.evaluate(state, domain, operation, inputs, (value, gradient))
 
 
 def completeReflectedGather(state, domain, kernel, continuation, result, *, mass_weighted=False):
     inputs = (kernel.value, *continuation.gasViews, state.masses, mass_weighted)
-    continuation.evaluate(state, domain, _complete_gather, inputs, (result,))
+    operation = (_complete_gather if domain.dim == 1
+                 else {"discs": _complete_gather_2d, "polygons": _complete_gather_2d})
+    continuation.evaluate(state, domain, operation, inputs, (result,))
     return result
+
+
+@wp.func
+def reflectedDisplacement(geometry: fb.ImageGeometry, rows: fb.InteractionRows, j: int, support: scalar_t):
+    image = fb.reflect_image(geometry, rows.positions[j], rows.domain)
+    r = geometry.query - image.position
+    return image.active and wp.dot(r, r) < support * support, r, image
+
+
+@wp.func
+def _reflected_gather_2d(rows: fb.InteractionRows, i: int, kernel: int,
+                         use_adjacency: bool, adjacency: adjacencyData, grid: gridData, num_offsets: int,
+                         masses: wp.array(dtype=scalar_t), mass_weighted: bool, with_gradient: bool):
+    count = scalar_t(0)
+    gradient = scalar_t(0)
+    h = rows.supports[i]
+    for neighbor in range(fb.interaction_count(rows, i)):
+        hit = fb.element_interaction(rows, i, neighbor)
+        for image_index in range(fb.image_count(rows)):
+            geometry = fb.image_geometry(rows, hit, image_index)
+            if not geometry.active or geometry.distance >= h:
+                continue
+            for offset in range(num_offsets):
+                first, size = getIndexRange(i, offset, use_adjacency, adjacency, grid, rows, rows.domain)
+                if first < offset_t(0):
+                    continue
+                for k in range(size):
+                    edge = first + offset_t(k)
+                    j = int(adjacency.neighborList[edge] if use_adjacency else grid.sortIndex[edge])
+                    active, r, image = reflectedDisplacement(geometry, rows, j, h)
+                    if active:
+                        measure = image.jacobian * (masses[j] if mass_weighted else scalar_t(1))
+                        count += measure * sphKernel_(r, h, kernel)
+                        if with_gradient:
+                            gradient += measure * wp.length(sphGradient_(r, h, kernel))
+    return count, gradient
+
+
+@wp.kernel(enable_backward=False)
+def _complete_owen_2d(rows: fb.InteractionRows, kernel: int,
+                      use_adjacency: bool, adjacency: adjacencyData, grid: gridData, num_offsets: int,
+                      masses: wp.array(dtype=scalar_t), value: wp.array(dtype=scalar_t),
+                      gradient: wp.array(dtype=scalar_t)):
+    i = wp.tid()
+    count, norm = _reflected_gather_2d(
+        rows, i, kernel, use_adjacency, adjacency, grid, num_offsets, masses, False, True)
+    h = rows.supports[i]
+    if count > scalar_t(0):
+        value[i] = wp.sqrt(value[i] * value[i] + (h * h) * count)
+    if norm > scalar_t(0):
+        gradient[i] = wp.sqrt(gradient[i] * gradient[i] + (h * h * h) * norm)
+
+
+@wp.kernel(enable_backward=False)
+def _complete_gather_2d(rows: fb.InteractionRows, kernel: int,
+                        use_adjacency: bool, adjacency: adjacencyData, grid: gridData, num_offsets: int,
+                        masses: wp.array(dtype=scalar_t), mass_weighted: bool, result: wp.array(dtype=scalar_t)):
+    i = wp.tid()
+    count, norm = _reflected_gather_2d(
+        rows, i, kernel, use_adjacency, adjacency, grid, num_offsets, masses, mass_weighted, False)
+    result[i] += count

@@ -23,10 +23,12 @@ class CRKContinuation:
         return self.number is None
 
     def evaluate(self, state, domain, kernel, inputs=(), outputs=()):
+        operation = kernel if isinstance(kernel, dict) else {"intervals": kernel}
         fb.evaluate(self.adjacencies, state.positions, state.supports, domain,
-                    operation={"intervals": kernel}, status=self.status,
+                    operation=operation, status=self.status,
                     inputs=[wp.from_torch(value) if isinstance(value, torch.Tensor) else value for value in inputs],
-                    outputs=[wp.from_torch(value) for value in outputs])
+                    outputs=[wp.from_torch(value) if isinstance(value, torch.Tensor) else value
+                             for value in outputs])
 
 
 @wp.kernel
@@ -123,15 +125,15 @@ def completeMoments(state, domain, kernel, continuation, volumes, moments, numNe
 
 
 @wp.func
-def storeDensity(rows: fb.InteractionRows1D, i: int, mass_sum: scalar_t, volume_sum: scalar_t,
+def storeDensity(status: wp.array(dtype=wp.int32), i: int, mass_sum: scalar_t, volume_sum: scalar_t,
                  numerator: wp.array(dtype=scalar_t)):
     if not (wp.isfinite(mass_sum) and wp.isfinite(volume_sum)
             and mass_sum > scalar_t(0.0) and volume_sum > scalar_t(0.0)):
-        wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
+        wp.atomic_or(status, 0, wp.static(fb.INVALID))
         return
     density = mass_sum / volume_sum
     if not wp.isfinite(density):
-        wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
+        wp.atomic_or(status, 0, wp.static(fb.INVALID))
     numerator[i] = density
 
 
@@ -155,7 +157,7 @@ def _complete_density(rows: fb.InteractionRows1D,
             corrected = a[i] * (terms.I0 + b[i] * terms.I1)
             mass_sum += mass[element] * corrected
             volume_sum += corrected / count
-    storeDensity(rows, i, mass_sum, volume_sum, numerator)
+    storeDensity(rows.status, i, mass_sum, volume_sum, numerator)
 
 
 def completedDensity(state, domain, kernel, adjacency, volumes, crk, continuation):
