@@ -1,5 +1,5 @@
 from ...utils.adjacency import cooRows
-from typing import Optional
+from typing import Any, Optional
 
 import torch
 
@@ -29,6 +29,26 @@ def _wallVolumes(currentState, config) -> torch.Tensor:
     return volumes
 
 
+# Shared by the tensor solve and the element-local Warp pressure solve.
+# Pass dimensionless constants in the caller's scalar type.
+def _shockRoot(rho: Any, p: Any, un: Any, g: Any, one: Any, half: Any):
+    two = one + one
+    a = two / ((g + one) * rho)
+    b = (g - one) / (g + one) * p
+    un2 = un * un
+    # The caller supplies positive density and nonnegative pressure.
+    disc = un2 * un2 + (two * two) * a * un2 * (p + b)
+    return p + (un2 + disc ** half) / (two * a)
+
+
+def _fanBase(c: Any, un: Any, g: Any, one: Any, half: Any):
+    return one + half * (g - one) * un / c
+
+
+def _fanRatio(base: Any, g: Any, one: Any):
+    return base ** ((one + one) * g / (g - one))
+
+
 def wallRiemannState(rho, p, approach, gamma):
     """Star state (rho*, p*) of the Riemann problem between a gas (rho, p) moving
     at `approach` towards a wall and its mirror image: the gas the wall stops.
@@ -46,16 +66,12 @@ def wallRiemannState(rho, p, approach, gamma):
     rhoSafe, pSafe = rho.clamp_min(_EPS), p.clamp_min(_EPS)
 
     un = approach.clamp_min(0.0)
-    a = 2.0 / ((g + 1.0) * rhoSafe)
-    b = (g - 1.0) / (g + 1.0) * p
-    un2 = un * un
-    jump = (un2 + torch.sqrt((un2 * un2 + 4.0 * a * un2 * (p + b)).clamp_min(0.0))) / (2.0 * a)
-    pShock = p + jump
+    pShock = _shockRoot(rhoSafe, p, un, g, 1.0, 0.5)
     rhoShock = rho * ((g + 1.0) * pShock + (g - 1.0) * pSafe) / ((g - 1.0) * pShock + (g + 1.0) * pSafe)
 
     c = torch.sqrt(g * pSafe / rhoSafe)
-    base = (1.0 + 0.5 * (g - 1.0) * approach.clamp_max(0.0) / c).clamp_min(0.0)
-    ratio = base ** (2.0 * g / (g - 1.0))
+    base = _fanBase(c, approach.clamp_max(0.0), g, 1.0, 0.5).clamp_min(0.0)
+    ratio = _fanRatio(base, g, 1.0)
     pFan = p * ratio
     rhoFan = rho * ratio ** (1.0 / g)
 

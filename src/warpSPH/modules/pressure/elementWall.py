@@ -30,6 +30,7 @@ import torch
 import warp as wp
 from warpSPHBoundaries import fluxbridge as fb
 from warpSPHBoundaries.fluxbridge.types.geometry import mat22, vec2
+from warpSPHBoundaries.fluxbridge.types.interactions import ElementInteraction
 from ...configurations.moduleConfigurations.surfaceDetection import NormalSource
 from ...enumTypes import PressureForceScheme
 from ._warp_surfaceAware import pairPressure
@@ -45,6 +46,17 @@ PRESSURE_TERMS = (fb.Term.kernel_gradient,)
 _FORMS = (PressureForceScheme.conservative, PressureForceScheme.nonConservative,
           PressureForceScheme.Antuono, PressureForceScheme.i, PressureForceScheme.j,
           PressureForceScheme.symmetric)
+
+
+@wp.func
+def addPressureReaction(hit: ElementInteraction, force: vec2,
+                        elementLoads: wp.array2d(dtype=scalar_t)):
+    lever = hit.query - hit.centre
+    torque = lever[0] * force[1] - lever[1] * force[0]
+    element = int(hit.element)
+    wp.atomic_add(elementLoads, element, 0, force[0])
+    wp.atomic_add(elementLoads, element, 1, force[1])
+    wp.atomic_add(elementLoads, element, 2, torque)
 
 
 @wp.kernel(enable_backward=False)
@@ -91,12 +103,7 @@ def _pressureWall(
                 total += term
                 if measure:
                     force = (masses[particle] / density) * term
-                    lever = hit.query - hit.centre
-                    torque = lever[0] * force[1] - lever[1] * force[0]
-                    element = int(hit.element)
-                    wp.atomic_add(elementLoads, element, 0, force[0])
-                    wp.atomic_add(elementLoads, element, 1, force[1])
-                    wp.atomic_add(elementLoads, element, 2, torque)
+                    addPressureReaction(hit, force, elementLoads)
         candidate = end
     acceleration[particle] = acceleration[particle] - total / density
 
