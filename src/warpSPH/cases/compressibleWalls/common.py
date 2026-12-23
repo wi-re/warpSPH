@@ -161,14 +161,15 @@ def walledDomainBounds(ctx: RunContext, lo, hi, extendHi=None):
 
 
 def buildWalledBox(ctx: RunContext, lo, hi, stateAt, solidSDF=None, wallVelocity=None,
-                   extendHi=None, keepSolid=None):
+                   extendHi=None, keepSolid=None, *, sampleWalls=True):
     """A cell-centred lattice over the box [lo, hi] (any dim; `nx` cells along x,
     the same spacing on the other axes) and `wallLayers` cells beyond it.
 
     Rows inside the box and outside `solidSDF(x) < 0` are fluid; rows outside the
     fluid region but within `wallLayers` spacings of it are walls (`kinds == 1`);
     the rest are dropped (a solid body's interior beyond the wall depth). The
-    fluid region's signed distance is `max(box, -solid)`.
+    fluid region's signed distance is `max(box, -solid)`. Element-only
+    cases use `sampleWalls=False` to retain just the same fluid lattice.
 
     `stateAt(x) -> (rho, p, v)` gives every row's state (x: (N, d), v: (N, d));
     walls take rho and p from it at their own position, and their velocity from
@@ -193,32 +194,34 @@ def buildWalledBox(ctx: RunContext, lo, hi, stateAt, solidSDF=None, wallVelocity
         return d if solidSDF is None else torch.maximum(d, -solidSDF(y))
 
     d = fluidSDF(x)
-    kept = keepSolid(x) if keepSolid is not None else torch.zeros_like(d, dtype=torch.bool)
-    keep = (d < nw * dx) | kept
-    x, d, kept = x[keep], d[keep], kept[keep]
-    wall = (d > 0) | kept
-    kinds = wall.to(torch.int32)
-    # wall normals (fluid -> wall) from the geometry: the SDF's central-difference gradient
-    # (of the body alone for the kept body rows)
-    eps = 1e-3 * dx
+    if sampleWalls:
+        kept = keepSolid(x) if keepSolid is not None else torch.zeros_like(d, dtype=torch.bool)
+        keep = (d < nw * dx) | kept
+        x, d, kept = x[keep], d[keep], kept[keep]
+        wall = (d > 0) | kept
+        kinds = wall.to(torch.int32)
+        # The SDF's central-difference gradient points from fluid into the wall.
+        eps = 1e-3 * dx
 
-    def gradient(f):
-        return torch.stack([(f(x + eps * e) - f(x - eps * e)) / (2 * eps)
-                            for e in torch.eye(dim, device=x.device, dtype=x.dtype)], dim=-1)
+        def gradient(f):
+            return torch.stack([(f(x + eps * e) - f(x - eps * e)) / (2 * eps)
+                                for e in torch.eye(dim, device=x.device, dtype=x.dtype)], dim=-1)
 
-    grad = gradient(fluidSDF)
-    if keepSolid is not None:
-        grad = torch.where(kept.unsqueeze(-1), -gradient(solidSDF), grad)
-    normals = grad / grad.norm(dim=-1, keepdim=True).clamp_min(1e-12)
-    normals = torch.where(wall.unsqueeze(-1) & (grad.norm(dim=-1, keepdim=True) > 0.5), normals,
-                          torch.zeros_like(normals))
+        grad = gradient(fluidSDF)
+        if keepSolid is not None:
+            grad = torch.where(kept.unsqueeze(-1), -gradient(solidSDF), grad)
+        norm = grad.norm(dim=-1, keepdim=True)
+        normals = torch.where(wall.unsqueeze(-1) & (norm > 0.5), grad / norm.clamp_min(1e-12),
+                              torch.zeros_like(grad))
+    else:
+        x = x[d <= 0]
+        kinds = torch.zeros(x.shape[0], dtype=torch.int32, device=x.device)
+        normals = torch.zeros_like(x)
 
     rho, p, v = stateAt(x)
-    v = v.clone()
-    if wallVelocity is not None:
-        v[wall] = wallVelocity(x[wall]).to(v.dtype)
-    else:
-        v[wall] = 0.0
+    if sampleWalls:
+        v = v.clone()
+        v[wall] = 0.0 if wallVelocity is None else wallVelocity(x[wall]).to(v.dtype)
     n = x.shape[0]
     A, u, P, c = idealGasEOS(A=None, u=None, P=p, rho=rho, gamma=schemeConfig.gamma)
     ones = torch.ones(n, device=config.device, dtype=config.dtype)

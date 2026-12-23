@@ -500,7 +500,7 @@ def buildRegionSystem(ctx: RunContext, regions: Sequence, *, ghostPlacement=None
 
 
 def attachElementObstacles(state, obstacles, *, wallKind):
-    """Attach fixed element obstacles to the rigid-body roster."""
+    """Attach element obstacles and containers to the rigid-body roster."""
     from warpSPHBoundaries.fluxbridge import Discretization
     from ...configurations.rigidBody import RigidBody
     from ...rigidBody import withRoster
@@ -511,17 +511,23 @@ def attachElementObstacles(state, obstacles, *, wallKind):
         if shape == 'interval':
             # Signed half length orients the first endpoint toward the gas.
             geometry = Discretization('intervals', torch.stack((-halfSize, halfSize)).reshape(1, 2, 1))
+            sdf = None
         elif shape == 'circle':
             geometry = Discretization('discs', like.new_zeros((1, 1, 2)), like.new_tensor([halfSize]))
-        elif shape == 'box':
-            corners = like.new_tensor([[-halfSize, -halfSize], [halfSize, -halfSize],
-                                       [halfSize, halfSize], [-halfSize, halfSize]])
+            sdf = shapeSdf('circle', halfSize, centre)
+        elif shape in ('box', 'boxContainer'):
+            container = shape == 'boxContainer'
+            hx, hy = halfSize if container else (halfSize, halfSize)
+            corners = like.new_tensor([[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]])
+            if container:
+                corners = corners.flip(0)  # The solid exterior is on the left.
             geometry = Discretization('polygons', torch.stack((corners, corners.roll(-1, 0)), dim=1))
+            sdf = shapeSdf('box', (hx, hy), centre, invert=container)
         else:
             raise ValueError(f'Unsupported element obstacle shape: {shape!r}')
         bodies.append(RigidBody(
             mass=None, inertia=None, bodyID=row, kind=wallKind, discretization=geometry,
-            sdf=None if shape == 'interval' else shapeSdf(shape, args=shapeArgs(shape, halfSize), offset=centre),
+            sdf=sdf,
             particlePositions=None, particleVelocities=None, particleMasses=None, particleUIDs=None,
             particleIndices=None, particleBoundaryDistances=None, particleBoundaryNormals=None,
             ghostParticlePositions=None, ghostParticleIndices=None, ghostParticleUIDs=None,
