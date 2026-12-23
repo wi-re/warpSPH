@@ -1,4 +1,4 @@
-"""Incident gas at one stage of the 1D CRK interval walls."""
+"""Validate CRK element walls and prepare the stage incident gas."""
 
 import warp as wp
 from warpSPHCore import KernelFunctions, SupportScheme
@@ -11,18 +11,20 @@ from ...rigidBody.elements import buildBoundaryAdjacency
 from ..crk.analytic import CRKContinuation
 
 
-def requireCRKIntervals(state, config, scheme):
-    """The two directed bounding faces of one nonperiodic ideal-gas column."""
-    fb.require_terms(state.rigidBodies, {fb.Term.CRK_MOMENTS}, config.kernel, config.domain)
-    if (config.domain.dim != 1 or config.kernel != KernelFunctions.B7
+def requireCRKWalls(state, config, scheme):
+    """Check the solver and the roster before building element candidates."""
+    dim = config.domain.dim
+    if dim not in (1, 2) or (dim == 2 and not scheme.crkReflectGas):
+        raise NotImplementedError('CRK element walls support 1D intervals and planar reflected gas')
+    if (config.kernel != KernelFunctions.B7
             or config.supportMode != SupportScheme.KernelMeanSymmetric
             or config.calibrateNormalization or config.densityCorrection.enabled
             or bool(config.domain.periodic.any())):
-        raise NotImplementedError('CRK intervals require nonperiodic 1D B7 without lattice corrections and KernelMeanSymmetric')
+        raise NotImplementedError('CRK element walls require nonperiodic B7 without lattice corrections and KernelMeanSymmetric')
     if (scheme.adaptiveSupportScheme != AdaptiveSupportScheme.Owen or scheme.adaptiveSupportIterations != 1
             or scheme.owenTable != 'lattice' or scheme.owenMaterialWeights
             or scheme.adaptiveSupportCorrections or config.supportVolumeClamp == 'off'):
-        raise NotImplementedError('CRK intervals require one unweighted lattice Owen iteration and volume clamp')
+        raise NotImplementedError('CRK element walls require one unweighted lattice Owen iteration and volume clamp')
     if (scheme.crkDensityPolicy != 'legacy' or scheme.crkEvolution != 'summation'
             or scheme.materials is not None or scheme.crkViscosityGradient != 'current'
             or scheme.viscositySwitchParams.scheme != ViscositySwitch.NoneSwitch
@@ -31,18 +33,26 @@ def requireCRKIntervals(state, config, scheme):
             or not scheme.compatibleEnergy or scheme.energyScheme != EnergyScheme.CRK
             or not scheme.wallRiemannState or scheme.wallSlip != 'freeSlip'
             or scheme.wallLatticeSupport is not None):
-        raise NotImplementedError('CRK intervals require legacy summation, compatible CRK work and a reflecting ideal gas')
-    if (len(state.rigidBodies) != 2 or any(
-            body.discretization is None or body.discretization.kind != 'intervals'
-            or body.discretization.points.shape != (1, 2) or body.dynamic
-            or body.prescribedAcceleration is not None for body in state.rigidBodies)
-            or state.bodyPoses is None or state.bodyPoses.shape != (2, 1)
-            or state.bodyVelocities is None or state.bodyVelocities.shape != (2, 1)
+        raise NotImplementedError('CRK element walls require legacy summation, compatible CRK work and a reflecting ideal gas')
+    bodies = state.rigidBodies
+    dofs = 1 if dim == 1 else 3
+    if (any(body.discretization is None or body.dynamic or body.prescribedAcceleration is not None
+            for body in bodies)
+            or state.bodyPoses is None or state.bodyPoses.shape != (len(bodies), dofs)
+            or state.bodyVelocities is None or state.bodyVelocities.shape != (len(bodies), dofs)
             or (state.bodyAccelerations is not None and bool(state.bodyAccelerations.any()))
             or bool(state.kinds.any())):
-        raise NotImplementedError('CRK intervals require two constant-velocity single-face bodies and gas rows only')
-    if not scheme.crkReflectGas and bool(state.bodyVelocities.any()):
-        raise NotImplementedError('Translating intervals require the reflected gas prescription')
+        raise NotImplementedError('CRK element walls require constant-velocity element bodies and gas rows only')
+    if dim == 1:
+        fb.require_terms(bodies, {fb.Term.CRK_MOMENTS}, config.kernel, config.domain)
+        if len(bodies) != 2 or any(body.discretization.points.shape != (1, 2) for body in bodies):
+            raise NotImplementedError('CRK intervals require two single-face bodies')
+        if not scheme.crkReflectGas and bool(state.bodyVelocities.any()):
+            raise NotImplementedError('Translating intervals require the reflected gas prescription')
+    else:
+        if bool(state.bodyVelocities[:, 2].any()):
+            raise NotImplementedError('Reflected CRK walls support translation only')
+        fb.require_terms(bodies, {fb.Term.reflected_image, fb.Term.kernel_gradient}, config.kernel, config.domain)
 
 
 @wp.kernel
@@ -107,7 +117,18 @@ def _incident(rows: fb.InteractionRows1D, masses: wp.array(dtype=scalar_t),
     velocity[b] = -speed / count
 
 
-def prepareCRKIntervals(system, config, *, reflected):
+def validateCRKReflection(state, domain, boundary):
+    """Check containment at the placed geometry and report through the boundary status."""
+    status = boundary.status[:1]
+    for k in range(1, len(boundary.lists)):
+        status.bitwise_or_(boundary.status[k:k+1])
+    fb.evaluate(boundary.lists, state.positions, state.supports, domain,
+                operation={'polygons': fb.validate_reflection, 'discs': fb.validate_reflection},
+                status=status)
+    return CRKContinuation(boundary.lists, status, None, None, None, None)
+
+
+def prepareCRKWalls(system, config, *, reflected):
     state = system.state
     # One lattice Owen update is capped at four times the incoming maximum.
     # The volume clamp can only shrink it. The scatter mean is convex.
@@ -115,6 +136,8 @@ def prepareCRKIntervals(system, config, *, reflected):
     boundary = buildBoundaryAdjacency(state, config.domain, system.boundaryAdjacency,
                                       verletScale=config.verletScale, searchSupports=envelope)
     system.boundaryAdjacency = boundary
+    if config.domain.dim == 2:
+        return validateCRKReflection(state, config.domain, boundary)
     size = len(boundary.groups['intervals'])
     fields = [state.supports.new_zeros(size)]
     fields.extend([None] * 3 if reflected else [state.supports.new_zeros(size) for _ in range(3)])

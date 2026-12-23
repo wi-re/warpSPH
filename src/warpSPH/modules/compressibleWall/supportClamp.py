@@ -7,8 +7,8 @@ a well-sampled one, so h can freeze over-large after a transient (the outermost 
 
 It only ever REDUCES h, so a neighbour list built on the unclamped supports is valid for the clamped ones: call it
 after the support solve and the list, before the density the step keeps. `SimulationConfig.supportVolumeClamp`:
-``'walls'`` (default; only where the state has wall rows -- walls are experimental, no wall row, no clamp), ``'always'``
-or ``'off'``.
+``'walls'`` (default; only when the stage has sampled walls or a CRK element continuation),
+``'always'`` or ``'off'``.
 """
 
 import torch

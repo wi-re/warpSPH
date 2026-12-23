@@ -79,6 +79,19 @@ def updateSupportFromPsi(table, psi, target, supports, minimum, maximum, verbose
 from .listValidation import listFits as _listFits
 
 
+def imageSearchState(state, domain, continuation):
+    """Enlarge only the search radii near the obstacle, leaving the evaluated kernels unchanged."""
+    if continuation is None or 'discs' not in continuation.adjacencies:
+        return state
+    from warpSPHBoundaries import fluxbridge as fb
+    import warp as wp
+    reach = torch.empty_like(state.supports)
+    fb.evaluate({'discs': continuation.adjacencies['discs']}, state.positions, state.supports, domain,
+                operation={'discs': fb.reflection_search_support}, status=continuation.status,
+                outputs=(wp.from_torch(reach),))
+    return SimpleNamespace(positions=state.positions, supports=reach)
+
+
 def evaluateOptimalSupportOwen(
         particles: CompressibleState,
         config: SimulationConfig,
@@ -161,7 +174,7 @@ def evaluateOptimalSupportOwen(
                 adjacency_ = grid
             elif not validateOnce or not _listFits(adjacency, particles):
                 adjacency = buildList(
-                    particles,
+                    imageSearchState(particles, config.domain, owenContinuation),
                     domain=config.domain,
                     verletScale=verletScale,
                     supportMode=SupportScheme.SuperSymmetric,
@@ -237,7 +250,8 @@ def evaluateOptimalSupportOwen(
             if validateOnce and not onGrid and i == nIter and attempt == 0:
                 # one validation for the whole solve: the particles with the largest support any iteration used
                 checked = buildList(
-                    SimpleNamespace(positions=particles.positions, supports=peakSupports),
+                    imageSearchState(SimpleNamespace(positions=particles.positions, supports=peakSupports),
+                                     config.domain, owenContinuation),
                     domain=config.domain,
                     verletScale=verletScale,
                     supportMode=SupportScheme.SuperSymmetric,

@@ -30,6 +30,16 @@ CHECK_EVERY = 8
 RADIUS_HEADROOM = 1.15
 
 
+def supportGridScale(state):
+    # The curvature bound 1 + 4 H/R on the squared reach is below five
+    # for H < R. Grid cells cover the full trial radius before the CSR exists.
+    if state.positions.shape[1] == 2 and any(
+            body.discretization is not None and body.discretization.kind == 'discs'
+            for body in getattr(state, 'rigidBodies', ())):
+        return 5.0 ** 0.5
+    return 1.0
+
+
 def solvesOnGrid(schemeConfig) -> bool:
     """The Owen support solve runs on the fixed-shape grid (and the step's pair list is checked by deferred flags)."""
     from ...enumTypes import AdaptiveSupportScheme

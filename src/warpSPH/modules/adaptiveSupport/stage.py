@@ -32,12 +32,13 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
     discrete kernel. Other support schemes keep their existing operators.
     """
     if onGrid:
-        from ..compSPH.supportGrid import ensureSupportGrid, noteOutgrown, refreshSupportGrid       # (the grid belongs to the CompSPH step; not needed in list mode)
-        holder = ensureSupportGrid(system.supportGrid, state, config)
+        from ..compSPH.supportGrid import ensureSupportGrid, noteOutgrown, refreshSupportGrid, supportGridScale       # (the grid belongs to the CompSPH step; not needed in list mode)
+        scale = supportGridScale(state)
+        holder = ensureSupportGrid(system.supportGrid, state, config, scale=scale)
         info = {}
         rho, h, *_ = evaluateOptimalSupport(
             state, config, schemeConfig, SupportScheme.Gather, None, computeDensity=computeDensity,
-            grid=refreshSupportGrid(holder, state), gridRadius=holder.radius, info=info,
+            grid=refreshSupportGrid(holder, state), gridRadius=holder.radius / scale, info=info,
             owenContinuation=owenContinuation)
         noteOutgrown(holder, info)
         state.supports, state.densities = h, rho

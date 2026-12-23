@@ -497,8 +497,8 @@ def _requireElementBodies(ctx, system):
     if ctx.scheme is CompressibleSPHScheme.CRKSPH:
         if _runtime_backend != 'warp':
             raise NotImplementedError('Analytic CRK walls require Warp')
-        from ..modules.compressibleWall.crkIncident import requireCRKIntervals
-        requireCRKIntervals(system.state, ctx.config, ctx.schemeConfig)
+        from ..modules.compressibleWall.crkIncident import requireCRKWalls
+        requireCRKWalls(system.state, ctx.config, ctx.schemeConfig)
         return
     if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH,
                           WeaklyCompressibleSPHScheme.DualSPHysics):

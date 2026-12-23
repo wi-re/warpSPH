@@ -37,12 +37,12 @@ def _prepare(system, config, schemeConfig, stageIndex, label, *, listBuilder=Non
             if hasElementBodies(state):
                 if label != 'crkSPH':
                     raise NotImplementedError('Compressible element walls require CRKSPH')
-                from .compressibleWall.crkIncident import prepareCRKIntervals, requireCRKIntervals
+                from .compressibleWall.crkIncident import prepareCRKWalls, requireCRKWalls
                 if system.boundaryAdjacency is None:
-                    requireCRKIntervals(state, config, schemeConfig)
-                continuation = prepareCRKIntervals(system, config, reflected=schemeConfig.crkReflectGas)
+                    requireCRKWalls(state, config, schemeConfig)
+                continuation = prepareCRKWalls(system, config, reflected=schemeConfig.crkReflectGas)
         if continuation is None and getattr(schemeConfig, 'crkReflectGas', False):
-            raise NotImplementedError('Reflected CRK gas requires interval bodies')
+            raise NotImplementedError('Reflected CRK gas requires element bodies')
         wall = beginCompressibleWall(state, config) if continuation is None else None
         startStage(system, state, config, stageIndex)
     with record_function(f'[warpSPH] - [{label} - {supportLabel}] optimal support'):
@@ -50,7 +50,11 @@ def _prepare(system, config, schemeConfig, stageIndex, label, *, listBuilder=Non
         solveStageSupport(system, state, config, schemeConfig, onGrid=onGrid, rebuildSlack=slack,
                           owenContinuation=continuation, **options)
     with record_function(f'[warpSPH] - [{label} - {pairLabel}] adjacency'):
-        adjacency = stagePairList(system, state, config, schemeConfig, onGrid=onGrid, rebuildSlack=slack)
+        search = state
+        if onGrid and continuation is not None and 'discs' in continuation.adjacencies:
+            from .adaptiveSupport.optimalSupportOwen import imageSearchState
+            search = imageSearchState(state, config.domain, continuation)
+        adjacency = stagePairList(system, search, config, schemeConfig, onGrid=onGrid, rebuildSlack=slack)
         if continuation is not None and continuation.reflected:
             # Owen may use a different grid. Only the five post-solve sums
             # share these Core views of the final, stage-local pair list.
