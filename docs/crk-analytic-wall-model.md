@@ -353,6 +353,40 @@ claim acceptance without checking the wall status. The complete derivation
 and measurements are in the paired boundary checkout at
 `docs/derivations/crk-planar-live.md` and `results/crk-bow-20261222/README.md`.
 
+## What would be needed at first contact
+
+This is a kinematic check on a possible next experiment. The implemented
+2D branch has no collision impulse. The midpoint failure cannot be
+fixed by changing the magnitude of the initial pressure force alone.
+The first gas predictor is $x_{1/2}=x_0+\tfrac12\Delta t\,v_0$.
+The prescribed wall travels independently. Both `bowShock` and
+`sedovWalls` can therefore request a pressure evaluation inside a solid.
+
+For an isolated force-free drift, write $n$ into the gas, $d$ for the gap
+and $w=(v^--U)\cdot n$ for relative normal speed. A plane is reached
+after $\tau=d/(-w)$ for $w<0$. For a translating disc solve
+$|x_0-C_0+\tau(v^--U)|^2=R^2$ for the first incoming root and use
+the radial normal there. With zero restitution, the impulse that
+removes only the remaining inward motion is $J=-mw n$. It leaves
+tangential velocity unchanged and gives the body impulse $-J$.
+There is no event impulse for separating motion. During the drift
+the change to position at elapsed time $s$ would be
+$(s-\tau)_+J/m$. An endpoint velocity change alone cannot supply
+that displacement at either the midpoint or endpoint.
+
+The event's gas kinetic increment is
+$J\cdot(v^-+v^+)/2=U\cdot J-mw^2/2$. For an adiabatic wall the
+corresponding gas heat would be $mw^2/2$. Both the impulse and
+this thermal conversion must use the **residual** normal approach
+after any pre-contact pressure evolution. Using the original incident
+speed again would duplicate part of the Riemann stopping impulse.
+Combining a separate event heat with a smooth-force work calculation
+using the whole-step mean velocity can also count cross terms twice.
+A coupled implementation would have to specify the event position,
+pressure on each subinterval and compatible work for each increment.
+The sampled mDBC velocity shift has different geometry and work
+semantics and cannot resolve the failed CRK stage.
+
 ## The surface term in CRKSPH
 
 Use `n` pointing out of the gas into the solid, `w` the prescribed
@@ -845,14 +879,15 @@ by global pressure balance or a globally conservative work ledger.
   [Spheral CRKSPH pair forces](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/CRKSPH/CRKSPH.cc) ·
   [Compatible thermal-energy policy](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/Hydro/SpecificThermalEnergyPolicy.cc)
 - [Runner admission](../src/warpSPH/runner/runner.py) on this branch
-  is limited to a gas-only 1D nonperiodic B7 column between two
-  interval bodies with symmetric kernel means, one
+  covers a 1D column between two interval bodies and the experimental
+  2D box with an optional translating disc. Both require gas-only rows,
+  nonperiodic B7 with symmetric kernel means, one
   unweighted lattice Owen update, the volume bound, legacy summation
   density and compatible CRK work. The [admission checks](../src/warpSPH/modules/compressibleWall/crkIncident.py)
   list the remaining configuration restrictions. The sampled path
   remains available. Only reflected gas supports prescribed translation
-  at constant velocity. Accelerated bodies, other geometries and mixed
-  rosters have no analytic CRK closure here.
+  at constant velocity. Accelerated or spinning bodies, other geometries
+  and mixed sampled and element rosters have no analytic CRK closure here.
 
 A later GSPH wall can use the same sign convention and physical flux.
 Its reconstruction, pair Riemann star velocities, volume/continuity
