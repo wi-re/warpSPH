@@ -4,7 +4,9 @@ from vispy import io, scene
 
 
 class BrioWuProfiles:
-    def __init__(self, path, reference):
+    def __init__(self, path, reference, *, paper=False):
+        self.paper = paper
+        self.caseTitle = 'Brio–Wu shock tube'
         self.path = path
         self.reference = reference
         self.canvas = scene.SceneCanvas(size=(960, 690), bgcolor='#101d2c', show=False)
@@ -14,7 +16,8 @@ class BrioWuProfiles:
         panels = (
             ('rho', 'Density', (0., 1.1)), ('p', 'Gas pressure', (0., 1.1)),
             ('vx', 'Normal velocity', (-0.2, 1.)), ('vy', 'Transverse velocity', (-1.6, 0.4)),
-            ('By', 'Transverse field', (-1.2, 1.2)), ('Bx', 'Normal field', (0.6, 0.9)),
+            ('By', 'Transverse field', (-1.2, 1.2)),
+            ('u', 'Thermal energy', (0.5, 2.5)) if paper else ('Bx', 'Normal field', (0.6, 0.9)),
         )
         self.panels = []
         for index, (key, label, limits) in enumerate(panels):
@@ -29,8 +32,15 @@ class BrioWuProfiles:
                                    color='#405467', parent=parent)
                 ticks.append(scene.visuals.Text('', pos=(x0 - 10, y), anchor_x='right',
                                                 color='#ccdbe8', parent=parent))
-            self.panels.append((key, x0, y0, limits, ticks, scene.visuals.Markers(parent=parent),
-                                scene.visuals.Line(color='#e0e8ef', parent=parent)))
+            points = scene.visuals.Markers(parent=parent)
+            line = scene.visuals.Line(color='#ffbc70' if paper else '#e0e8ef',
+                                      width=2 if paper else 1, parent=parent)
+            if paper:
+                # Fully overlapping discs otherwise occlude one another's
+                # antialiased edges and the overlaid reference on the dense side.
+                points.set_gl_state('translucent', depth_test=False)
+                line.set_gl_state('translucent', depth_test=False)
+            self.panels.append((key, x0, y0, limits, ticks, points, line))
             for x in (-0.5, 0., 0.5):
                 scene.visuals.Text(f'{x:g}', pos=(x0 + 347 * (x + 0.5), y0 + 146),
                                    color='#ccdbe8', parent=parent)
@@ -41,7 +51,9 @@ class BrioWuProfiles:
         visible = np.abs(x) <= 0.5
         showReference = final and self.reference is not None
         subtitle = '    |    Line = numerical reference' if showReference else ''
-        self.title.text = f'Brio–Wu shock tube    |    t = {time:.4f}{subtitle}'
+        if self.paper and showReference:
+            subtitle = '    |    Orange = Fig. 2 dots'
+        self.title.text = f'{self.caseTitle}    |    t = {time:.4f}{subtitle}'
         for key, x0, y0, limits, ticks, points, referenceLine in self.panels:
             values = profile[key][visible]
             lo, hi = min(limits[0], values.min()), max(limits[1], values.max())
@@ -56,7 +68,7 @@ class BrioWuProfiles:
                                          y0 + 128 * (hi - ordinate) / (hi - lo))).astype('f')
 
             points.set_data(coordinates(x[visible], values), face_color='#59dfce',
-                            edge_width=0, size=5)
+                            edge_width=0, edge_color='#59dfce' if self.paper else 'black', size=4 if self.paper else 5)
             if showReference:
                 referenceLine.set_data(pos=coordinates(self.reference['x'], ref))
         io.write_png(str(self.path / f'frame_{step:06d}.png'), self.canvas.render())
