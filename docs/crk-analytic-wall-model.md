@@ -353,6 +353,23 @@ claim acceptance without checking the wall status. The complete derivation
 and measurements are in the paired boundary checkout at
 `docs/derivations/crk-planar-live.md` and `results/crk-bow-20261222/README.md`.
 
+### Matching the periodic blast control
+
+For the early-time comparison use the periodic `sedov` case with
+`dim=2`, `nx=101`, `L=2`, the same B7 kernel, deposition, integrator
+and support policy as `sedovWalls`. The default
+[`supportVolumeClamp="walls"`](../src/warpSPH/modules/compressibleWall/supportClamp.py)
+applies the bound to **all gas rows** in a wall case. It skips the
+bound in the periodic case. To compare equivalent interior updates
+set `ctx.config.supportVolumeClamp = "always"` in the periodic
+control after its normal scheme configuration. Leave the live
+defaults alone. Stop at `goalRadius=0.42` for the pre-impact check.
+Compare the same step numbers and verify their times. Quote maxima
+separately from integrated energies. The two precisions already
+diverge in peak density and speed on the periodic control, so
+differences between the two wall impact times alone do not isolate
+a geometric error. The measured crossings still reject containment.
+
 ## What would be needed at first contact
 
 This is a kinematic check on a possible next experiment. The implemented
