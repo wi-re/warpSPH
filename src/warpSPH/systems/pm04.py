@@ -1,4 +1,4 @@
-"""State for Price & Monaghan (2004), Paper I, Fig. 2."""
+"""State for Price & Monaghan (2004), Paper I, shock tubes."""
 
 from dataclasses import dataclass
 
@@ -22,6 +22,9 @@ class PM04State(BaseParticleState):
     magneticField: torch.Tensor
     dissipation: torch.Tensor
     fixed: torch.Tensor
+    gamma: float = GAMMA
+    dissipationFloor: float = K_MIN
+    constantDissipation: bool = False
 
 
 @dataclass(frozen=True)

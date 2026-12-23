@@ -5,6 +5,7 @@ The symmetric kernel average uses the individual compact supports 2h_i, 2h_j
 without the grad-h terms introduced in Paper II.
 """
 
+import math
 from typing import Any, NamedTuple
 
 import torch
@@ -21,30 +22,23 @@ from warpSPHCore.math.wp_distance import computeDistanceVec
 from warpSPHCore.radiusSearch.grid_util import getIndexRange
 from warpSPHCore.type_config import offset_t
 
-from ...systems.pm04 import GAMMA, K_MIN, MU
+from ...systems.pm04 import MU
 from ..eos import idealGasEOS
 
 
 _vec1 = vector(length=1, dtype=scalar_t)
 _vec3 = vector(length=3, dtype=scalar_t)
-_switchScale = 1.2618595071429148  # log(4) / log(3), Eq. (51) at gamma=2
 
 
-@wp.kernel
-def _pairs(
-    query: Any, reference: Any, domain: domainData,
-    useAdjacency: wp.bool, adjacency: adjacencyData, grid: gridData,
-    corrections: Any, properties: kernelState,
+@wp.func
+def _pairSums(
+    i: wp.int32, query: Any, reference: Any, domain: domainData,
+    useAdjacency: wp.bool, adjacency: adjacencyData, grid: gridData, properties: kernelState,
     v: wp.array(dtype=_vec3), b: wp.array(dtype=_vec3),
     p: wp.array(dtype=scalar_t), u: wp.array(dtype=scalar_t),
     fast: wp.array(dtype=scalar_t), dissipation: wp.array(dtype=scalar_t),
     courantOnly: wp.bool,
-    densityRate: wp.array(dtype=scalar_t), acceleration: wp.array(dtype=_vec3),
-    fieldRate: wp.array(dtype=_vec3), totalEnergyRate: wp.array(dtype=scalar_t),
-    alphaRate: wp.array(dtype=scalar_t), maxSignalRate: wp.array(dtype=scalar_t),
-    tensileWork: wp.array(dtype=scalar_t),
 ):
-    i = wp.tid()
     xi, si, mi, rhoi, ki = getParticle(query, i)
     zero = scalar_t(0.)
     one = scalar_t(1.)
@@ -69,6 +63,8 @@ def _pairs(
     db = _vec3()
     maxSignal = zero
     maxCourant = zero
+    signalNeighbor = wp.int32(-1)
+    courantNeighbor = wp.int32(-1)
     begin, count = getIndexRange(i, 0, useAdjacency, adjacency, grid, query, domain)
     for index in range(count):
         j = wp.int32(adjacency.neighborList[begin + offset_t(index)])
@@ -81,12 +77,17 @@ def _pairs(
             normal = r[0] / distance
             normalMotion = jumpV[0] * normal
             baseSignal = fast[i] + fast[j]
-            # Eqs. (59)–(60). Fig. 2 uses the switch, for which §4.3 gives β=1.
+            # Eqs. (59)–(60). Keep §4.3’s switched β=1 for all comparisons.
             courantSignal = baseSignal + wp.abs(normalMotion)
-            maxCourant = wp.max(maxCourant, courantSignal / (scalar_t(0.25) * (si + sj)))
+            courant = courantSignal / (scalar_t(0.25) * (si + sj))
+            if courant > maxCourant:
+                maxCourant = courant
+                courantNeighbor = j
             if not courantOnly:
                 signal = baseSignal - normalMotion  # Eq. (46), as used in Eq. (49).
-                maxSignal = wp.max(maxSignal, signal)
+                if signal > maxSignal:
+                    maxSignal = signal
+                    signalNeighbor = j
                 bj = b[j]
                 inverseRhojSquared = one / (rhoj * rhoj)
                 stressj = bj * (bj[0] * inverseMu)
@@ -129,11 +130,61 @@ def _pairs(
                     de += weight * jumpEnergy
                     db += (rhoi * weight / rhoMean) * jumpB
 
+    return drho, dv, db, de, dTensile, signalNeighbor, courantNeighbor
+
+
+@wp.func
+def _pairSignalsAt(
+    i: wp.int32, j: wp.int32, xi: _vec1, reference: Any, domain: domainData,
+    v: wp.array(dtype=_vec3), fast: wp.array(dtype=scalar_t),
+):
+    xj, sj, mj, rhoj, kj = getParticle(reference, j)
+    r = computeDistanceVec(xi, xj, domain)[0]
+    normalMotion = (v[i][0] - v[j][0]) * (r / wp.abs(r))
+    return fast[i] + fast[j], normalMotion, sj
+
+
+@wp.kernel
+def _pairs(
+    query: Any, reference: Any, domain: domainData,
+    useAdjacency: wp.bool, adjacency: adjacencyData, grid: gridData,
+    corrections: Any, properties: kernelState,
+    v: wp.array(dtype=_vec3), b: wp.array(dtype=_vec3),
+    p: wp.array(dtype=scalar_t), u: wp.array(dtype=scalar_t),
+    fast: wp.array(dtype=scalar_t), dissipation: wp.array(dtype=scalar_t),
+    courantOnly: wp.bool, switchScale: scalar_t, dissipationFloor: scalar_t,
+    constantDissipation: wp.bool,
+    densityRate: wp.array(dtype=scalar_t), acceleration: wp.array(dtype=_vec3),
+    fieldRate: wp.array(dtype=_vec3), totalEnergyRate: wp.array(dtype=scalar_t),
+    alphaRate: wp.array(dtype=scalar_t), maxSignalRate: wp.array(dtype=scalar_t),
+    tensileWork: wp.array(dtype=scalar_t),
+):
+    i = wp.tid()
+    xi, si, mi, rhoi, ki = getParticle(query, i)
+
+    # Warp's reverse replay needs the completed density sum for the
+    # compression gate. Replay the helper as a call, outside its loop.
+    drho, dv, db, de, dTensile, signalNeighbor, courantNeighbor = _pairSums(
+        i, query, reference, domain, useAdjacency, adjacency, grid, properties,
+        v, b, p, u, fast, dissipation, courantOnly)
+
+    # Re-evaluate just each winning pair to differentiate its signal.
+    # Reverse-mode Warp does not preserve the running maximum of a dynamic loop.
+    zero = scalar_t(0.)
+    maxCourant = zero
+    if courantNeighbor >= 0:
+        base, normalMotion, sj = _pairSignalsAt(i, courantNeighbor, xi, reference, domain, v, fast)
+        maxCourant = (base + wp.abs(normalMotion)) / (scalar_t(0.25) * (si + sj))
+
     dk = zero
-    if not courantOnly:
-        source = scalar_t(wp.static(_switchScale)) * wp.max(drho / rhoi, zero)
-        decay = scalar_t(0.1) * maxSignal / (half * si)
-        dk = source - decay * (dissipation[i] - scalar_t(wp.static(K_MIN)))
+    if not courantOnly and not constantDissipation:
+        source = switchScale * wp.max(drho / rhoi, zero)
+        maxSignal = zero
+        if signalNeighbor >= 0:
+            base, normalMotion, sj = _pairSignalsAt(i, signalNeighbor, xi, reference, domain, v, fast)
+            maxSignal = base - normalMotion
+        decay = scalar_t(0.1) * maxSignal / (scalar_t(0.5) * si)
+        dk = source - decay * (dissipation[i] - dissipationFloor)
     densityRate[i] = drho
     acceleration[i] = dv
     fieldRate[i] = db
@@ -149,7 +200,8 @@ _SPEC = OperatorSpec(
              OutputSpec(dtype=scalar_t), OutputSpec(dtype=scalar_t), OutputSpec(dtype=scalar_t),
              OutputSpec(dtype=scalar_t)),
     extras=tuple(ExtraSpec(name, ExtraKind.TENSOR) for name in ('v', 'b', 'p', 'u', 'fast', 'dissipation'))
-    + (ExtraSpec('courantOnly', ExtraKind.SCALAR),),
+    + tuple(ExtraSpec(name, ExtraKind.SCALAR)
+            for name in ('courantOnly', 'switchScale', 'dissipationFloor', 'constantDissipation')),
 )
 
 
@@ -175,7 +227,10 @@ def pm04Pairs(state, config, adjacency, *, courantOnly=False, returnTensileWork=
     rho, v, b = state.densities, state.velocities, state.magneticField
     alfvenSquared = b.square().sum(dim=1) / (MU * rho)
     thermal = state.specificTotalEnergies - 0.5 * (v.square().sum(dim=1) + alfvenSquared)
-    _, _, pressure, sound = idealGasEOS(None, thermal, None, rho, GAMMA)
+    gamma = state.gamma
+    _, _, pressure, sound = idealGasEOS(None, thermal, None, rho, gamma)
+    # Eq. (51) normalizes the source using the compression ratio at γ=5/3.
+    switchScale = math.log(4.) / math.log((gamma + 1.) / (gamma - 1.))
     soundSquared = sound.square()
     transverseAlfvenSquared = b[:, 1:].square().sum(dim=1) / (MU * rho)
     # Algebraically identical to (47), with no cancellation when B is parallel.
@@ -185,7 +240,9 @@ def pm04Pairs(state, config, adjacency, *, courantOnly=False, returnTensileWork=
     context = SPHContext(query=state, properties=properties, domain=config.domain,
                          adjacency=adjacency, reference=state)
     rates = launchOperator(_SPEC, context, v=v, b=b, p=pressure, u=thermal, fast=fast,
-                           dissipation=state.dissipation, courantOnly=wp.bool(courantOnly))
+                           dissipation=state.dissipation, courantOnly=wp.bool(courantOnly),
+                           switchScale=scalar_t(switchScale), dissipationFloor=scalar_t(state.dissipationFloor),
+                           constantDissipation=wp.bool(state.constantDissipation))
     pairs = PM04Pairs(*rates[:6])
     if returnTensileWork:
         return pairs, rates[6]

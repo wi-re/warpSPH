@@ -1,9 +1,10 @@
-"""Static checks against the Paper I Brio–Wu initial conditions."""
+"""Static checks against the Paper I shock-tube initial conditions."""
 import pytest
 import torch
 from warpSPHCore import KernelFunctions, SupportScheme, get_torch_precision
 
-from warpSPH.sample.pm04 import brioWuPM04
+from warpSPH.sample.pm04 import SWITCH_LEFT_SPACING, SWITCH_PARTICLES, brioWuPM04, switchOnPM04
+from warpSPH.systems.pm04 import thermalEnergy
 
 
 pytestmark = pytest.mark.skipif(get_torch_precision() != torch.float64, reason='Paper I uses FP64')
@@ -92,3 +93,87 @@ def test_pm04_midpoint_diagnostic_has_uniform_plateaus_and_known_centered_residu
     baseline, _ = brioWuPM04()
     assert torch.equal(state.fixed, baseline.state.fixed)
     assert torch.equal(state.masses, baseline.state.masses)
+
+
+def test_pm04_switch_on_initializes_published_states_and_centered_spacing():
+    system, config = switchOnPM04()
+    s = system.state
+    x = s.positions[:, 0]
+    assert len(x) == config.nx == SWITCH_PARTICLES == 800
+    assert config.dx == SWITCH_LEFT_SPACING == 0.00075
+    assert s.gamma == 5 / 3 and s.dissipationFloor == 0.05 and not s.constantDissipation
+    assert x[0].item() == -0.499625
+    assert x[-1].item() == pytest.approx(0.49792710342419877, abs=2e-13)
+    assert torch.all(x.diff() > 0) and x[-1] <= 0.5
+    assert x[-2] + 2 * config.dx / s.densities[-1] > 0.5
+    assert torch.equal(s.fixed, (s.UIDs < 6) | (s.UIDs >= 794))
+    torch.testing.assert_close(s.masses, torch.full_like(x, config.dx), rtol=0, atol=0)
+    torch.testing.assert_close(s.densities[1:-1] * (x[2:] - x[:-2]) / 2,
+                               s.masses[1:-1], rtol=0, atol=4e-16)
+    torch.testing.assert_close(s.supports * s.densities, 3 * s.masses, rtol=4e-16, atol=0)
+
+    u = thermalEnergy(s)
+    pressure = (s.gamma - 1) * s.densities * u
+    near = x.abs() < 0.02
+    exponential = (x[near] / 0.001875).exp()
+    torch.testing.assert_close(s.densities[near], (1 + 0.2 * exponential) / (1 + exponential))
+    torch.testing.assert_close(u[near], (1.5 + 0.75 * exponential) / (1 + exponential))
+    torch.testing.assert_close(s.magneticField[near, 1], 1 / (1 + exponential))
+    torch.testing.assert_close(s.densities[[0, -1]], x.new_tensor([1., 0.2]), rtol=0, atol=0)
+    torch.testing.assert_close(pressure[[0, -1]], x.new_tensor([1., 0.1]), rtol=0, atol=3e-16)
+    assert torch.equal(s.magneticField[:, 0], torch.ones_like(x))
+    assert not s.velocities.any() and not s.magneticField[:, 2].any()
+    assert torch.equal(s.dissipation, torch.full_like(x, 0.05))
+
+
+def test_pm04_switch_on_midpoint_changes_only_placement():
+    from pm04_spacing import switchOnPM04Midpoint
+
+    centered, _ = switchOnPM04()
+    sample, config = switchOnPM04Midpoint()
+    s = sample.state
+    x = s.positions[:, 0]
+    assert len(x) == config.nx == 800 and s.gamma == 5 / 3
+    assert torch.equal(s.masses, centered.state.masses)
+    assert torch.equal(s.fixed, centered.state.fixed)
+    for tail, spacing in ((x[:12], config.dx), (x[-12:], 5 * config.dx)):
+        torch.testing.assert_close(tail.diff(), x.new_full((11,), spacing), rtol=0, atol=1e-15)
+    ratio = s.densities[1:-1] * (x[2:] - x[:-2]) / (2 * s.masses[1:-1])
+    assert (ratio - 1).abs().max().item() == pytest.approx(0.02897618636, abs=1e-10)
+
+
+
+@pytest.mark.parametrize(('figure', 'densityRight', 'fieldRight', 'end'), [
+    (2, 0.125, -1., 0.49935225292235),
+    (3, 0.2, 0., 0.49800087946434),
+])
+def test_pm04_full_right_spacing_width_retains_centered_placement(figure, densityRight, fieldRight, end):
+    from pm04_spacing import brioWuPM04Wide, switchOnPM04Wide
+
+    base, wide = {2: (brioWuPM04, brioWuPM04Wide), 3: (switchOnPM04, switchOnPM04Wide)}[figure]
+    original, originalConfig = base()
+    trial, config = wide()
+    s = trial.state
+    x = s.positions[:, 0]
+    assert config.nx == originalConfig.nx == len(x)
+    assert config.dx == originalConfig.dx and s.gamma == original.state.gamma
+    assert x[-1].item() == pytest.approx(end, abs=2e-13)
+    assert torch.equal(s.masses, original.state.masses) and torch.equal(s.fixed, original.state.fixed)
+    assert torch.equal(x[:2], original.state.positions[:2, 0])
+    centeredMass = s.densities[1:-1] * (x[2:] - x[:-2]) / 2
+    torch.testing.assert_close(centeredMass, s.masses[1:-1], rtol=0, atol=4e-16)
+    assert x[-2] + 2 * config.dx / s.densities[-1] > 0.5
+
+    def smoothedState(s, width):
+        coordinates = s.positions[:, 0]
+        near = coordinates.abs() < 4 * width
+        t = (coordinates[near] / width).exp()
+        leftThermal = 1 / (s.gamma - 1)
+        rightThermal = 0.1 / ((s.gamma - 1) * densityRight)
+        torch.testing.assert_close(s.densities[near], (1 + densityRight * t) / (1 + t))
+        torch.testing.assert_close(s.magneticField[near, 1], (1 + fieldRight * t) / (1 + t))
+        torch.testing.assert_close(thermalEnergy(s)[near], (leftThermal + rightThermal * t) / (1 + t))
+
+    fullSpacing = config.dx / densityRight
+    smoothedState(s, fullSpacing)
+    smoothedState(original.state, fullSpacing / 2)

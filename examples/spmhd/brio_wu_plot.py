@@ -19,6 +19,9 @@ class BrioWuProfiles:
             ('By', 'Transverse field', (-1.2, 1.2)),
             ('u', 'Thermal energy', (0.5, 2.5)) if paper else ('Bx', 'Normal field', (0.6, 0.9)),
         )
+        if paper and reference.get('figure', 2) == 3:
+            limits = ((0., 1.1), (0., 1.1), (-.1, .9), (-1.2, .2), (-.1, 1.1), (.5, 2.))
+            panels = [(k, label, span) for (k, label, _), span in zip(panels, limits, strict=True)]
         self.panels = []
         for index, (key, label, limits) in enumerate(panels):
             row, col = divmod(index, 2)
@@ -52,7 +55,7 @@ class BrioWuProfiles:
         showReference = final and self.reference is not None
         subtitle = '    |    Line = numerical reference' if showReference else ''
         if self.paper and showReference:
-            subtitle = '    |    Orange = Fig. 2 dots'
+            subtitle = f"    |    Orange = Fig. {self.reference.get('figure', 2)} dots"
         self.title.text = f'{self.caseTitle}    |    t = {time:.4f}{subtitle}'
         for key, x0, y0, limits, ticks, points, referenceLine in self.panels:
             values = profile[key][visible]
