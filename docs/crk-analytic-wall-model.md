@@ -8,7 +8,8 @@ the truncated CRK stencil. The [live 1D experiment](#live-stationary-intervals) 
 on the separate CRK branches. The homogeneous continuation loses
 equilibrium in the stationary box. [Reflected gas](#reflected-gas-at-stationary-intervals)
 substantially reduces this drift. The [moving piston](#translating-interval-piston)
-also checks the signed work on the gas. Keep sampled walls as the default.
+also checks the signed work on the gas. The [2D trial](#reflected-walls-in-two-dimensions)
+checks a moving disc and a fixed box. Keep sampled walls as the default.
 
 **Review finding.** The most promising 1D calculation supplies the
 missing solid measure to all three CRK sums and keeps the physical
@@ -288,7 +289,7 @@ for the independent exact states and the limits of this comparison.
 ## Circular wall feasibility
 
 The registered [bow shock](../src/warpSPH/cases/compressibleWalls/bowShock.py)
-still uses sampled walls. Its static setup demonstrates why a direct
+defaults to sampled walls. Its static setup demonstrates why a direct
 port of the 1D mirror needs more work. Two actual gas pairs outside
 the common support have radial images inside it. A fresh Core Verlet
 list contains both. For the initial support-to-radius ratio of 0.26,
@@ -312,6 +313,45 @@ load distribution open. The derivation, exact witnesses and commands
 are in `curvatureBoundaries/docs/derivations/crk-disc-reach.md`.
 See `curvatureBoundaries/results/crk-disc-20261222/README.md` for
 the paired CUDA and Maple checks.
+
+## Reflected walls in two dimensions
+
+The registered [bow shock](../src/warpSPH/cases/compressibleWalls/bowShock.py)
+and [Sedov box](../src/warpSPH/cases/compressibleWalls/sedovWalls.py)
+accept `--scheme CRKSPH --supportMode KernelMeanSymmetric --wallRepresentation reflected`.
+Both still default to sampled walls. The registered gas rows are unchanged.
+The existing rigid roster places four clockwise directed edges around the
+gas and, for the bow shock, one translating disc. The experiment requires
+nonperiodic B7, one lattice Owen update, the support clamp, legacy density,
+and compatible CRK work. It assumes separated boundaries and excludes spin.
+
+A real donor supplies an image for each adjacent face, one double reflection
+at a right-angle corner, or a radial image inside the disc. The latter
+needs a larger gas search radius near the wall. Core builds and validates
+the same particle list with that radius, including through CUDA replay.
+The gas and image kernels keep their physical supports. The absolute area
+Jacobian multiplies each missing donor measure once. The velocity reflection
+reverses relative normal velocity and preserves relative tangential velocity.
+For the disc, this velocity differs from the derivative of the moving image
+position. The solver uses the image only for support, clamping, the CRK fit,
+density and velocity gradient.
+
+Each query uses the existing mirror pressure solve in the frame of each
+wall element. With $G$ the integrated kernel gradient pointing into the solid,
+the trial gas force is $-2(m_i/\rho_i)p^*G$. The element receives the
+opposite force and its moment. The energy update includes prescribed
+translation work. The factor two comes from an ideal half-space kernel.
+This local experiment lacks the 1D face projection's discrete normalization.
+It is neither a published CRK boundary rule nor a claim of Spheral parity.
+
+The [planar regression](../tests/test_crkPlanarWall.py) checks matched gas,
+motion and force/work balances before contact. The registered Mach-three
+case fails on the first midpoint. Even at CFL 0.001 it crosses after three
+valid steps. An invalid stage or endpoint rejects the attempt through the
+runner's usual status check. Do not use a raw integrator return value to
+claim acceptance without checking the wall status. The complete derivation
+and measurements are in the paired boundary checkout at
+`docs/derivations/crk-planar-live.md` and `results/crk-bow-20261222/README.md`.
 
 ## The surface term in CRKSPH
 
