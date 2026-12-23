@@ -1,14 +1,16 @@
-"""Live normal traction for the 1D analytic CRK wall experiment."""
+"""Normal traction and mechanical power for CRK element walls."""
 
 import torch
 import warp as wp
 from warpSPHBoundaries import fluxbridge as fb
+from warpSPHBoundaries.fluxbridge.types.geometry import vec2
 from warpSPHCore.kernels.kernel import sphKernel_
 from warpSPHCore.wp_type_config import offset_t, scalar_t
 
 from ..crk.accel import computeCrkSPHAccelWarp
 from ..crk.operators import _common
-from .wall import wallRiemannState
+from ..pressure.elementWall import addPressureReaction
+from .wall import _EPS, _fanBase, _fanRatio, _shockRoot, wallRiemannState
 
 
 _vec1 = wp.types.vector(length=1, dtype=scalar_t)
@@ -218,3 +220,73 @@ def evaluateCRKWallTraction(state, config, schemeConfig, adjacency, stage, conti
     )
     reaction = torch.where(continuation.status == 0, normal * star_pressure, 0.0)
     return acceleration, heating, reaction, wall_power
+
+
+_shock = wp.func(_shockRoot)
+_fan_base = wp.func(_fanBase)
+_fan_ratio = wp.func(_fanRatio)
+
+
+@wp.func
+def _incident_pressure(rho: scalar_t, pressure: scalar_t, approach: scalar_t, gamma: scalar_t):
+    one = scalar_t(1)
+    half = scalar_t(0.5)
+    safe_rho = wp.max(rho, scalar_t(_EPS))
+    p = wp.max(pressure, scalar_t(0))
+    if approach >= scalar_t(0):
+        return _shock(safe_rho, p, approach, gamma, one, half)
+    c = wp.sqrt(gamma * wp.max(p, scalar_t(_EPS)) / safe_rho)
+    base = wp.max(scalar_t(0), _fan_base(c, approach, gamma, one, half))
+    return p * _fan_ratio(base, gamma, one)
+
+
+@wp.kernel(enable_backward=False)
+def _surface_traction(rows: fb.InteractionRows, kernel: wp.int32, gamma: scalar_t,
+                      masses: wp.array(dtype=scalar_t), densities: wp.array(dtype=scalar_t),
+                      pressures: wp.array(dtype=scalar_t), velocities: wp.array(dtype=vec2),
+                      speeds: wp.array2d(dtype=scalar_t), acceleration: wp.array(dtype=vec2),
+                      wall_power: wp.array(dtype=scalar_t), reactions: wp.array2d(dtype=scalar_t)):
+    i = wp.tid()
+    if rows.status[0] != 0 or fb.interaction_count(rows, i) == 0:
+        return
+    total = vec2(scalar_t(0))
+    power = scalar_t(0)
+    for k in range(fb.interaction_count(rows, i)):
+        hit = fb.element_interaction(rows, i, k)
+        if hit.active:
+            # G points from the gas into the solid. Each edge gets its own
+            # normal approach at a corner. The disc flux is radial.
+            gradient = fb.kernel_gradient(rows, i, hit, kernel)
+            norm = wp.length(gradient)
+            if not wp.isfinite(norm):
+                wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
+                return
+            if norm > scalar_t(0):
+                speed = vec2(speeds[hit.body, 0], speeds[hit.body, 1])
+                approach = wp.dot(velocities[i] - speed, gradient / norm)
+                p = _incident_pressure(densities[i], pressures[i], approach, gamma)
+                # A reflected half-kernel has twice the gas-side measure.
+                rate = (scalar_t(2) * p / densities[i]) * gradient
+                if not wp.isfinite(rate[0]) or not wp.isfinite(rate[1]):
+                    wp.atomic_or(rows.status, 0, wp.static(fb.INVALID))
+                    return
+                total -= rate
+                power -= wp.dot(rate, speed)
+                addPressureReaction(hit, masses[i] * rate, reactions)
+    acceleration[i] = acceleration[i] + total
+    wall_power[i] = wall_power[i] + power
+
+
+def evaluateSurfaceTraction(state, config, scheme, boundary, elements):
+    """Free slip at a nonrotating disc and rectangular container."""
+    acceleration = torch.zeros_like(state.velocities)
+    power = torch.zeros_like(state.internalEnergies)
+    rates = wp.from_torch(acceleration, dtype=vec2)
+    work = wp.from_torch(power)
+    inputs = (config.kernel.value, scalar_t(scheme.gamma), wp.from_torch(state.masses),
+              wp.from_torch(state.densities), wp.from_torch(state.pressures),
+              wp.from_torch(state.velocities, dtype=vec2), wp.from_torch(state.bodyVelocities))
+    fb.evaluate(boundary.lists, state.positions, state.supports, config.domain,
+                operation=dict.fromkeys(boundary.lists, _surface_traction), status=boundary.status[:1], inputs=inputs,
+                outputs={kind: (rates, work, wp.from_torch(section)) for kind, section in elements.items()})
+    return acceleration, power - (state.velocities * acceleration).sum(dim=-1), power
