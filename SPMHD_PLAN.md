@@ -1076,3 +1076,45 @@ The measured Figure 2 and 3 repeats changed from 5.836 to 5.911 and
 kernel cost from timing noise. The two wider C = 0.4 examples took
 3.433 s for 854 steps (4.019 ms/step) and 4.193 s for 1181 steps
 (3.550 ms/step). No GPU performance claim or production change.
+
+### Reproducible reference options, 24 December 2026
+
+The closest runnable follow-up to Paper I is Daniel Price's
+[NDSPMHD v2.1](https://users.monash.edu/~dprice/ndspmhd/). The
+[2012 paper](https://arxiv.org/abs/1012.1885) accompanies the initial
+release. The 2015 v2.1 source and matching [worked examples](https://ndspmhd.readthedocs.io/en/latest/examples.html)
+define a later, independently reproducible target. The [source](https://github.com/danieljprice/ndspmhd/releases/download/v2.1/ndspmhd-v2.1.tar.gz)
+and [examples](https://github.com/danieljprice/ndspmhd/releases/download/v2.1/ndspmhd-examples-v2.1.tar.gz)
+downloaded successfully. The unmodified Brio–Wu 1D target built with
+GNU Fortran 13.3.0 using SYSTEM=gfortran and NDSPMHD_DIR set to the
+unpacked release. The [local evidence](reports/spmhd/reference-survey-20261224/SHA256SUMS)
+keeps both archives with checksums and the compiler log. Build only,
+with warnings. No numerical run or claim of agreement.
+
+* Start with MHD/test1-1.5Dbriowu-shock/mshk1.in and mshk1.shk. They
+  specify the same far states as Paper I Figure 2, γ = 2 and t = 0.1.
+  The Makefile selects setup_shockND.f90, which sets dsmooth = 0.
+  The inputs specify spacing 0.000705, cubic spline, density summation,
+  hfact = 1.2, C = 0.3, switched viscosity, fixed artificial conductivity
+  and resistivity, direct B evolution and no divergence cleaning. The
+  build selects stepND_leapfrog_mhd.f90. Treat the complete release
+  configuration as one method. Do not transplant its choices into Paper I.
+* MHD/test2-1.75Dmhd-shock/mshk3.in exercises the seven-wave Ryu–Jones
+  problem in [Figure 13](https://arxiv.org/pdf/1012.1885#page=35), with
+  cubic spline and t = 0.2. Its resistivity switch differs from mshk1.
+  [Figure 14](https://arxiv.org/pdf/1012.1885#page=36) uses 2D quintic
+  Brio–Wu. It cannot validate the 1D cubic run. The examples provide
+  inputs and plotting instructions. Generate and freeze full reference
+  dumps before a port. Keep the independent Athena++ comparison.
+* [Phantom](https://arxiv.org/abs/1702.03930) has a stronger published
+  convergence target for waves. The [companion archive](https://github.com/phantomSPH/phantom-examples/tree/586e55d4acb6810d4cd2e9c01d6881cd35b0f70c/mhd)
+  includes seven resolutions of [Alfvén error norms](https://github.com/phantomSPH/phantom-examples/blob/586e55d4acb6810d4cd2e9c01d6881cd35b0f70c/mhd/alfven/errors.txt),
+  linear wave tables and Brio–Wu inputs. Some input files point to
+  prior output dumps absent from the archive. Pin the executable and
+  regenerate the initial conditions, then check the norm definition and
+  output number before comparing. The [current derivative tests](https://github.com/danieljprice/phantom/blob/cd5cae065b47d854ce0bc6b7706a83ebece3710b/src/tests/test_derivs.f90#L487-L549)
+  also provide isolated MHD tolerances. A newer checkout cannot establish
+  the precise executable used in 2018.
+
+Recommendation only. Preserve the existing Paper I work and hold off on
+new implementation or model selection until a reference is chosen.
