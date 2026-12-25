@@ -19,6 +19,19 @@ rows described the pre-implementation survey and are obsolete.
 
 ## CRKSPH analytic wall review
 
+**Scope confirmed 25 December.** Evaluate analytic walls with the
+existing CRKSPH gas laws everywhere. Keep the volume, density, EOS,
+gas-pair pressure and compatible work laws fixed. Exclude proximity
+switches and replacement fluid discretizations. If a matched control
+shares a problem, report that evidence and isolate any additional
+wall error. Repairing the fluid scheme is outside this investigation.
+
+**Next check.** Use the registered 2D `sedovWalls` sampled and reflected
+cases. Compare clearance, normal velocity, wall impulse and energy at
+matched physical times through the last valid stage. Identify the first
+crossing and distinguish the fixed box from the translating disc.
+Keep the integrator and contact model unchanged for this comparison.
+
 On 21 December 2026 the user requested work on separate branches in
 warpSPH and curvatureBoundaries, starting in 1D where feasible. Keep
 Godunov for later and leave MFM and MFV out of this pass. Follow the
@@ -90,8 +103,7 @@ changes of gas treatment triggered by distance to a wall. The 1D
 simplex projection can drop a finite wall share at a support crossing.
 The paired boundary derivation `docs/derivations/crk-support-crossings.md`
 checks both piston directions and shock reflection. Continuity remains
-open. Keep the fluid-only analysis on
-`codex/crk-fluid-consistency` and preserve the sampled defaults.
+open. Preserve the sampled defaults.
 
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
