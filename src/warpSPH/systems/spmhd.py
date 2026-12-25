@@ -1,15 +1,21 @@
 """Persistent state and derivative storage for the experimental Warp SPMHD solver."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, replace
 from typing import TYPE_CHECKING
 
 import torch
-from warpSPHIntegrators.state import constant, integrated, reference_state, tagged
+from warpSPHIntegrators.state import (
+    StageResult, constant, copied, ephemeral, explicit_step, integrated, reference_state, tagged,
+)
+from warpSPHIntegrators.state.fields import integrated_field_names, update_component
 
+from ..modules.spmhd.boundaries import fixedDrift, holdFixed, periodicPositions, reflectState
+from ..modules.eos.idealGas import idealGasPressure
 from .baseState import BaseParticleState, BaseSystem, BaseSystemUpdate
 
 if TYPE_CHECKING:
-    from ..schemes.experimental.spmhd import SPMHDWorkspace
+    from ..configurations.spmhd import SPMHDConfig
+    from ..initializers.spmhd import SPMHDWorkspace
 
 
 @dataclass
@@ -22,14 +28,15 @@ class SPMHDState(BaseParticleState):
     viscosity: torch.Tensor = integrated('dalphadt', tags=('viscosity',))
     resistivity: torch.Tensor = integrated('dalphaBdt', tags=('resistivity',))
     smoothingLengths: torch.Tensor = integrated('dhdt', tags=('smoothingLength',))
-    omega: torch.Tensor = constant(tags=('omega',))
+    omega: torch.Tensor = copied(tags=('omega',))
     fixedParent: torch.Tensor | None = constant(default=None, tags=('fixed_parent',))
+    reflected: torch.Tensor | None = ephemeral(default=None)
 
     def magneticField(self, config):
         return self.field * self.densities[:, None] if config.imhd == 1 else self.field
 
     def pressure(self, config):
-        return (config.gamma - 1.) * self.internalEnergies * self.densities
+        return idealGasPressure(self.densities, self.internalEnergies, config.gamma)
 
     def totalSpecificEnergy(self, config):
         kinetic = 0.5 * self.velocities.square().sum(dim=1)
@@ -57,6 +64,7 @@ class SPMHDUpdate(BaseSystemUpdate):
     cleaningEnergy: torch.Tensor
     cleaningDamping: torch.Tensor
     rateReduction: torch.Tensor
+    driftAcceleration: torch.Tensor | None = None
 
     @classmethod
     def allocate(cls, state):
@@ -69,6 +77,12 @@ class SPMHDUpdate(BaseSystemUpdate):
                    divergence=row(rho.shape), cleaningGradient=torch.empty_like(v),
                    symmetricDivergence=row(rho.shape), cleaningDivergence=row(rho.shape),
                    cleaningEnergy=row(rho.shape), cleaningDamping=row(rho.shape), rateReduction=row(2))
+
+
+# Irrelevant to the retained derivative: scratch used by the rate operator and
+# the projected acceleration attached to the prior stage for the position map.
+_RETAINED_RATES = tuple(f.name for f in fields(SPMHDUpdate)
+                        if f.name not in ('rateReduction', 'driftAcceleration'))
 
 
 @dataclass
@@ -85,3 +99,85 @@ class SPMHDSystem(BaseSystem):
     decision: torch.Tensor | None = None
     rates: SPMHDUpdate | None = None
     workspace: 'SPMHDWorkspace | None' = None
+
+    schemeConfig: 'SPMHDConfig | None' = None
+
+    def priorStep(self, config):
+        """Reuse the release endpoint rates with the accepted drift velocity."""
+        velocity = self.state.velocities[:, :config.dim]
+        acceleration = self.rates.dvdt[:, :config.dim]
+        if config.dim == 1 and not config.reflecting:
+            velocity, acceleration = fixedDrift(self.state, velocity, acceleration)
+        return StageResult(update=replace(self.rates, dxdt=velocity, driftAcceleration=acceleration))
+
+    def initializeNewState(self, *, schemeConfig, **kwargs):
+        return replace(self, state=self.state.initializeNewState(), schemeConfig=schemeConfig)
+
+    def apply_position_update(self, update, spec, **kwargs):
+        # The shared position helper needs acceleration with the same dimension
+        # as x. MHD still integrates three velocity components.
+        projected = BaseSystemUpdate(update.dxdt, update.driftAcceleration)
+        return super().apply_position_update(projected, spec, **kwargs)
+
+    def apply_quantity_update(self, update, spec, **kwargs):
+        config = self.schemeConfig
+        update_component(self, update, spec, 'magneticField', 'magneticField_derivative')
+        update_component(self, update, spec, 'internalEnergy', 'internalEnergy_derivative')
+        if config.ihvar == 2 or not isinstance(update, list):
+            update_component(self, update, spec, 'smoothingLength', 'smoothingLength_derivative')
+        if config.iavlim:
+            update_component(self, update, spec, 'viscosity', 'viscosity_derivative')
+            self.state.viscosity.clamp_max_(1.)
+        if config.iavlimB:
+            update_component(self, update, spec, 'resistivity', 'resistivity_derivative')
+            self.state.resistivity.clamp_max_(1.)
+        if config.idivbzero == 2 or config.cleanSigma is not None:
+            update_component(self, update, spec, 'cleaning', 'cleaning_derivative')
+        return self
+
+    def preprocess(self, initialSystem, dt, *, schemeConfig, **kwargs):
+        # The synchronized driver already drifted x. Its RHS receives a half
+        # kick as dt; the release evaluates velocities and quantities at their
+        # full-step Euler prediction before summation and the endpoint RHS.
+        prediction = explicit_step(2. * dt)
+        self.apply_velocity_update(initialSystem.rates, prediction)
+        self.apply_quantity_update(initialSystem.rates, prediction)
+        self.state.omega = initialSystem.state.omega.clone()
+        if schemeConfig.dim == 2:
+            self.state.positions = periodicPositions(self.state, self.domain)
+        elif schemeConfig.reflecting:
+            self.state.reflected = reflectState(self.state, self.domain)
+        else:
+            holdFixed(self.state, initialSystem.state)
+        return self
+
+    def finalize(self, initialState, dt, returnValues, updateValues, weights=(), *, schemeConfig, **kwargs):
+        super().finalize(initialState, dt, returnValues, updateValues, weights, schemeConfig=schemeConfig, **kwargs)
+        stage = returnValues[-1][1]
+        self.state.positions = stage.positions
+        if schemeConfig.ihvar == 3:
+            self.state.smoothingLengths = stage.smoothingLengths
+        if schemeConfig.dim == 1:
+            if schemeConfig.reflecting:
+                # At a crossing the release replaces the saved initial normal
+                # velocity with the reflected Euler prediction.
+                seedChange = stage.velocities[:, 0] - initialState.state.velocities[:, 0]
+                self.state.velocities[:, 0].add_(torch.where(stage.reflected, seedChange, 0.))
+                self.state.positions = self.state.positions.clone()
+                crossed = reflectState(self.state, self.domain)
+                updateValues[-1].dvdt[:, 0].masked_fill_(crossed, 0.)
+            else:
+                holdFixed(self.state, initialState.state, density=True)
+        self.state.supports = schemeConfig.radius * self.state.smoothingLengths
+        return self
+
+    def accept(self, result):
+        """Publish the shared driver's accepted state and final RHS in fixed storage."""
+        state = result.state.state
+        rates = result.stages[-1].update
+        names = (*integrated_field_names(self), 'supports', 'densities', 'omega')
+        torch._foreach_copy_([getattr(self.state, key) for key in names],
+                             [getattr(state, key) for key in names])
+        torch._foreach_copy_([getattr(self.rates, key) for key in _RETAINED_RATES],
+                             [getattr(rates, key) for key in _RETAINED_RATES])
+        return self

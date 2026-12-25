@@ -10,6 +10,7 @@ import warp as wp
 
 from warpSPHCore import get_torch_precision
 from warpSPH.configurations.spmhd import SPMHDConfig
+from warpSPH.modules.adaptiveSupport.residentMonaghan import NOT_CONVERGED
 from warpSPH.modules.spmhd.density import SPMHDDensity
 from warpSPH.modules.spmhd.neighbors import CAPACITY_EXCEEDED, SPMHDNeighbors, warpView
 from warpSPH.utils.cudaGraph import forkedStream
@@ -132,6 +133,21 @@ def test_density_reconverges_with_two_dimensional_grad_h():
     assert float(s.omega[i]) == pytest.approx(omega, abs=tol)
     assert float(out.drhodt[i]) == pytest.approx(raw / omega, abs=tol)
     assert float(out.dhdt[i]) == pytest.approx(-h * raw / (2 * rho * omega), abs=tol)
+
+
+@pytest.mark.parametrize('initialH,maxSupport,maxIterations', [(.18, .42, 1), (.05, .26, 10)])
+def test_density_does_not_publish_an_unaccepted_support(initialH, maxSupport, maxIterations):
+    q = (torch.arange(8, dtype=get_torch_precision()) + .5) / 8 - .5
+    s, out = _state(torch.cartesian_prod(q, q), initialH)
+    cfg = replace(_config(2), maxdensits=maxIterations)
+    ws = SPMHDDensity(s, cfg, maxSupport=maxSupport)
+    ws.refresh(s, out)
+    assert ws.neighbors.status.numpy().item() == 0
+    assert ws.status.numpy().item() & NOT_CONVERGED
+    assert ws.work.sweeps.numpy().item() == 1
+    torch.testing.assert_close(s.smoothingLengths, torch.full_like(s.smoothingLengths, initialH), rtol=0., atol=0.)
+    torch.testing.assert_close(s.supports, 2 * s.smoothingLengths, rtol=0., atol=0.)
+    assert (s.densities > 0.).all()
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='native conditional CUDA graph')

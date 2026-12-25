@@ -7,6 +7,7 @@ from warpSPHCore import get_torch_precision
 from warpSPHCore.type_config import scalar_t as Real
 
 from ..systems.spmhd import SPMHDState
+from ..utils.cudaGraph import forkedStream
 
 Vec = wp.types.vector(3, Real)
 # setup_params uses a different value of pi than kernelND.
@@ -146,8 +147,7 @@ def sampleSPMHD(config, device='cuda'):
     if device.type != 'cuda':
         raise ValueError('The SPMHD examples require a CUDA device')
     wp.init()
-    stream = wp.stream_from_torch(torch.cuda.current_stream(device))
-    with wp.ScopedStream(stream, sync_enter=False, sync_exit=False):
+    with forkedStream({}, "SPMHD sampling", device=device):
         if c.dim == 1:
             return _sampleTube(c, device)
         lx, ly = (b-a for a, b in zip(c.xmin, c.xmax))

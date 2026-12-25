@@ -17,8 +17,10 @@ from warpSPHCore import (
     kernelState, launchOperator, scalar_t, sphKernel, sphKernelDkDh,
     sphKernelGradient, zero_like_warp,
 )
-from warpSPHCore.type_config import offset_t
+from warpSPHCore.type_config import index_t, offset_t
 from warpSPHCore.profiling import record_function
+
+from ..density.moments import gatherDensityMoments
 
 from .thermodynamics import PressureSums, closePressure, pressureWeights
 from .chunked import pesphInputs
@@ -44,6 +46,25 @@ def _neighborRange(i: wp.int32, state: Any, domain: domainData,
     return begin, count
 
 
+_PressureMoments = wp.types.vector(length=4, dtype=scalar_t)
+
+
+@wp.func
+def _pressurePair(
+    i: int, slot: index_t, xi: Any, hi: scalar_t, positions: Any,
+    masses: wp.array(dtype=scalar_t), weights: wp.array(dtype=scalar_t),
+    domain: domainData, kernel: kernelState,
+):
+    j = int(slot)
+    xj = positions[j]
+    value = sphKernel(xi, xj, hi, hi, kernel, domain)
+    derivative = sphKernelDkDh(xi, xj, hi, hi, kernel, domain)
+    # PESPH closes on number and pressure derivatives. An unused mass
+    # derivative would still enter Warp's adjoint at singular kernels.
+    return masses[j], value, scalar_t(0.), _PressureMoments(
+        value, weights[j] * value, derivative, weights[j] * derivative)
+
+
 @wp.kernel
 def _pressureSums(
     queryState: Any, referenceState: Any, domainState: domainData,
@@ -58,31 +79,23 @@ def _pressureSums(
     if i >= queryState.positions.shape[0]:
         return
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
-    n, y, dn, dy, rho = scalar_t(0.0), scalar_t(0.0), scalar_t(0.0), scalar_t(0.0), scalar_t(0.0)
+    rho = scalar_t(0.)
+    supportDerivative = scalar_t(0.)
+    moments = _PressureMoments(scalar_t(0.))
     numOffsets = wp.int32(1)
     if not useAdjacency:
         numOffsets = gridState.numOffsets
     for o in range(numOffsets):
         begin, count = _neighborRange(i, queryState, domainState, useAdjacency,
                                       adjacencyState, gridState, o)
-        for k in range(count):
-            j = wp.int32(0)
-            if useAdjacency:
-                j = wp.int32(adjacencyState.neighborList[begin + offset_t(k)])
-            else:
-                j = wp.int32(gridState.sortIndex[begin + offset_t(k)])
-            xj, hj, mj, rhoj, kj = getParticle(referenceState, j)
-            W = sphKernel(xi, xj, hi, hi, kernelProperties, domainState)
-            dW = sphKernelDkDh(xi, xj, hi, hi, kernelProperties, domainState)
-            n += W
-            y += weights[j] * W
-            dn += dW
-            dy += weights[j] * dW
-            rho += mj * W
-    numberDensity[i] = n
-    weightedSum[i] = y
-    numberDerivative[i] = dn
-    weightedDerivative[i] = dy
+        rho, supportDerivative, moments = gatherDensityMoments(
+            _pressurePair, begin, count, adjacencyState.neighborList if useAdjacency else gridState.sortIndex,
+            i, xi, hi, referenceState.positions, referenceState.masses,
+            weights, domainState, kernelProperties, rho, supportDerivative, moments)
+    numberDensity[i] = moments[0]
+    weightedSum[i] = moments[1]
+    numberDerivative[i] = moments[2]
+    weightedDerivative[i] = moments[3]
     massDensity[i] = rho
 
 

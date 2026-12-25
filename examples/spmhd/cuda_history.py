@@ -3,6 +3,7 @@ import numpy as np
 import torch
 
 from warpSPH.modules.timestep.spmhd import DECISION_FIELDS
+from warpSPH.modules.eos.idealGas import idealGasPressure
 
 
 def fields(system, config):
@@ -67,7 +68,7 @@ class History:
                     data[key] = data[key].sum()
                 data['dtClean'] = clock['dtClean']
             data.update({k: clock[k] for k in ('time', 'dt', 'dtCourant', 'dtForce', 'dtAV')})
-            data['p'] = (self.config.gamma-1.)*data['rho']*data['u']
+            data['p'] = idealGasPressure(data['rho'], data['u'], self.config.gamma)
             elapsed = self.starts[i].elapsed_time(self.ends[i]) if graph else 0.
             yield clock, data, elapsed
             if clock['finished']:

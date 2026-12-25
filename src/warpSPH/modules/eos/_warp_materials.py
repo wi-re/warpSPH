@@ -2,6 +2,7 @@
 import torch
 import warp as wp
 from warpSPHCore import scalar_t
+from ._warp_ideal_gas import idealGasPressure, idealGasSoundSpeed
 
 _uniformTables = {}
 
@@ -49,14 +50,14 @@ def _evaluate(rho: wp.array(dtype=scalar_t), ids: wp.array(dtype=wp.int32),
         v = values[i]
         if source == 0:
             u = v
-            p = (g - scalar_t(1.0)) * r * u
+            p = idealGasPressure(r, u, g)
             a = u * (g - scalar_t(1.0)) * wp.pow(r, scalar_t(1.0) - g)
             c = wp.sqrt(u * g * (g - scalar_t(1.0)))
         elif source == 1:
             p = v
             u = p / r / (g - scalar_t(1.0))
             a = p / wp.pow(r, g)
-            c = wp.sqrt(g * p / r)
+            c = idealGasSoundSpeed(r, p, g)
         elif source == 2:
             a = v
             u = a * wp.pow(r, g - scalar_t(1.0)) / (g - scalar_t(1.0))

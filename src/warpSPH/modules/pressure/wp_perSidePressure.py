@@ -30,6 +30,14 @@ __all__ = ['computePerSidePressureWarp']
 
 
 @wp.func
+def weightedPerSideGradient(
+    factorI: scalar_t, factorJ: scalar_t, gradientI: Any, gradientJ: Any,
+):
+    """Sum the independently weighted side gradients in scalar or vector form."""
+    return factorI * gradientI + factorJ * gradientJ
+
+
+@wp.func
 def perSide_Func_i(
     i: wp.int32,
     xi: vector(dtype=scalar_t, length=Any), hi: scalar_t, mi: scalar_t, rhoi: scalar_t,  # type: ignore
@@ -60,7 +68,7 @@ def perSide_Func_i(
         f_j = referencePressures[j] / (omega_j * rhoj * rhoj)
         gradWi = sphKernelGradient(xi, xj, hi, hi, kernelProperties, domainState)
         gradWj = sphKernelGradient(xi, xj, hj, hj, kernelProperties, domainState)
-        acc -= mj * (f_i * gradWi + f_j * gradWj)
+        acc -= mj * weightedPerSideGradient(f_i, f_j, gradWi, gradWj)
         work += mj * wp.dot(vel_i - referenceVelocities[j], gradWi)
     return acc, work
 

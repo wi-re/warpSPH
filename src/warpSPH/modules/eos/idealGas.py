@@ -16,6 +16,11 @@ from warpSPHCore.profiling import record_function
 __all__ = ['idealGasEOS']
 
 
+def idealGasPressure(rho, u, gamma):
+    """Return the unfloored ideal-gas pressure from specific thermal energy."""
+    return (gamma - 1) * rho * u
+
+
 def idealGasEOS(A: Optional[torch.Tensor], u: Optional[torch.Tensor], P: Optional[torch.Tensor],
              rho: torch.Tensor, gamma: float):
     with record_function("EOS[IdealGas]"):
@@ -34,7 +39,7 @@ def idealGasEOS(A: Optional[torch.Tensor], u: Optional[torch.Tensor], P: Optiona
             c_s = torch.sqrt(gamma * rho ** (gamma - 1) * A)
 
         if P is None and u is not None:
-            P_ = (gamma - 1) * rho * u
+            P_ = idealGasPressure(rho, u, gamma)
         elif P is None and A is not None:
             P_ = A * rho**gamma
         

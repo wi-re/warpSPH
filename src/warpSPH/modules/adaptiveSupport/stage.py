@@ -1,9 +1,11 @@
-"""The adaptive support solve of one scheme stage, in the two ways a step can run it.
+"""The adaptive support solve of one scheme stage, with list, grid or resident storage.
 
 `solveStageSupport` is what a compressible step does first: solve for the supports `h` (the Owen / Monaghan / number-density scheme of
 `schemeConfig.adaptiveSupportScheme`), and leave `state.supports` and `state.densities` set. Which neighbour structure the solve looks at
 depends on how the step runs:
 
+* resident mode: a persistent grid and fixed-capacity adjacency are refreshed
+  by the device solve. Density and its derivative are evaluated together.
 * list mode (default): the solve walks the Verlet list of the system, validates it ONCE against the particles and every support it
   used (`validateOnce`, a device-side convergence test; `rebuildSlack` rebuilds early at stage 0 of a multi-stage tableau), and leaves
   the list on `system.adjacency`, valid for the new supports: the step needs no check of its own afterwards.
@@ -23,13 +25,21 @@ __all__ = ['solveStageSupport']
 
 
 def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = False, rebuildSlack: float = 0.0,
-                      computeDensity: bool = False, listBuilder=None, numberDensitySums=None) -> None:
+                      computeDensity: bool = False, listBuilder=None, numberDensitySums=None,
+                      resident=None, densityRates=None) -> None:
     """Solve for the stage's supports; sets `state.supports` / `state.densities` (and, in list mode, `system.adjacency`).
     `computeDensity=True` also returns the closing summation density (for a step that builds on it, e.g. Inutsuka's Gaussian h).
     `numberDensitySums` optionally supplies the constraint's own (n, dn/dh)
     on a list, so its solve and subsequent thermodynamic closure use the same
     discrete kernel. Other support schemes keep their existing operators.
     """
+    if resident is not None:
+        if onGrid or listBuilder is not None or numberDensitySums is not None or rebuildSlack:
+            raise ValueError('Resident support owns its grid and adjacency')
+        if not computeDensity or densityRates is None:
+            raise ValueError('Resident support requires summation density and its rate buffers')
+        system.adjacency = resident.refresh(state, densityRates)
+        return
     if onGrid:
         from ..compSPH.supportGrid import ensureSupportGrid, noteOutgrown, refreshSupportGrid       # (the grid belongs to the CompSPH step; not needed in list mode)
         holder = ensureSupportGrid(system.supportGrid, state, config)

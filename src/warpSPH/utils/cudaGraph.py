@@ -498,6 +498,30 @@ def forkedStream(scratch: Dict[str, Any], key: str, device=None):
     current.wait_stream(stream)
 
 
+def captureResidentStep(step, running: torch.Tensor):
+    """Capture a fixed-buffer step gated by one device-owned int32 flag.
+
+    Resident solvers rebuild in place and publish their own device status.
+    Unlike a speculative Verlet replay there is no host accept/retry step.
+    Torch must own the pool for all temporary tensors used by the integrator.
+    Register the same capture with Warp for nested graph conditionals.
+    The caller retains the system and all persistent buffers until last replay.
+    """
+    import warp as wp
+
+    if not running.is_cuda or running.shape != (1,) or running.dtype != torch.int32:
+        raise ValueError('A resident step requires a single CUDA int32 running flag')
+    graph = torch.cuda.CUDAGraph()
+    condition = wp.from_torch(running)
+    with _captureGuard(), forkedStream({}, 'resident step', device=running.device):
+        stream = torch.cuda.current_stream(running.device)
+        warpStream = wp.get_stream(str(running.device))
+        with torch.cuda.graph(graph, stream=stream, capture_error_mode=_CAPTURE_MODE):
+            with wp.ScopedCapture(stream=warpStream, external=True, force_module_load=False):
+                wp.capture_if(condition, step, stream=warpStream)
+    return graph
+
+
 def _packDevice(dev) -> Tuple[List[str], List[Tuple[int, ...]], torch.Tensor]:
     """{name: tensor} -> (keys, shapes, one flat float64 tensor). float64
     holds every float32 value and every count exactly. Entries are grouped

@@ -15,7 +15,7 @@ from decks import configuration
 from nd21_2d_reference import CLOCKS, HISTORY, VORTEX
 from run_cuda import build
 from validate_nd21_2d import STATE, metric
-from warpSPH.schemes.experimental.spmhdGraph import SPMHDGraph
+from stepper import SPMHDGraph
 
 
 MEASURES = dict(state='scaled', rates='scaled', clocks='peak')

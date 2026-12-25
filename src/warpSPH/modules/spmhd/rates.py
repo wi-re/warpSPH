@@ -5,15 +5,18 @@ from typing import Any
 
 import torch
 import warp as wp
-from warp.types import vector
 
-from warpSPHCore import adjacencyData, domainData, offset_t, safe_sqrt, scalar_t
+from warpSPHCore import adjacencyData, castTorchToWarpAsBuiltins, domainData, offset_t, safe_sqrt, scalar_t
 from warpSPHCore.type_config import get_torch_precision
+
+from ..eos._warp_ideal_gas import idealGasPressure, idealGasSoundSpeed
+from ..pressure.wp_perSidePressure import weightedPerSideGradient
+from ..reconstruction import rawPairVelocity
 
 from .neighbors import KernelTable, kernelValueGradient, pairGeometry
 from .pair_rates import (
     fastWaveSpeed, negativeCleaningGradient, pairDissipation, pairSignalSpeeds,
-    physicalNormal, pressureAndMagneticForce, symmetricDivergenceWeight, vec3,
+    physicalNormal, pressureAndMagneticForce, vec3,
 )
 
 
@@ -47,22 +50,15 @@ def _physicalField(nativeField: vec3, rho: scalar_t, nativeRatio: wp.bool):
 
 
 @wp.func
-def _pressure(thermal: scalar_t, rho: scalar_t, gamma: scalar_t):
-    return ((gamma - scalar_t(1.)) * rho) * thermal
-
-
-@wp.func
 def _physicalGradient(
-    distanceSquared: scalar_t, inverseH: scalar_t, inverseOmega: scalar_t, dim: int, table: KernelTable,
+    q2: scalar_t, inverseH: scalar_t, inverseOmega: scalar_t, dim: int, table: KernelTable,
 ):
-    inverseH2 = inverseH * inverseH
-    q2 = distanceSquared * inverseH2
     gradient = scalar_t(0.)
     if q2 < table.radiusSquared:
-        value, radial = kernelValueGradient(q2, table)
+        _, radial = kernelValueGradient(q2, table)
         inverseVolume = inverseH
         if dim == 2:
-            inverseVolume = inverseH2
+            inverseVolume = inverseH * inverseH
         gradient = (radial * (inverseVolume * inverseH)) * inverseOmega
     return gradient
 
@@ -88,8 +84,8 @@ def _pairSums(
     ui = thermal[i]
     bi = _physicalField(field[i], rhoi, params.nativeRatio)
     biOverRho = bi * inverseRhoI
-    pressureI = _pressure(ui, rhoi, params.gamma)
-    soundI = wp.sqrt((params.gamma * pressureI) / rhoi)
+    pressureI = idealGasPressure(rhoi, ui, params.gamma)
+    soundI = idealGasSoundSpeed(rhoi, pressureI, params.gamma)
     field2I = wp.dot(bi, bi)
     wave2I = (soundI * soundI) + field2I * inverseRhoI
     psiI = cleaning[i]
@@ -133,22 +129,22 @@ def _pairSums(
             inverseRhoJ = one / rhoj
             inverseSquareJ = inverseRhoJ * inverseRhoJ
             uiMinusUj = ui - thermal[j]
-            pressureJ = _pressure(thermal[j], rhoj, params.gamma)
+            pressureJ = idealGasPressure(rhoj, thermal[j], params.gamma)
             bj = _physicalField(field[j], rhoj, params.nativeRatio)
             bjOverRho = bj * inverseRhoJ
-            soundJ = wp.sqrt((params.gamma * pressureJ) / rhoj)
+            soundJ = idealGasSoundSpeed(rhoj, pressureJ, params.gamma)
             field2J = wp.dot(bj, bj)
             wave2J = (soundJ * soundJ) + field2J * inverseRhoJ
             projectionI, projectionJ = wp.dot(bi, normal), wp.dot(bj, normal)
-            jumpV, jumpB = vi - vj, bi - bj
+            jumpV, jumpB = rawPairVelocity(vi, vj), bi - bj
             approach = wp.dot(jumpV, normal)
             projectedJumpV = wp.dot(vi, normal) - wp.dot(vj, normal)
             projectedJumpB = wp.dot(jumpB, normal)
             fastSum = fastWaveSpeed(soundI, wave2I, projectionI, inverseRhoI) + fastWaveSpeed(
                 soundJ, wave2J, projectionJ, inverseRhoJ)
             viscousSpeed, magneticSpeed, courantSpeed = pairSignalSpeeds(fastSum, approach, params.beta)
-            gradI = _physicalGradient(r2, inverseHi, inverseOmegaI, domain.dim, table)
-            gradJ = _physicalGradient(r2, inverseHj, one / omega[j], domain.dim, table)
+            gradI = _physicalGradient(q2i, inverseHi, inverseOmegaI, domain.dim, table)
+            gradJ = _physicalGradient(q2j, inverseHj, one / omega[j], domain.dim, table)
             gradMean = half * (gradI + gradJ)
             inverseDensityMean = half * (inverseRhoI + inverseRhoJ)
             alpha = half * (alphaI + viscosity[j])
@@ -159,8 +155,8 @@ def _pairSums(
             viscousForce, dissipativeInduction, heat = pairDissipation(
                 jumpB, normal, massJ, rhoi, approach, projectedJumpV, pressureI - pressureJ, uiMinusUj,
                 viscousSpeed, magneticSpeed, inverseDensityMean, gradMean, alpha, params.alphaU, alphaB, resistivityEnabled)
-            tensile = symmetricDivergenceWeight(
-                projectionI, projectionJ, inverseSquareI, inverseSquareJ, gradI, gradJ)
+            tensile = weightedPerSideGradient(
+                projectionI * inverseSquareI, projectionJ * inverseSquareJ, gradI, gradJ)
             gasForce, magneticForce = pressureAndMagneticForce(
                 bi, bj, normal, massJ, biOverRho, bjOverRho, projectionI, projectionJ,
                 gasOverRho2I, pressureJ * inverseSquareJ, fieldOverRho2I, field2J * inverseSquareJ,
@@ -206,7 +202,7 @@ def _maximumStress(
     i = wp.tid()
     rho = density[i]
     b = _physicalField(field[i], rho, params.nativeRatio)
-    stress = scalar_t(0.5) * wp.dot(b, b) - _pressure(thermal[i], rho, params.gamma)
+    stress = scalar_t(0.5) * wp.dot(b, b) - idealGasPressure(rho, thermal[i], params.gamma)
     wp.atomic_max(reduction, 1, stress)
 
 
@@ -365,25 +361,16 @@ def launchRates(state, config, adjacency, out, *, rowCount=None):
     device = str(state.positions.device)
     stream = wp.get_stream(device) if state.positions.is_cuda else None
     count = state.positions.shape[0] if rowCount is None else rowCount
-    positionType = vector(length=config.dim, dtype=scalar_t)
+    view = castTorchToWarpAsBuiltins
 
-    def scalar(array):
-        return wp.from_torch(array, dtype=scalar_t)
+    velocity, field = view(state.velocities), view(state.field)
+    mass, rho, h = view(state.masses), view(state.densities), view(state.smoothingLengths)
+    omega, thermal = view(state.omega), view(state.internalEnergies)
+    alpha, alphaB, cleaning = view(state.viscosity), view(state.resistivity), view(state.cleaning)
+    kinds = view(state.kinds)
+    divB, dphi = view(out.divergence), view(out.dphidt)
 
-    def spatial(array):
-        return wp.from_torch(array, dtype=positionType)
-
-    def physical(array):
-        return wp.from_torch(array, dtype=vec3)
-
-    velocity, field = physical(state.velocities), physical(state.field)
-    mass, rho, h = scalar(state.masses), scalar(state.densities), scalar(state.smoothingLengths)
-    omega, thermal = scalar(state.omega), scalar(state.internalEnergies)
-    alpha, alphaB, cleaning = scalar(state.viscosity), scalar(state.resistivity), scalar(state.cleaning)
-    kinds = wp.from_torch(state.kinds, dtype=wp.int32)
-    divB, dphi = scalar(out.divergence), scalar(out.dphidt)
-
-    reduction = scalar(out.rateReduction)
+    reduction = view(out.rateReduction)
     parameters = _parameters(config)
     if config.imagforce == 2 or config.idivbzero == 2:
         wp.launch(_resetReduction, dim=1, inputs=[reduction, scalar_t(config.backgroundBx)],
@@ -392,13 +379,13 @@ def launchRates(state, config, adjacency, out, *, rowCount=None):
         wp.launch(_maximumStress, dim=count, inputs=[field, rho, thermal, parameters, reduction],
                   device=device, stream=stream)
     wp.launch(_gatherRates, dim=count,
-              inputs=[spatial(state.positions), kinds, velocity, field, mass, rho, h, omega, thermal, alpha,
+              inputs=[view(state.positions), kinds, velocity, field, mass, rho, h, omega, thermal, alpha,
                       alphaB, cleaning, adjacency.adjacency, adjacency.domain, adjacency.table, parameters,
-                      scalar(out.drhodt), reduction, spatial(out.dxdt), physical(out.dvdt), physical(out.dbdt),
-                      scalar(out.dudt), scalar(out.dalphadt), scalar(out.dalphaBdt), dphi, scalar(out.dtCourant),
-                      scalar(out.dtForce), scalar(out.dtAV), scalar(out.dtClean), divB, scalar(out.cleaningDivergence),
-                      scalar(out.symmetricDivergence), physical(out.cleaningGradient), scalar(out.cleaningEnergy),
-                      scalar(out.cleaningDamping)],
+                      view(out.drhodt), reduction, view(out.dxdt), view(out.dvdt), view(out.dbdt),
+                      view(out.dudt), view(out.dalphadt), view(out.dalphaBdt), dphi, view(out.dtCourant),
+                      view(out.dtForce), view(out.dtAV), view(out.dtClean), divB, view(out.cleaningDivergence),
+                      view(out.symmetricDivergence), view(out.cleaningGradient), view(out.cleaningEnergy),
+                      view(out.cleaningDamping)],
               device=device, stream=stream)
     if config.idivbzero == 2:
         wp.launch(_legacyCleaningRate, dim=count,

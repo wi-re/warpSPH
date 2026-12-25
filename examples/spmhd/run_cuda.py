@@ -1,5 +1,7 @@
 """Advance a CUDA SPMHD benchmark independently of all reference histories."""
 import argparse
+from collections import deque
+from types import SimpleNamespace
 import json
 from pathlib import Path
 import time
@@ -12,9 +14,12 @@ from warpSPHCore import get_torch_precision
 from cuda_history import History
 from decks import LINE, PLANE, SHOCKS, configuration, settings
 from warpSPH.runner.media import encodeFrames
+from warpSPH.runner.caseSpec import CaseSpec
+from warpSPH.runner.runner import STALL_WINDOW_STEPS, _stallWatchdog
+from warpSPH.runner.velocityAlarm import VelocityAlarm
 from warpSPH.sample.spmhd import sampleSPMHD
-from warpSPH.schemes.experimental.spmhd import initializeSPMHD
-from warpSPH.schemes.experimental.spmhdGraph import SPMHDGraph
+from warpSPH.initializers.spmhd import initializeSPMHD
+from stepper import SPMHDGraph
 
 
 def build(config):
@@ -67,6 +72,15 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
     if case == 'morstang':
         from nd21_2d_viewer import Viewer
         viewer = Viewer(root, config, label+' Orszag–Tang 128²')
+    # The release writes at nonuniform step numbers. Use the runner's
+    # watchdogs on accepted snapshots without polling a later queued step.
+    scale = max(config.vxLeft, -config.vxRight, .1 if config.case == 'mstable' else 1.5)
+    spec = CaseSpec(caseName=case, velocityScale=scale, tLimit=config.endTime, plot=plot,
+                    velocityAlarmPlotInterval=velocityAlarmPlotInterval, stallProgress=stallProgress)
+    ctx = SimpleNamespace(spec=spec, config=SimpleNamespace(dt=0.), scratch={})
+    watchdog = SimpleNamespace(diverged=False, stopReason=None)
+    recent = deque(maxlen=STALL_WINDOW_STEPS + 1)
+    alarm = VelocityAlarm(ctx, system, write=lambda msg: print(msg, flush=True))
     history, outputs, events = [], [], []
     complete = False
     start = last = time.perf_counter()
@@ -83,9 +97,12 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
                 if clock['outputDue']:
                     outputs.append(step)
                 vmax = float(clock['maxSpeed'])
-                alarm = vmax > 100.*max(config.vxLeft, -config.vxRight, .1 if config.case=='mstable' else 1.5)
-                if alarm:
-                    print(f'[warpSPH] VELOCITY ALARM step={step} t={t} vmax={vmax}', flush=True)
+                ctx.config.dt = dt
+                if alarm.check(ctx, system, vmax, step, t):
+                    raise RuntimeError(alarm.stopReason)
+                _stallWatchdog(ctx, watchdog, print, step, t, 0, recent)
+                if watchdog.diverged:
+                    raise RuntimeError(watchdog.stopReason)
                 now = time.perf_counter()
                 if progress and (clock['outputDue'] or step < 4 or now-last > .25):
                     print(f'step={step:5d} | t={t:.10g} | dt={dt:.6g} | maxVelocity={vmax:.6g} | '
@@ -93,10 +110,8 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
                     last = now
                 if clock['invalid']:
                     raise RuntimeError(f'stopping on device status {clock}')
-                if step > 1 and (t <= history[-2]['time'] or
-                        dt < stallProgress*history[1]['dt'] and t+dt < config.outputInterval*len(outputs)):
-                    raise RuntimeError(f'stopping on stalled timestep at step {step}, t={t}')
-                if frames and (clock['outputDue'] or alarm and step % velocityAlarmPlotInterval == 0):
+                if frames and (clock['outputDue'] or
+                               (alarm.level is not None and step % spec.plotInterval == 0)):
                     if config.dim == 2:
                         frames.draw(row, step)
                     else:

@@ -6,6 +6,9 @@ import warp as wp
 
 from warpSPHCore import DomainDescription, SupportScheme
 from warpSPHCore.dataTypes import adjacencyData, domainData
+from warpSPHCore.kernels.kernelFunctions.cubicSpline import cubicSpline_k, cubicSpline_dkdq
+from warpSPHCore.kernels.kernelFunctions.quinticSpline import quinticSpline_k, quinticSpline_dkdq
+from warpSPHCore.radiusSearch.csr import validateEdgeCapacity, validateParticleCounts
 from warpSPHCore.math.wp_distance import computeDistanceVec, project_mod
 from warpSPHCore.radiusSearch.compactHash import buildFixed, makeHashMapSlots
 from warpSPHCore.radiusSearch.grid_util import checkOffset
@@ -35,32 +38,18 @@ class KernelTable:
 
 
 @wp.kernel
-def _fillTable(table: KernelTable, quintic: bool, norm: scalar_t):
+def _fillTable(table: KernelTable, dim: int, quintic: bool, norm: scalar_t):
     i = wp.tid()
-    q2 = scalar_t(i) * table.step
-    q = wp.sqrt(q2)
-    w = scalar_t(0.)
-    g = scalar_t(0.)
+    # Core evaluates against r / support, while the release interpolates
+    # values and slopes in (r / smoothing length)^2. Convert the polynomial
+    # scale and derivative once at initialization, retaining deck constants.
+    q = wp.sqrt(scalar_t(i) * table.step) / table.radius
     if quintic:
-        a = wp.max(scalar_t(1.) - q, scalar_t(0.))
-        b = wp.max(scalar_t(2.) - q, scalar_t(0.))
-        c = wp.max(scalar_t(3.) - q, scalar_t(0.))
-        a4 = a * a * a * a
-        b4 = b * b * b * b
-        c4 = c * c * c * c
-        if q < scalar_t(1.):
-            q4 = q2 * q2
-            w = scalar_t(66.) - scalar_t(60.) * q2 + scalar_t(30.) * q4 - scalar_t(10.) * q4 * q
-        else:
-            w = c4 * c - scalar_t(6.) * b4 * b
-        g = -scalar_t(5.) * c4 + scalar_t(30.) * b4 - scalar_t(75.) * a4
-    elif q < scalar_t(1.):
-        w = scalar_t(1.) - scalar_t(1.5) * q2 + scalar_t(0.75) * q * q2
-        g = -scalar_t(3.) * q + scalar_t(2.25) * q2
-    elif q < scalar_t(2.):
-        d = scalar_t(2.) - q
-        w = scalar_t(0.25) * d * d * d
-        g = -scalar_t(0.75) * d * d
+        w = scalar_t(243.) * quinticSpline_k(q, dim)
+        g = scalar_t(81.) * quinticSpline_dkdq(q, dim)
+    else:
+        w = scalar_t(2.) * cubicSpline_k(q, dim)
+        g = cubicSpline_dkdq(q, dim)
     table.w[i] = norm * w
     table.gradient[i] = norm * g
 
@@ -82,7 +71,7 @@ def makeKernelTable(dim, ikernel, device):
     table.step = step
     table.inverseStep = 1. / step
     table.w0 = norm * (66. if quintic else 1.)
-    wp.launch(_fillTable, _TABLE_BINS + 1, inputs=[table, quintic, scalar_t(norm)], device=device)
+    wp.launch(_fillTable, _TABLE_BINS + 1, inputs=[table, dim, quintic, scalar_t(norm)], device=device)
     return table
 
 
@@ -252,9 +241,11 @@ class SPMHDNeighbors:
         self.capacity = int(neighborsPerParticle)
         self.maxSupport = float(maxSupport)
         self.reflecting = config.dim == 1 and config.reflecting
-        if self.dim != config.dim or self.dim not in (1, 2) or not 0 < self.n < (2**31 - 1) // 3:
+        if self.dim != config.dim or self.dim not in (1, 2) or self.n == 0:
             raise ValueError('SPMHD neighborhoods require a nonempty one- or two-dimensional particle state')
-        if self.capacity <= 0 or self.n * self.capacity >= 2**31:
+        validateParticleCounts(self.n, self.n * (3 if self.reflecting else 1))
+        validateEdgeCapacity(0, self.n * self.capacity)
+        if self.capacity <= 0:
             raise ValueError('Invalid fixed neighbor capacity')
         if not isfinite(self.maxSupport) or self.maxSupport <= 0.:
             raise ValueError('Need a finite positive SPMHD support bound')

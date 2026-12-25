@@ -8,8 +8,9 @@ import warp as wp
 from decks import configuration
 from run_cuda import build
 from warpSPH.sample.spmhd import sampleSPMHD
-from warpSPH.schemes.experimental.spmhd import initializeSPMHD, spmhdStep
-from warpSPH.schemes.experimental.spmhdGraph import SPMHDGraph
+from warpSPH.modules.adaptiveSupport.residentMonaghan import NOT_CONVERGED
+from warpSPH.initializers.spmhd import initializeSPMHD
+from stepper import SPMHDGraph, advance
 from warpSPH.systems.baseState import BaseParticleState, BaseSystem, BaseSystemUpdate
 from warpSPH.utils.cudaGraph import forkedStream
 
@@ -37,7 +38,7 @@ def test_capture_matches_eager_and_stops_in_queued_batch(case, sigma):
         pointers = [t.data_ptr() for _, t in tensors(native)]
         graph = SPMHDGraph(native, c)
         for _ in range(6):
-            spmhdStep(control, c)
+            advance(control, c)
         old = torch.cuda.get_sync_debug_mode()
         try:
             torch.cuda.set_sync_debug_mode('error')
@@ -65,7 +66,7 @@ def test_overflow_sets_device_status_and_blocks_advance():
 
 
 def test_failed_primitive_solve_stops_startup(monkeypatch):
-    from warpSPH.modules.spmhd.density import NOT_CONVERGED, SPMHDDensity
+    from warpSPH.modules.spmhd.density import SPMHDDensity
     from warpSPH.modules.spmhd.neighbors import SUPPORT_EXCEEDED
 
     refresh = SPMHDDensity.refresh
@@ -94,4 +95,22 @@ def test_changed_configuration_requires_reinitialization():
     with pytest.raises(ValueError, match='configuration'):
         SPMHDGraph(system, changed)
     with pytest.raises(ValueError, match='configuration'):
-        spmhdStep(system, changed)
+        advance(system, changed)
+
+
+def test_rhs_prepares_stage_without_advancing_or_consuming_the_clock():
+    from warpSPH.schemes.experimental.spmhd import spmhdStep
+    config = configuration('ot16')
+    wp.init()
+    with forkedStream({}, 'stage fixture'):
+        system = build(config)
+        advance(system, config)
+        before = {k: v.clone() for k, v in tensors(system)}
+        stage = system.initializeNewState(schemeConfig=config)
+        stage.state.omega = system.state.omega.clone()
+        rates, neighbors, prepared = spmhdStep(stage, system.dt, schemeConfig=config)
+        assert rates is system.workspace.stageRates and rates is not system.rates
+        assert neighbors is system.adjacency and prepared is stage.state
+        assert torch.isfinite(rates.dvdt).all()
+        for key, value in tensors(system):
+            torch.testing.assert_close(value, before[key], rtol=0., atol=0., msg=key)

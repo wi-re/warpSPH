@@ -7,6 +7,8 @@ from warp.types import vector
 
 from warpSPHCore import safe_sqrt, scalar_t
 
+from ..pressure.wp_perSidePressure import weightedPerSideGradient
+
 
 vec3 = vector(length=3, dtype=scalar_t)
 
@@ -38,21 +40,12 @@ def pairSignalSpeeds(fastSum: scalar_t, approach: scalar_t, beta: scalar_t):
 
 
 @wp.func
-def symmetricDivergenceWeight(
-    biNormal: scalar_t, bjNormal: scalar_t,
-    inverseSquareI: scalar_t, inverseSquareJ: scalar_t,
-    gradientI: scalar_t, gradientJ: scalar_t,
-):
-    return biNormal * inverseSquareI * gradientI + bjNormal * inverseSquareJ * gradientJ
-
-
-@wp.func
 def negativeCleaningGradient(
     psiI: scalar_t, psiJ: scalar_t, massJ: scalar_t, normal: vec3,
     inverseSquareI: scalar_t, inverseSquareJ: scalar_t,
     gradientI: scalar_t, gradientJ: scalar_t,
 ):
-    weight = symmetricDivergenceWeight(psiI, psiJ, inverseSquareI, inverseSquareJ, gradientI, gradientJ)
+    weight = weightedPerSideGradient(psiI * inverseSquareI, psiJ * inverseSquareJ, gradientI, gradientJ)
     return -(massJ * weight) * normal
 
 
@@ -66,8 +59,8 @@ def pressureAndMagneticForce(
     gradientI: scalar_t, gradientJ: scalar_t, gradientMean: scalar_t,
     symmetricDivergence: scalar_t, force: int, stressOffset: scalar_t,
 ):
-    gasPressure = gasOverRho2I * gradientI + gasOverRho2J * gradientJ
-    magneticPressure = scalar_t(0.5) * (fieldOverRho2I * gradientI + fieldOverRho2J * gradientJ)
+    gasPressure = weightedPerSideGradient(gasOverRho2I, gasOverRho2J, gradientI, gradientJ)
+    magneticPressure = scalar_t(0.5) * weightedPerSideGradient(fieldOverRho2I, fieldOverRho2J, gradientI, gradientJ)
     anisotropic = vec3()
     if force == 5:
         # Morris' anisotropic stress difference.

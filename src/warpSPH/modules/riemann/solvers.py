@@ -22,6 +22,7 @@ selects the estimate of the star state `(p*, u*)`:
 
 import warp as wp
 from warpSPHCore import *
+from ..eos._warp_ideal_gas import idealGasSoundSpeed
 from ...configurations.moduleConfigurations.diffusionParameters import RiemannSolver
 
 __all__ = ['RiemannSolver', 'riemannStarState', 'hllcFlux', 'hllcContact']
@@ -30,11 +31,6 @@ __all__ = ['RiemannSolver', 'riemannStarState', 'hllcFlux', 'hllcContact']
 # smallest density / pressure a state may have in the solver (relative scale is the caller's: these only stop a
 # division by, or the square root of, zero)
 _FLOOR = 1.0e-30
-
-
-@wp.func
-def _soundSpeed(rho: scalar_t, p: scalar_t, gamma: scalar_t):
-    return wp.sqrt(gamma * p / rho)
 
 
 @wp.func
@@ -134,8 +130,8 @@ def riemannStarState(
     rhoR = wp.max(rhoR, scalar_t(_FLOOR))
     pL = wp.max(pL, scalar_t(_FLOOR))
     pR = wp.max(pR, scalar_t(_FLOOR))
-    aL = _soundSpeed(rhoL, pL, gamma)
-    aR = _soundSpeed(rhoR, pR, gamma)
+    aL = idealGasSoundSpeed(rhoL, pL, gamma)
+    aR = idealGasSoundSpeed(rhoR, pR, gamma)
 
     pStar = scalar_t(0.0)
     uStar = scalar_t(0.0)
@@ -204,8 +200,8 @@ def hllcFlux(
     rhoR = wp.max(rhoR, scalar_t(_FLOOR))
     pL = wp.max(pL, scalar_t(_FLOOR))
     pR = wp.max(pR, scalar_t(_FLOOR))
-    aL = _soundSpeed(rhoL, pL, gamma)
-    aR = _soundSpeed(rhoR, pR, gamma)
+    aL = idealGasSoundSpeed(rhoL, pL, gamma)
+    aR = idealGasSoundSpeed(rhoR, pR, gamma)
     SL, SR, Sstar = _hllcWaveSpeeds(rhoL, uL, pL, aL, rhoR, uR, pR, aR, gamma)
 
     gm1 = gamma - scalar_t(1.0)

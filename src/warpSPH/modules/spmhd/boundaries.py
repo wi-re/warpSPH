@@ -1,6 +1,10 @@
 """NDSPMHD inflow strips copy the closest mobile row, preserving drift."""
+import torch
 import warp as wp
+from warpSPHCore import castTorchToWarpAsBuiltins
 from warpSPHCore.type_config import scalar_t as Real
+
+from ...math import getPeriodicPositions
 
 Vector = wp.types.vector(3, Real)
 
@@ -54,14 +58,52 @@ def launchFixed(state, rates=None, outputDue=None):
     # The unconditional startup case never dereferences the unused flag.
     due = parent if outputDue is None else wp.from_torch(outputDue)
     args = [parent, due, outputDue is not None]
-    def view(t):
-        return wp.from_torch(t, dtype=Vector if t.ndim == 2 else Real)
     values = (state.masses, state.densities, state.smoothingLengths, state.supports,
               state.field, state.internalEnergies, state.viscosity, state.resistivity, state.omega)
-    wp.launch(_copyPrimitive, dim=len(state.positions), inputs=args + list(map(view, values)),
+    wp.launch(_copyPrimitive, dim=len(state.positions), inputs=args + list(map(castTorchToWarpAsBuiltins, values)),
               device=parent.device)
     if rates is not None:
         values = (rates.dvdt, rates.dbdt, rates.dudt, rates.dalphadt,
                   rates.dalphaBdt, rates.drhodt, rates.dhdt)
-        wp.launch(_copyRates, dim=len(state.positions), inputs=args + list(map(view, values)),
+        wp.launch(_copyRates, dim=len(state.positions), inputs=args + list(map(castTorchToWarpAsBuiltins, values)),
                   device=parent.device)
+
+
+def fixedDrift(state, velocity, acceleration):
+    """The reference drifts inflow rows using their nearest mobile row."""
+    parent = state.fixedParent
+    rows = torch.arange(len(parent), dtype=parent.dtype, device=parent.device)
+    source = torch.where(parent >= 0, parent, rows)
+    return velocity.index_select(0, source), acceleration.index_select(0, source)
+
+
+def holdFixed(state, initial, *, density=False):
+    """Hold the inflow primitive values while shared integration drifts x."""
+    fixed = state.fixedParent >= 0
+    names = ('velocities', 'field', 'internalEnergies', 'smoothingLengths',
+             'viscosity', 'resistivity', 'cleaning')
+    if density:
+        names += ('densities',)
+    for name in names:
+        current = getattr(state, name)
+        mask = fixed[:, None] if current.ndim == 2 else fixed
+        current.copy_(torch.where(mask, getattr(initial, name), current))
+
+
+def reflectState(state, domain):
+    """Reflect native tube positions and normal velocity at either endpoint."""
+    x = state.positions[:, 0]
+    low, high = domain.min[0], domain.max[0]
+    left, right = x < low, x > high
+    crossed = left | right
+    x.copy_(torch.where(left, low + (low - x), torch.where(right, high - (x - high), x)))
+    normal = state.velocities[:, 0]
+    normal.copy_(torch.where(crossed, -normal, normal))
+    return crossed
+
+
+def periodicPositions(state, domain):
+    """Use Core wrapping while retaining the release's exact upper endpoint."""
+    x = state.positions
+    crossed = (x < domain.min) | (x > domain.max)
+    return torch.where(crossed, getPeriodicPositions(x, domain), x)

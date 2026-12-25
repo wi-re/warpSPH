@@ -5,6 +5,7 @@ import warp as wp
 from warpSPHCore.type_config import scalar_t
 
 from ..spmhd.neighbors import warpView
+from ..eos._warp_ideal_gas import idealGasPressure
 
 wp.set_module_options({"enable_backward": False, "fuse_fp": False})
 
@@ -81,7 +82,7 @@ def _limitBlocks(dtCourant: wp.array(dtype=scalar_t), dtForce: wp.array(dtype=sc
 
 @wp.kernel(enable_backward=False)
 def _advance(blocks: wp.array2d(dtype=scalar_t), count: wp.int32, limits: wp.array(dtype=scalar_t),
-             clock: _Clock, advance: wp.bool, endTime: scalar_t, interval: scalar_t, maxSteps: wp.int32,
+             clock: _Clock, acceptedTime: wp.array(dtype=scalar_t), advance: wp.bool, endTime: scalar_t, interval: scalar_t, maxSteps: wp.int32,
              courantFactor: scalar_t, forceFactor: scalar_t, useCleaning: wp.bool):
     for column in range(4):
         value = scalar_t(wp.inf)
@@ -96,7 +97,7 @@ def _advance(blocks: wp.array2d(dtype=scalar_t), count: wp.int32, limits: wp.arr
     if advance:
         previous = clock.dt[0]
         priorTime = clock.t[0]
-        t = priorTime + previous
+        t = acceptedTime[0]
         step = clock.step[0] + 1
         # The release deliberately takes one zero-dt iteration. A later
         # nonadvancing time is a stalled step even when dt is positive.
@@ -123,7 +124,7 @@ def _advance(blocks: wp.array2d(dtype=scalar_t), count: wp.int32, limits: wp.arr
 
 @wp.kernel(enable_backward=False)
 def _observationBlocks(state: _Observation, count: wp.int32, dim: wp.int32,
-                       gammaMinusOne: scalar_t, blocks: wp.array2d(dtype=scalar_t)):
+                       gamma: scalar_t, blocks: wp.array2d(dtype=scalar_t)):
     block, lane = wp.tid()
     i = block * wp.block_dim() + lane
     big = scalar_t(wp.inf)
@@ -133,7 +134,7 @@ def _observationBlocks(state: _Observation, count: wp.int32, dim: wp.int32,
         rho = scalar_t(state.rho[i])
         h = scalar_t(state.h[i])
         u = scalar_t(state.u[i])
-        p = gammaMinusOne * u * rho
+        p = idealGasPressure(rho, u, gamma)
         valid = (wp.isfinite(rho) and wp.isfinite(h) and wp.isfinite(u) and wp.isfinite(p)
                  and wp.isfinite(state.m[i]) and state.m[i] > scalar_t(0.)
                  and wp.isfinite(state.alpha[i]) and wp.isfinite(state.alphaB[i])
@@ -233,11 +234,14 @@ class SPMHDTimestep:
         self.config = config
         self.clearStatus = wp.from_torch(torch.zeros_like(system.step), dtype=wp.int32)
 
-    def evaluate(self, *, advance=True):
+    def evaluate(self, acceptedTime=None):
+        """Consume the integrator time and clip the next step to the deck schedule."""
         config = self.config
+        advance = acceptedTime is not None
+        time = _real(acceptedTime.reshape(1)) if advance else self.clock.t
         wp.launch_tiled(_limitBlocks, dim=self.blockCount, block_dim=_BLOCK,
                         inputs=[*self.rateArgs, self.count, self.limitBlocks], device=self.device)
-        wp.launch(_advance, dim=1, inputs=[self.limitBlocks, self.blockCount, self.limits, self.clock, advance,
+        wp.launch(_advance, dim=1, inputs=[self.limitBlocks, self.blockCount, self.limits, self.clock, time, advance,
                                           config.endTime, config.outputInterval, config.maxSteps,
                                           config.courantFactor, config.forceFactor, config.cleanSigma is not None],
                   device=self.device)
@@ -246,7 +250,7 @@ class SPMHDTimestep:
         density = self.clearStatus if densityStatus is None else warpView(densityStatus, wp.int32)
         neighbors = self.clearStatus if neighborStatus is None else warpView(neighborStatus, wp.int32)
         wp.launch_tiled(_observationBlocks, dim=self.blockCount, block_dim=_BLOCK,
-                        inputs=[self.observation, self.count, self.config.dim, self.config.gamma - 1.,
+                        inputs=[self.observation, self.count, self.config.dim, self.config.gamma,
                                 self.observationBlocks], device=self.device)
         wp.launch(_describe, dim=1, inputs=[self.observationBlocks, self.blockCount, self.limits, self.clock,
                                           density, neighbors, self.decision], device=self.device)

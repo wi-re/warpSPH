@@ -19,6 +19,8 @@ from warpSPHCore import *
 
 from warpSPHCore import *
 
+from .residentMonaghan import massDensitySupportDerivative
+
 __all__ = ['computeOmegaWarp']
 
 @wp.func
@@ -79,7 +81,7 @@ def computeOmega_Func_i(
         apparentVolume = mj / rhoj if not useVolume else referenceVolumes[j]
         # Omega Functionality begins here        
 
-        dh_drho = -hi / ( rhoi * scalar_t(dim))
+        dh_drho = massDensitySupportDerivative(hi, rhoi, dim)
 
         dWdh = sphKernelDkDh(
             xi, xj,
