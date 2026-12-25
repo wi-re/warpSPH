@@ -81,23 +81,59 @@ def inputs(text, deck):
     return text
 
 
-def perturbVelocity(path):
-    """One representable step away from zero, preserving the mirrored velocity pattern."""
+def perturbationSigns(seed, n):
+    """Absolute nextafter directions, ordered by particle then velocity component."""
+    rng = np.random.Generator(np.random.PCG64(seed))
+    return rng.integers(0, 2, size=(n, 2), dtype=np.int8)*2 - 1
+
+
+def captureEnsemble(root, archives):
+    """One build, eight independently seeded sign files, unchanged timestepper."""
+    binary = root / 'build'
+    build(binary, archives, VORTEX, False, perturb=True, randomSigns=True)
+    for seed in range(1, 9):
+        directory = root / f'seed{seed}'
+        directory.mkdir()
+        for filename in ('2DSPMHD', 'morstang.in'):
+            shutil.copy2(binary / filename, directory / filename)
+        signs = perturbationSigns(seed, 128**2)
+        signs.tofile(directory / 'directions.bin')
+        metadata = dict(asdict(VORTEX), seed=seed, perturbVelocity=True, generator='PCG64')
+        (directory / 'case.json').write_text(json.dumps(metadata)+'\n')
+        steps = run(directory, VORTEX, binary='2DSPMHD', timeout=300.)
+        dumps = capture(directory, steps, VORTEX)
+        render(directory, VORTEX, steps, dumps, control=True)
+
+
+def perturbVelocity(path, *, randomSigns=False):
+    """Change the setup alone, by one binary64 spacing in each velocity."""
     text = path.read_text()
     marker = '!--allow for tracing flow'
     if text.count(marker) != 1:
         raise ValueError('Unexpected Orszag–Tang source')
-    path.write_text(text.replace(marker, """! warpSPH 2026-12-25 sensitivity control, v2.1 input otherwise unchanged
- vel(1:2,1:npart) = nearest(vel(1:2,1:npart),sign(1.,vel(1:2,1:npart)))
-""" + marker))
+    update = """ vel(1:2,1:npart) = nearest(vel(1:2,1:npart),sign(1.,vel(1:2,1:npart)))
+"""
+    if randomSigns:
+        update = """ block
+    integer(kind=1) :: direction(2,npart)
+    integer :: unit
+    open(newunit=unit,file='directions.bin',access='stream',form='unformatted',status='old')
+    read(unit) direction
+    close(unit)
+    if (any(abs(direction) /= 1)) error stop 'invalid ULP signs'
+    vel(1:2,1:npart) = nearest(vel(1:2,1:npart),real(direction))
+ end block
+"""
+    notice = '! Modified by warpSPH on 2026-12-25 for a one-ULP velocity sensitivity control.\n'
+    path.write_text(notice + text.replace(marker, update + marker))
 
 
-def build(root, archives, deck, diagnostic, *, perturb=False):
+def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False):
     unpack(root, archives)
     if perturb:
         if deck != VORTEX:
             raise ValueError('The initial velocity control requires the supplied morstang case')
-        perturbVelocity(root / 'ndspmhd/src/setup_orszagtang2D_mhd.f90')
+        perturbVelocity(root / 'ndspmhd/src/setup_orszagtang2D_mhd.f90', randomSigns=randomSigns)
     if diagnostic:
         instrument(root / 'ndspmhd/src/evolve.f90', deck, planar=True)
     env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
@@ -162,11 +198,18 @@ def main():
     parser.add_argument('--archives', type=Path, required=True)
     parser.add_argument('--case', choices=CASES, required=True)
     parser.add_argument('--exportRoot', type=Path, required=True)
-    parser.add_argument('--perturbVelocity', action='store_true',
+    perturbations = parser.add_mutually_exclusive_group()
+    perturbations.add_argument('--ensemble', action='store_true', help='Eight one-ULP morstang controls')
+    perturbations.add_argument('--perturbVelocity', action='store_true',
                         help='Run one sensitivity control, separately from the unmodified release')
     args = parser.parse_args()
     deck = CASES[args.case]
     clean, trace = (args.exportRoot / name for name in ('release', 'diagnostic'))
+    if args.ensemble:
+        if deck != VORTEX:
+            parser.error('--ensemble requires morstang')
+        captureEnsemble(args.exportRoot, args.archives)
+        return
     if args.perturbVelocity:
         root = args.exportRoot
         build(root, args.archives, deck, False, perturb=True)

@@ -97,3 +97,21 @@ def test_sensitivity_scores_use_periodic_displacements_and_exact_times():
     assert result['fields']['rho']['coarseMAE'] == 0.
     with pytest.raises(ValueError, match='times'):
         score(data, dict(candidate, time=np.array([.01])))
+
+
+def test_vortex_spectra_use_shells_and_remove_the_mean():
+    from nd21_2d_spectra import bands
+
+    n = 32
+    axis = (np.arange(n)+.5)/n - .5
+    x, y = (v.ravel() for v in np.meshgrid(axis, axis))
+    mode = np.sin(2.*np.pi*x)
+    ones = np.ones_like(mode)
+    row = dict(x=x, y=y, m=ones, rho=ones, p=ones, vx=mode+3., vy=ones,
+               Bx=ones, By=2.*np.cos(4.*np.pi*y))
+    s = bands(row, n)
+    assert all(len(values) == n//4 for values in s.values())
+    assert s['velocity'][0] == pytest.approx(.25)
+    assert s['magnetic'][1] == pytest.approx(1.)
+    assert np.sum(s['density']) == 0.
+    assert s['velocity'][1:].sum() < 1.e-28
