@@ -2,7 +2,16 @@
 
 On 22 December 2026 the user requested a separate investigation, literature survey first, followed by schemes, validation and useful examples. Branch `codex/spmhd` starts from dev fast-forwarded to the committed frontend at 745cef1c.
 
-**Current result.** The [inflow comparison](#inflow-verdict-25-december-2026)
+**Current result.** The [multidimensional comparison](#multidimensional-verdict-25-december-2026)
+matches ten of eleven NDSPMHD v2.1 trajectories. The full 128² vortex
+fails the strict long-time comparison. The supplied wave misses its 5%
+accuracy target. Active cleaning lowers mean divergence with increased
+energy drift. Keep the experimental CPU FP64 solver and all controls in
+this worktree. No shared default has been selected.
+See the [benchmark evidence](reports/spmhd/nd21-2d/README.md) and
+[reproduction guide](docs/mhd_scaffolding.md#periodic-multidimensional-ndspmhd).
+
+**One-dimensional results.** The [inflow comparison](#inflow-verdict-25-december-2026)
 matches NDSPMHD v2.1 for eight Ryu–Jones and eight Tóth runs, extending the
 [four Brio–Wu comparisons](#ndspmhd-matched-benchmark-verdict-25-december-2026).
 The independent Riemann solutions and grid comparisons separate physical
@@ -1397,3 +1406,76 @@ solution at t=0.5 to assess the changes to physical structure. The
 reference and its staggered field have discretization errors of their
 own. Score the same particle positions for the grid comparison and
 use a fixed coarse grid for spatially averaged quantities.
+
+### Late-time particle separation at 128²
+
+The unmodified morstang pair reached 910 steps but failed the original
+state, rate and clock gates. Preserve that failure. Localize its onset,
+replay isolated one-step updates at reference states including late times
+and compare the size of the separation with an independent sensitivity
+control. Change the Fortran initial conditions only by a documented
+binary64 spacing perturbation. Keep the original formula, ordering,
+compiler, parameters, clock and output schedule. Use the same field
+and particle metrics plus the same coarse-grid structure comparison.
+Roundoff sensitivity cannot by itself qualify a failed pointwise gate.
+
+### Multidimensional verdict, 25 December 2026
+
+**Keep the two reference decks and controls.** One periodic CPU FP64
+integrator handles two spatial dimensions with three velocity and field
+components. The wave evolves B/ρ and the vortex evolves B. The scheme,
+state, sampler, density iteration, pair rates, timestep and example
+diagnostics retain their separate owners. No registry or default change.
+The [report](reports/spmhd/nd21-2d/README.md) records every cost,
+comparison, failed attempt, movie and verification receipt.
+
+Across the eleven pairs the original and instrumented Fortran builds
+produced 491 byte-identical public dumps. Ten paired trajectories passed startup,
+state, rates and clock checks. Their largest scaled field or rate error
+was 8.59e−11. All runs kept positive density, thermal energy and pressure.
+The 128² release vortex completed 910 steps in both implementations.
+The CPU loop took 237.69 s (261.20 ms/step), with 254.25 ms/step in the
+solver. The original Fortran process took 17.64 s (19.38 ms/step), excluding
+movie rendering. There is a substantial performance gap.
+
+**Wave accuracy remains open.** Relative transverse field RMS at one
+period was 33.64%, 8.15% and 1.76% on 16 × 32, 32 × 64 and 64 × 128.
+Half Courant on the supplied lattice gave 8.97%. At five periods its
+nominal error was 40.27%, amplitude 0.9834, phase −0.4078 rad. Refining
+the lattice helps. Reducing the timestep alone does not meet the target.
+
+**Vortex trajectory fails.** Scaled rate and state errors first crossed
+1e−7 at steps 367 and 407 with unchanged support graphs and nearest
+particle identities. The inactive force limit first exceeded 1e−10 at
+step 557. Accepted times crossed that threshold at 561. At t=1 the peak
+density gap was 0.01269 and the mean 0.0001081. A separate Fortran run
+moving both horizontal velocities one binary64 increment away from zero
+gave 0.01054 and 0.0001030. The mean density gaps on the 8 × 8 maps were
+6.08e−6 and 6.02e−6. This supports amplification of small perturbations.
+It does not identify a unique cause or rescind the failed comparison.
+
+**Local update passes.** Replaying every one of the 910 transitions
+from its saved Fortran state and retained rates gave peak scaled state
+error 1.32e−14, scaled derivative error 1.09e−12 and absolute clock
+error 3.10e−15 including the separate startup check. The full replay
+took 229.35 s (251.76 ms/fixture). These checks test the discrete step.
+They do not demonstrate free-running pointwise agreement at late times.
+
+**Retain active cleaning as an option.** The native ψ switch had no
+effect on the physical output at 32². Its first reproduction missed a
+partial density reset. The corrected version matches, and both results
+are retained. The separately enabled Tricco, Price & Bate (2016) pair
+reduced time and endpoint mean divergence at all four settings. At 64²
+and t=0.5 the endpoint mean fell from 0.02487 to 0.01573, the 99th
+percentile from 0.2367 to 0.1415 and energy drift rose from +0.269%
+to +0.404%. Peak normalized divergence rose from 2.49 to 9.06 near a
+weak field. The field-weighted symmetric divergence RMS barely changed.
+Against 128² Athena++ at t=0.5 the baseline density MAE decreased from
+0.03874 at 16² to 0.01110 at 128². Cleaning changes the six field
+errors in both directions. This comparison cannot justify a default.
+
+**Next.** Hold the integrator fixed and separate wave phase dispersion
+from neighbor count and kernel choice. Before selecting a common
+configuration, test cleaning in a controlled advected divergence pulse
+and check its energy budget and shock tradeoffs on the same vortex
+matrix. Full three-dimensional sampling, rates and tests remain open.
