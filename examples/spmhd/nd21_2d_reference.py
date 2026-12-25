@@ -81,8 +81,23 @@ def inputs(text, deck):
     return text
 
 
-def build(root, archives, deck, diagnostic):
+def perturbVelocity(path):
+    """One representable step away from zero, preserving the mirrored velocity pattern."""
+    text = path.read_text()
+    marker = '!--allow for tracing flow'
+    if text.count(marker) != 1:
+        raise ValueError('Unexpected Orszag–Tang source')
+    path.write_text(text.replace(marker, """! warpSPH 2026-12-25 sensitivity control, v2.1 input otherwise unchanged
+ vel(1:2,1:npart) = nearest(vel(1:2,1:npart),sign(1.,vel(1:2,1:npart)))
+""" + marker))
+
+
+def build(root, archives, deck, diagnostic, *, perturb=False):
     unpack(root, archives)
+    if perturb:
+        if deck != VORTEX:
+            raise ValueError('The initial velocity control requires the supplied morstang case')
+        perturbVelocity(root / 'ndspmhd/src/setup_orszagtang2D_mhd.f90')
     if diagnostic:
         instrument(root / 'ndspmhd/src/evolve.f90', deck, planar=True)
     env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
@@ -129,10 +144,10 @@ def capture(root, steps, deck):
     return dumps
 
 
-def render(root, deck, steps, dumps):
+def render(root, deck, steps, dumps, *, control=False):
     from nd21_2d_frames import Frames
     from warpSPH.runner.media import encodeFrames
-    frames = Frames(root, deck, 'NDSPMHD v2.1')
+    frames = Frames(root, deck, 'NDSPMHD 1 ULP control' if control else 'NDSPMHD v2.1')
     try:
         for i, step in enumerate(steps):
             frames.draw({k: v[i] for k, v in dumps.items()}, step)
@@ -147,9 +162,18 @@ def main():
     parser.add_argument('--archives', type=Path, required=True)
     parser.add_argument('--case', choices=CASES, required=True)
     parser.add_argument('--exportRoot', type=Path, required=True)
+    parser.add_argument('--perturbVelocity', action='store_true',
+                        help='Run one sensitivity control, separately from the unmodified release')
     args = parser.parse_args()
     deck = CASES[args.case]
     clean, trace = (args.exportRoot / name for name in ('release', 'diagnostic'))
+    if args.perturbVelocity:
+        root = args.exportRoot
+        build(root, args.archives, deck, False, perturb=True)
+        (root / 'case.json').write_text(json.dumps(dict(asdict(deck), perturbVelocity=True)) + '\n')
+        steps = run(root, deck, binary='2DSPMHD', timeout=300.)
+        render(root, deck, steps, capture(root, steps, deck), control=True)
+        return
     for root in (clean, trace):
         build(root, args.archives, deck, root == trace)
         (root / 'case.json').write_text(json.dumps(asdict(deck)) + '\n')

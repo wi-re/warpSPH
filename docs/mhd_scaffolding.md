@@ -228,6 +228,152 @@ transverse induction and momentum balances. A separate linear fit to
 the half-density contour in the last five dumps tests mass independently.
 
 
+## Periodic multidimensional NDSPMHD
+
+The shared [periodic solver](../src/warpSPH/schemes/experimental/nd21_2d.py)
+uses two coordinates and three components of velocity and magnetic field.
+It is an experimental CPU FP64 implementation in the MHD worktree. A
+[configuration](../src/warpSPH/systems/nd21_2d.py) is paired with an
+[independent sampler](../src/warpSPH/sample/nd21_2d.py). Use
+`sampleND21(name, config)`, then `initializeND21(state, config)` and
+`nd21Step(system, config)`. The example driver handles clocks, progress,
+watchdogs, rendering, full histories and the long-run viewer adapter.
+
+| Released setting | `mstable` | `morstang` |
+|---|---|---|
+| Physics | Oblique circularly polarized Alfvén wave | Orszag–Tang vortex |
+| Lattice | 32 × 64 staggered, 30° wave | 128 × 128 mirrored square |
+| Kernel, smoothing length | Quintic, iterated h | Cubic, corrected h |
+| Induction variable | B/ρ | B |
+| Conductivity, resistivity | 0, 0 | 1, 0.1 |
+| End time, dump interval | 5, 0.1 | 1, 0.01 |
+
+Both decks use `h = 1.2 √(m/ρ)`, switched viscosity with floor 0.1,
+thermal energy and the complete magnetic divergence force subtraction
+(`imagforce=6`). The [density module](../src/warpSPH/modules/spmhd/nd21_2d_density.py)
+uses the Core periodic union of supports, the release's 4000-interval
+tables in squared radius and separate grad-h corrections. The maximum
+support must fit inside half the shorter box length. Native `state.b`
+stores the evolved variable. Obtain the physical field with
+`state.magneticField(config)`. Only the first two components of velocity
+move the particles. The leapfrog retains the rates at the predictor.
+Particle order is stable through periodic wraps.
+
+### Magnetic divergence and cleaning
+
+Let Gᵢ be ∇ᵢWᵢⱼ(hᵢ)/Ωᵢ. The [rates and diagnostics](../src/warpSPH/modules/spmhd/nd21_2d.py)
+distinguish three estimators, each with units of field per length.
+
+- The release diagnostic is −Σⱼ mⱼ (Bᵢ−Bⱼ)·(Gᵢ+Gⱼ)/(2ρᵢ).
+- Constrained cleaning uses Dᵢ = −Σⱼ mⱼ (Bᵢ−Bⱼ)·Gᵢ/ρᵢ.
+- The tensile correction subtracts Bᵢ Dˢᵢ/ρᵢ, where
+  Dˢᵢ = ρᵢ Σⱼ mⱼ (Bᵢ·Gᵢ/ρᵢ² + Bⱼ·Gⱼ/ρⱼ²).
+  See [Price (2012), Eq. 129](https://arxiv.org/abs/1012.1885).
+  This term can change momentum even in a periodic box.
+
+The original `idivbzero=2` setting advances ψ and computes a separate
+gradient. The selected `stepND_leapfrog_mhd.f90` never applies that
+gradient to induction. The partial density sweep also resets native ψ
+on visited rows. Retain this flag only for release comparison.
+
+The independent option `cleanSigma=0.3` implements the conjugate pair
+from [Tricco, Price & Bate (2016), Eqs. 14, 17, 18 and 21](https://arxiv.org/abs/1607.02394).
+This is a local model extension on the verified release dynamics.
+It is mutually exclusive with the native ψ switch. With μ = 1, use
+cₕ² = cₛ² + B²/ρ and evolve φ = ψ/cₕ in the scalar state slot.
+
+- Dφ/Dt = −cₕ Dᵢ + φ (Dρ/Dt)/(2ρ) − σ cₕ φ/h.
+- The physical induction correction is
+  −ρᵢ Σⱼ mⱼ (ψᵢ Gᵢ/ρᵢ² + ψⱼ Gⱼ/ρⱼ²).
+  Divide by ρᵢ for the B/ρ formulation.
+- The additional Courant bound uses minᵢ hᵢ/(cₕᵢ max(1,σ)).
+  The conjugate terms exchange energy with Σ m φ²/(2ρ).
+  Damping removes Σ m σ cₕ φ²/(ρ h) per unit time without heating.
+  The reported damping integral uses trapezoidal quadrature of retained
+  predictor rates. The scalar energy in the budget uses accepted states.
+
+### Reproducing the multidimensional comparison
+
+Use the two release archives, FP64 environment and headless prerequisites
+from the Brio–Wu instructions. Set `archives` to their directory and
+`athena` to the unmodified [Athena++ build](https://github.com/PrincetonUniversity/athena/tree/5756e631ad52016aa6b8a27995c7cd955963a145)
+configured with `python3 configure.py --prob=orszag_tang -b --flux=hlld`
+and `make`. Use a fresh output root with space for full histories.
+The largest case saves two histories of about 3.6 GiB each plus the
+instrumented binary stream and public dumps. The viewer registers the long
+128² particle trajectory on startup and writes its non-secret receipt.
+
+```sh
+set -eu
+out=reports/spmhd/nd21-periodic-local
+ex=examples/spmhd
+for c in wave16 mstable wave32-half wave64-period ot16 ot32 ot32-psi ot32-half ot64-early ot64 morstang
+do
+    dir="$out/$c"
+    xvfb-run -a python -u "$ex/nd21_2d_reference.py" --case "$c" \
+        --archives "$archives" --exportRoot "$dir/ref"
+    xvfb-run -a python -u "$ex/nd21_2d.py" --case "$c" --exportRoot "$dir/warp"
+    if ! python "$ex/validate_nd21_2d.py" "$dir/ref" "$dir/warp"; then
+        # Keep the failed long-trajectory result and run its diagnostics.
+        test "$c" = morstang && test -s "$dir/warp/comparison.json" || exit 1
+    fi
+done
+for c in ot16 ot32 ot32-half ot64
+do
+    dir="$out/$c"
+    xvfb-run -a python -u "$ex/nd21_2d.py" --case "$c" --cleanSigma 0.3 \
+        --exportRoot "$dir/constrained"
+    python "$ex/validate_nd21_2d.py" "$dir/ref" "$dir/constrained"
+done
+xvfb-run -a python -u "$ex/nd21_2d_athena.py" --nx 128 \
+    --executable "$athena" --exportRoot "$out/athena"
+python "$ex/nd21_2d_scores.py" "$out" --athena "$out/athena/reference.npz"
+python "$ex/nd21_2d_plot.py" "$out"
+dir="$out/morstang"
+xvfb-run -a python -u "$ex/nd21_2d_reference.py" --case morstang \
+    --perturbVelocity --archives "$archives" --exportRoot "$dir/ulp"
+python "$ex/nd21_2d_sensitivity.py" "$dir"
+python -u "$ex/nd21_2d_replay.py" --case morstang --reference "$dir/ref" \
+    --allSteps --output "$dir/replay-all.json"
+```
+
+The [reference driver](../examples/spmhd/nd21_2d_reference.py) compares
+the original and traced Fortran builds byte for byte, including periodic
+images. The [validator](../examples/spmhd/validate_nd21_2d.py) compares
+only real particles, with minimum-image position differences and identical
+output step indices. Active cleaning intentionally changes the trajectory.
+It is tested against common initial conditions and separate physical scores.
+
+The full vortex can fail strict pointwise comparison after many steps.
+Keep its failed gates in the result. The [replay](../examples/spmhd/nd21_2d_replay.py)
+restores the accepted state, retained predictor rates, clock and output
+index from each reference row before taking exactly one new step. It
+tests the local update independently of accumulated trajectory error.
+The [sensitivity control](../examples/spmhd/nd21_2d_sensitivity.py)
+uses a separate Fortran build. It shifts each initial in-plane velocity
+component away from zero by one binary64 spacing, verifies the change
+on the initial dump and compares both runs with the unmodified reference.
+These diagnostics do not change the long-run pass criteria.
+
+For the [Alfvén test](https://academic.oup.com/mnras/article/364/2/384/1032730)
+use n = (cos 30°, sin 30°). The positive velocity and magnetic perturbations
+travel along −n, with phase θ = 2π(n·x + t). Compare
+(Bz + i B⊥) exp(−iθ)/0.1 against 1 and repeat with velocity. Report RMS,
+the modulus and angle of the mean complex mode and the scatter about it.
+No phase shift is fitted.
+
+For [Orszag–Tang scores](../examples/spmhd/nd21_2d_scores.py), evaluate
+the periodic grid at the particles by bilinear interpolation and report
+volume-weighted absolute errors. Also deposit both solutions onto an
+8 × 8 grid by cloud-in-cell volume weighting. The comparison at t=0.5
+uses an exact output time. Earlier times use recorded interpolation
+brackets. The unmodified [Athena++ generator](https://github.com/PrincetonUniversity/athena/blob/5756e631ad52016aa6b8a27995c7cd955963a145/src/pgen/orszag_tang.cpp)
+has a relative initial density offset of about 2e−9 from the release
+constants and face-averaged fields. Its cell-centred divergence image is
+distinct from the face-based constrained-transport constraint. Static
+plots require SciPy and Matplotlib. Videos use VisPy.
+
+
 ## Reproducing Price & Monaghan I
 
 The [Paper I shock tube driver](../examples/spmhd/pm04_brio_wu.py) isolates the

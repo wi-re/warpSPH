@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from nd21_2d_athena import interpolateTargets
+from nd21_2d_sensitivity import score, verifyPerturbation
 from nd21_2d_reference import CASES, VORTEX, inputs
 from nd21_2d_scores import coarseMap, gridError, interpolate, stencil
 from validate_nd21_2d import metric, waveError
@@ -70,3 +71,29 @@ def test_grid_times_are_bracketed_not_rounded():
     assert data['targetUpperWeight'][-1] == 0.
     with pytest.raises(ValueError, match='bracket'):
         interpolateTargets(times, np.array([.51]), {})
+
+
+def test_one_ulp_control_checks_direction_both_components_and_other_fields():
+    keys = 'x y m h rho u p alpha Bx By Bz vx vy vz'.split()
+    original = {k: np.array([[-.2, .45]]) for k in keys}
+    changed = {k: v.copy() for k, v in original.items()}
+    for key in ('vx', 'vy'):
+        changed[key] = np.nextafter(original[key], [-np.inf, np.inf])
+    verifyPerturbation(original, changed)
+    for key in ('vx', 'vy', 'rho'):
+        other = {**changed, key: np.nextafter(original[key], np.inf)}
+        with pytest.raises(ValueError, match=key):
+            verifyPerturbation(original, other)
+
+
+def test_sensitivity_scores_use_periodic_displacements_and_exact_times():
+    x, y = np.meshgrid(np.arange(8)/8-.5, np.arange(8)/8-.5)
+    data = {k: np.ones((1, 64)) for k in ('m', 'rho', 'p', 'Bx', 'By', 'vx', 'vy')}
+    data.update(time=np.array([0.]), x=x.reshape(1, -1), y=y.reshape(1, -1))
+    candidate = dict(data, x=data['x'].copy())
+    candidate['x'][0, 0] += .999
+    result, = score(data, candidate)
+    assert result['maxDistance'] == pytest.approx(.001)
+    assert result['fields']['rho']['coarseMAE'] == 0.
+    with pytest.raises(ValueError, match='times'):
+        score(data, dict(candidate, time=np.array([.01])))
