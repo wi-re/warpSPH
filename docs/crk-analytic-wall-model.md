@@ -357,8 +357,9 @@ update permits a physical support up to four times the incoming
 maximum. Pad the element reach by 2P for a crossed corner. Use the
 signed gas reach for the Owen grid, the Core pair list and its reuse
 decisions at stage and integrated poses. The grid can grow and repeat
-a step through the existing coverage decision. The extra device scalar
-is consumed in the same step check. An uncovered retry is a search
+a step through the existing coverage decision. A larger search grid preserves
+the physical limit on the Owen update. The extra device scalar is
+consumed in the same step check. An uncovered retry is a search
 failure. It cannot supply a valid accepted state.
 
 The [planar regression](../tests/test_crkPlanarWall.py) checks both
@@ -389,8 +390,8 @@ a geometric error. The measured crossings still reject containment.
 ## What would be needed at first contact
 
 This is a kinematic check on a possible next experiment. The implemented
-2D branch has no collision impulse. The midpoint failure cannot be
-fixed by changing the magnitude of the initial pressure force alone.
+2D branch has no collision impulse. The first midpoint crossing cannot
+be prevented by changing the magnitude of the initial pressure force alone.
 The first gas predictor is $x_{1/2}=x_0+\tfrac12\Delta t\,v_0$.
 The prescribed wall travels independently. Both `bowShock` and
 `sedovWalls` can therefore request a pressure evaluation inside a solid.
@@ -417,8 +418,39 @@ Combining a separate event heat with a smooth-force work calculation
 using the whole-step mean velocity can also count cross terms twice.
 A coupled implementation would have to specify the event position,
 pressure on each subinterval and compatible work for each increment.
-The sampled mDBC velocity shift has different geometry and work
-semantics and cannot resolve the failed CRK stage.
+The existing [mDBC no-penetration correction](../src/warpSPH/modules/mdbc/corrections.py)
+is a useful reference for a later stabilization experiment. Its impulse
+option changes velocity. Its finalize option also reconstructs position.
+A CRK experiment would need to measure the extra impulse and work,
+the changes to volume and density after displacement, and the effect
+on convergence under time refinement. Do not target a fixed fraction
+of the original cell spacing. Compression can change both the current
+particle spacing and the support. Keep the unshifted signed trajectory
+as the control and distinguish a centre crossing from support overlap.
+
+### Reproducing the fixed-box comparison
+
+Use `scripts/probe_crkWallControl.py sedovWalls` with
+`--scheme CRKSPH --supportMode KernelMeanSymmetric --device cuda:0 --precision float32`,
+`--execution eager --plot --video --plotBackend vispy --no-asyncPlot --no-show --progress`,
+`--no-store --plotInterval 40 --velocityAlarmPlotInterval 1 --stallProgress 0.001 --stallDtSteps 200`.
+Run each of `--wallRepresentation sampled` and `--wallRepresentation reflected`
+in its own `--exportRoot DIR`, with `--saveResolvedConfig DIR/resolved.json`.
+Use the paired boundary script `scripts/report_crk_live.py DIR` for
+the impulse and energy checks. See the run log for early termination.
+The last available record can precede the configured end time.
+
+The probe records only diagnostics. At each accepted state it records
+the closest gas row, UID and signed gap. For Sedov it reconstructs the
+next explicit midpoint from the accepted velocity. The final prediction
+is outside the run. The fixed-wall reaction comes from pressure loads
+on the analytic edges or from directed gas-to-wall pairs in the sampled
+midpoint work buffer. On these pairs the work fraction is one, and
+the midpoint has the only nonzero RK weight. Therefore multiplying
+the stored vector by minus the gas mass yields the total sampled reaction,
+including viscosity. Project onto the outward sampled wall normal,
+diagonal at a corner. The net vector checks momentum. The normal sum
+resolves loading on opposing walls that would otherwise cancel.
 
 ## The surface term in CRKSPH
 
