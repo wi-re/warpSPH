@@ -224,7 +224,7 @@ class CompSPHSystem(BaseIntegrationSystem):
         from ..rigidBody.elements import boundaryGraphKey
         elements = None if self.boundaryAdjacency is None else boundaryGraphKey(self.boundaryAdjacency, self.domain)
         return (elements, id(support.build) if support else None, id(pairs.build) if pairs else None,
-                bool(support and support.radius < support.minRadius))
+                bool(support and support.needsResize))
 
     def _replayDecision(self, values, nInStep, nGrid, config, schemeConfig, imageReach, checkSupportGrid) -> StepDecision:
         """What a graphed step does with the numbers `finalize` would have read (see `utils/stepDecisions.py`): the values
@@ -334,10 +334,12 @@ class CompSPHSystem(BaseIntegrationSystem):
                     values = torch.stack(checks + [usage]).tolist()
             if values is not None:
                 growSupport = reach is not None and growForRequiredReach(self.supportGrid, values[gridEnd])
-                if growSupport and self.pairWork.conservative:
-                    raise RuntimeError(
-                        f'Reflected Owen grid retry requires radius {values[gridEnd]}, '
-                        f'but the grid covers {self.supportGrid.radius}')
+                if growSupport:
+                    del self.supportGrid.pending[self.pairWork.supportGridPendingStart:]
+                    if self.pairWork.conservative:
+                        raise RuntimeError(
+                            f'Reflected Owen grid retry requires radius {values[gridEnd]}, '
+                            f'but the grid covers {self.supportGrid.searchRadius}')
                 if growSupport or any(values[:gridEnd]):
                     growList = any(values[len(inStep):gridEnd])
                     if growList:

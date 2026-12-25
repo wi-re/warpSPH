@@ -41,6 +41,8 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
             # Its reflected donors can lie beyond the fixed grid's stencil.
             reach = imageSearchState(state, config.domain, owenContinuation).supports.amax()
             work = system.pairWork
+            if work.supportGridReach is None:
+                work.supportGridPendingStart = len(holder.pending or ())
             work.supportGridReach = (reach if work.supportGridReach is None
                                      else work.supportGridReach.maximum(reach))
         info = {}

@@ -67,20 +67,36 @@ class SupportGrid:
     #: the pair list's Verlet-buffer usage at the last step end, and the usage a step adds (host floats, estimated)
     lastUsage: float = 0.0
     perStep: float = 0.3
+    #: signed reflected search may need wider cells while the Owen cap stays fixed
+    minSearchRadius: float = 0.0
+
+    @property
+    def searchRadius(self) -> float:
+        return self.build.slots.radius if self.build is not None else 0.0
+
+    @property
+    def needsResize(self) -> bool:
+        return self.radius < self.minRadius or self.searchRadius < self.minSearchRadius
 
 
 def ensureSupportGrid(holder: SupportGrid, state, config, scale: float = 1.0,
                       mode: SupportScheme = SupportScheme.Gather) -> SupportGrid:
-    """`holder` itself, with a grid in it that fits this state (one host read of the largest support when it has to
-    make one). `mode` is the support mode of the searches the grid serves: the search takes it from the grid (the
-    support solve gathers; the pair list is SuperSymmetric)."""
+    """Ensure the holder has a grid for the physical cap and any signed search reach.
+
+    Physical sizing reads the largest support. A reach-only rebuild uses the
+    known cell radius. The support solve gathers and the pair list is SuperSymmetric.
+    """
     n = state.positions.shape[0]
     backend = neighborSearchBackend(config)
-    if holder.build is not None and holder.particles == n and holder.radius >= holder.minRadius and holder.backend == backend:
+    matching = holder.build is not None and holder.particles == n and holder.backend == backend
+    if matching and not holder.needsResize:
         return holder
-    radius = max(RADIUS_HEADROOM * scale * float(state.supports.max()), holder.minRadius)
+    radius = holder.radius
+    if not matching or radius < holder.minRadius:
+        radius = max(RADIUS_HEADROOM * scale * float(state.supports.max()), holder.minRadius)
     from warpSPHCore.radiusSearch.compactHash import GraphedBuild, makeHashMapSlots
-    slots = makeHashMapSlots(n, config.domain, radius, device=state.positions.device, dtype=state.positions.dtype,
+    slots = makeHashMapSlots(n, config.domain, max(radius, holder.minSearchRadius),
+                             device=state.positions.device, dtype=state.positions.dtype,
                              mode=mode, hashMapLength=n + 1)
     holder.build, holder.radius, holder.particles = GraphedBuild(slots, backend=backend), radius, n
     holder.backend = backend
@@ -106,9 +122,9 @@ def noteOutgrown(holder: SupportGrid, info: dict) -> None:
 
 def growForRequiredReach(holder: SupportGrid, reach: float) -> bool:
     """Request a larger grid when a stage needed a wider candidate stencil."""
-    if reach <= holder.radius:
+    if reach <= holder.searchRadius:
         return False
-    holder.minRadius = max(holder.minRadius, RADIUS_HEADROOM * reach)
+    holder.minSearchRadius = max(holder.minSearchRadius, RADIUS_HEADROOM * reach)
     return True
 
 

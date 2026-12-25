@@ -79,6 +79,8 @@ class PairWork:
     rebuildList: bool = False
     #: Largest candidate reach required by a signed reflected Owen stage.
     supportGridReach: Optional[torch.Tensor] = None
+    #: Preserve the physical cap flags from accepted steps when a signed grid attempt is repeated.
+    supportGridPendingStart: int = 0
 
 
 def beginPairWork(stageWeights, rerun: Optional[RerunRequest] = None) -> PairWork:
