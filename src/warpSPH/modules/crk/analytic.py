@@ -17,6 +17,7 @@ class CRKContinuation:
     mass: torch.Tensor | None
     velocity: torch.Tensor | None
     gasViews: tuple | None = None
+    depth: torch.Tensor | None = None
 
     @property
     def reflected(self):

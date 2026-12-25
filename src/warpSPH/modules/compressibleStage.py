@@ -51,7 +51,7 @@ def _prepare(system, config, schemeConfig, stageIndex, label, *, listBuilder=Non
                           owenContinuation=continuation, **options)
     with record_function(f'[warpSPH] - [{label} - {pairLabel}] adjacency'):
         search = state
-        if onGrid and continuation is not None and 'discs' in continuation.adjacencies:
+        if onGrid and continuation is not None and config.domain.dim == 2:
             from .adaptiveSupport.optimalSupportOwen import imageSearchState
             search = imageSearchState(state, config.domain, continuation)
         adjacency = stagePairList(system, search, config, schemeConfig, onGrid=onGrid, rebuildSlack=slack)

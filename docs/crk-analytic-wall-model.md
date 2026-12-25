@@ -326,8 +326,8 @@ nonperiodic B7, one lattice Owen update, the support clamp, legacy density,
 and compatible CRK work. It assumes separated boundaries and excludes spin.
 
 A real donor supplies an image for each adjacent face, one double reflection
-at a right-angle corner, or a radial image inside the disc. The latter
-needs a larger gas search radius near the wall. Core builds and validates
+at a right-angle corner, or a radial image across the circle. The
+signed maps apply to both sides of each surface. Core builds and validates
 the same particle list with that radius, including through CUDA replay.
 The gas and image kernels keep their physical supports. The absolute area
 Jacobian multiplies each missing donor measure once. The velocity reflection
@@ -344,14 +344,30 @@ translation work. The factor two comes from an ideal half-space kernel.
 This local experiment lacks the 1D face projection's discrete normalization.
 It is neither a published CRK boundary rule nor a claim of Spheral parity.
 
-The [planar regression](../tests/test_crkPlanarWall.py) checks matched gas,
-motion and force/work balances before contact. The registered Mach-three
-case fails on the first midpoint. Even at CFL 0.001 it crosses after three
-valid steps. An invalid stage or endpoint rejects the attempt through the
-runner's usual status check. Do not use a raw integrator return value to
-claim acceptance without checking the wall status. The complete derivation
-and measurements are in the paired boundary checkout at
-`docs/derivations/crk-planar-live.md` and `results/crk-bow-20261222/README.md`.
+At zero gap the face map reverses signed normal position continuously.
+A crossed donor still contributes to every supported image sum. For
+the radial map the Jacobian tends to one from either side. Its normal
+remains undefined at the centre. A signed gap below zero is a physical
+crossing and remains visible to the case diagnostics. There is no
+projection, shift or change of the gas pressure law at that event.
+
+Before particle-to-element search, Fluxbridge measures the maximum
+penetration P over all placed bodies and gas centres. The single Owen
+update permits a physical support up to four times the incoming
+maximum. Pad the element reach by 2P for a crossed corner. Use the
+signed gas reach for the Owen grid, the Core pair list and its reuse
+decisions at stage and integrated poses. The grid can grow and repeat
+a step through the existing coverage decision. The extra device scalar
+is consumed in the same step check. An uncovered retry is a search
+failure. It cannot supply a valid accepted state.
+
+The [planar regression](../tests/test_crkPlanarWall.py) checks both
+sides of contact, moving-wall impulse and compatible work. The registered
+Mach-three case crosses nine gas rows in the first midpoint. Checking
+numerical validity separately lets the run measure subsequent motion.
+The search derivation and comparison are in the paired boundary checkout
+at `docs/derivations/crk-planar-live.md` and
+`results/crk-signed-20261225/README.md`.
 
 ### Matching the periodic blast control
 

@@ -1,5 +1,6 @@
 """Validate CRK element walls and prepare the stage incident gas."""
 
+import torch
 import warp as wp
 from warpSPHCore import KernelFunctions, SupportScheme
 from warpSPHCore.kernels.kernel import sphKernel_
@@ -117,27 +118,47 @@ def _incident(rows: fb.InteractionRows1D, masses: wp.array(dtype=scalar_t),
     velocity[b] = -speed / count
 
 
+def _reflectionDepth(state, domain, groups, status):
+    depth = state.supports.new_zeros(1)
+    fb.evaluate(groups, state.positions, state.supports, domain,
+                operation={'polygons': fb.validate_reflection, 'discs': fb.validate_reflection},
+                status=status, outputs=[wp.from_torch(depth)])
+    return depth
+
+
 def validateCRKReflection(state, domain, boundary):
-    """Check containment at the placed geometry and report through the boundary status."""
+    """Recheck the chart and search margin at the integrated body poses."""
     status = boundary.status[:1]
     for k in range(1, len(boundary.lists)):
         status.bitwise_or_(boundary.status[k:k+1])
-    fb.evaluate(boundary.lists, state.positions, state.supports, domain,
-                operation={'polygons': fb.validate_reflection, 'discs': fb.validate_reflection},
-                status=status)
-    return CRKContinuation(boundary.lists, status, None, None, None, None)
+    depth = _reflectionDepth(state, domain, boundary.groups, status)
+    return CRKContinuation(boundary.lists, status, None, None, None, None, depth=depth)
 
 
 def prepareCRKWalls(system, config, *, reflected):
     state = system.state
-    # One lattice Owen update is capped at four times the incoming maximum.
-    # The volume clamp can only shrink it. The scatter mean is convex.
-    envelope = (4 * state.supports.amax()).expand_as(state.supports).contiguous()
+    # The one admitted lattice Owen update caps H at four times its
+    # incoming maximum. The volume clamp can only shrink it.
+    maximum = 4 * state.supports.amax()
+    if config.domain.dim == 2:
+        status = state.supports.new_zeros(1, dtype=torch.int32)
+        depth = None
+
+        def envelope(groups):
+            nonlocal depth
+            depth = _reflectionDepth(state, config.domain, groups, status)
+            # A signed corner image may reach beyond the end of its owner edge.
+            return (maximum + 2 * depth).expand_as(state.supports).contiguous()
+    else:
+        envelope = maximum.expand_as(state.supports).contiguous()
     boundary = buildBoundaryAdjacency(state, config.domain, system.boundaryAdjacency,
                                       verletScale=config.verletScale, searchSupports=envelope)
     system.boundaryAdjacency = boundary
     if config.domain.dim == 2:
-        return validateCRKReflection(state, config.domain, boundary)
+        for k in range(len(boundary.lists)):
+            status.bitwise_or_(boundary.status[k:k+1])
+        boundary.status[:1].copy_(status)
+        return CRKContinuation(boundary.lists, boundary.status[:1], None, None, None, None, depth=depth)
     size = len(boundary.groups['intervals'])
     fields = [state.supports.new_zeros(size)]
     fields.extend([None] * 3 if reflected else [state.supports.new_zeros(size) for _ in range(3)])

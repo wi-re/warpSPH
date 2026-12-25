@@ -80,15 +80,15 @@ from .listValidation import listFits as _listFits
 
 
 def imageSearchState(state, domain, continuation):
-    """Enlarge only the search radii near the obstacle, leaving the evaluated kernels unchanged."""
-    if continuation is None or 'discs' not in continuation.adjacencies:
+    """Give Core a search-only radius covering signed reflected donors."""
+    if continuation is None or domain.dim != 2:
         return state
     from warpSPHBoundaries import fluxbridge as fb
-    import warp as wp
-    reach = torch.empty_like(state.supports)
-    fb.evaluate({'discs': continuation.adjacencies['discs']}, state.positions, state.supports, domain,
-                operation={'discs': fb.reflection_search_support}, status=continuation.status,
-                outputs=(wp.from_torch(reach),))
+    reach = state.supports.clone()
+    continuation.evaluate(
+        state, domain, dict.fromkeys(continuation.adjacencies, fb.reflection_search_support),
+        (continuation.depth,), (reach,),
+    )
     return SimpleNamespace(positions=state.positions, supports=reach)
 
 

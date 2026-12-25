@@ -77,6 +77,8 @@ class PairWork:
     #: first pass with deferred checks: the 0-d device flags 'the list is too short for this stage', read at step end
     flags: Optional[List[torch.Tensor]] = None
     rebuildList: bool = False
+    #: Largest candidate reach required by a signed reflected Owen stage.
+    supportGridReach: Optional[torch.Tensor] = None
 
 
 def beginPairWork(stageWeights, rerun: Optional[RerunRequest] = None) -> PairWork:

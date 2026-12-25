@@ -3,8 +3,8 @@
 One grid per run, owned by the system (like the pair work, shared by reference through `initializeNewState`): the slots
 are built once for a support RADIUS, every stage copies the stage's positions / supports into them and replays the
 graph-captured build (no host read, no allocation, the same shapes). The solve limits every iterate to the radius, so
-the grid cannot become invalid; `info['outgrown']` says when that limit was binding, and `ensureSupportGrid` then
-makes a grid for a larger radius (the only host decision, read together with the step's other end-of-stage flag).
+`info['outgrown']` says when that limit was binding. Reflected images can need a wider real-pair reach than the
+physical iterate. Check that reach with the existing step flags and repeat an uncovered step on a larger grid.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from ...configurations.compute import neighborSearchBackend
 from warpSPHCore import CapacityPolicy, SupportScheme
 from warpSPHCore import DEFAULT_CAPACITY
 
-__all__ = ['solvesOnGrid', 'pairListCapacity', 'SupportGrid', 'ensureSupportGrid', 'refreshSupportGrid', 'noteOutgrown', 'growIfOutgrown',
+__all__ = ['solvesOnGrid', 'pairListCapacity', 'SupportGrid', 'ensureSupportGrid', 'refreshSupportGrid', 'noteOutgrown', 'growIfOutgrown', 'growForRequiredReach',
            'pairListGridFactory', 'takeListGridFlags', 'rebuildNeeded']
 
 #: the flags are read every this many steps; a binding limit for a few steps only clips h to the radius
@@ -102,6 +102,14 @@ def noteOutgrown(holder: SupportGrid, info: dict) -> None:
         if holder.pending is None:
             holder.pending = []
         holder.pending.append(flag)
+
+
+def growForRequiredReach(holder: SupportGrid, reach: float) -> bool:
+    """Request a larger grid when a stage needed a wider candidate stencil."""
+    if reach <= holder.radius:
+        return False
+    holder.minRadius = max(holder.minRadius, RADIUS_HEADROOM * reach)
+    return True
 
 
 def growIfOutgrown(holder: SupportGrid, *, immediate: bool = False) -> None:

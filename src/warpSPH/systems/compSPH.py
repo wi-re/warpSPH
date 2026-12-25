@@ -105,7 +105,7 @@ class CompSPHState(ParticleIdentityState):
 #     drhodt: torch.Tensor = tagged(tags=('density_derivative',))
 
 from ..modules.compSPH.pairWork import PairWork, RerunRequest, beginPairWork, energyIncrement, STAGE_ZERO_REBUILD_SLACK
-from ..modules.compSPH.supportGrid import (RADIUS_HEADROOM, SupportGrid, supportGridScale, ensureSupportGrid, growIfOutgrown, pairListCapacity, pairListGridFactory,
+from ..modules.compSPH.supportGrid import (RADIUS_HEADROOM, SupportGrid, supportGridScale, ensureSupportGrid, growForRequiredReach, growIfOutgrown, pairListCapacity, pairListGridFactory,
                                            rebuildNeeded, solvesOnGrid, takeListGridFlags)
 from ..utils.stepDecisions import StepDecision, recordingStepDecisions
 
@@ -226,13 +226,16 @@ class CompSPHSystem(BaseIntegrationSystem):
         return (elements, id(support.build) if support else None, id(pairs.build) if pairs else None,
                 bool(support and support.radius < support.minRadius))
 
-    def _replayDecision(self, values, nInStep, nGrid, config, schemeConfig, imageReach) -> StepDecision:
+    def _replayDecision(self, values, nInStep, nGrid, config, schemeConfig, imageReach, checkSupportGrid) -> StepDecision:
         """What a graphed step does with the numbers `finalize` would have read (see `utils/stepDecisions.py`): the values
-        are [in-step flags..., list-grid-too-small flags..., a support-grid limit was binding, buffer usage]."""
+        are [in-step flags..., list-grid-too-small flags..., required reflected reach (if any),
+        a support-grid limit was binding, buffer usage]."""
         listGrid, supportGrid = self.listGrid, self.supportGrid
 
         def redo(host):
-            return any(host[:nInStep + nGrid])        # a stage ran on a pair list that was too short (or came from a too-small grid)
+            gridEnd = nInStep + nGrid
+            growSupport = checkSupportGrid and growForRequiredReach(supportGrid, host[gridEnd])
+            return growSupport or any(host[:gridEnd])
 
         def apply(host, system):
             if host[-2]:
@@ -303,7 +306,7 @@ class CompSPHSystem(BaseIntegrationSystem):
             search = SimpleNamespace(positions=self.state.positions, supports=lastState.supports)
             placeElementGroups(self.state, boundary)
             continuation = validateCRKReflection(search, config.domain, boundary)
-            if gridPairs and 'discs' in continuation.adjacencies:
+            if gridPairs:
                 from ..modules.adaptiveSupport.optimalSupportOwen import imageSearchState
                 imageReach = imageSearchState(search, config.domain, continuation).supports
         if gridPairs:
@@ -312,23 +315,34 @@ class CompSPHSystem(BaseIntegrationSystem):
                 usage = verletUsage(self.state.positions, supports, self.adjacency, config.domain, config.verletScale)
                 inStep = [f.to(usage.dtype) for f in (self.pairWork.flags or [])]
                 listGridTooSmall = [f.to(usage.dtype) for f in takeListGridFlags(self.listGrid)]   # the list came from a too-small grid
+                checks = inStep + listGridTooSmall
+                gridEnd = len(checks)
+                reach = self.pairWork.supportGridReach
+                if reach is not None:
+                    checks.append(reach)
                 if recording is not None:
                     # the step is being recorded into a CUDA graph: nothing is read here. The same numbers are read ONCE after
                     # each replay, together with the step time (utils/stepDecisions.py), and acted on there
                     outgrown = self.supportGrid.pending or []
                     self.supportGrid.pending, self.supportGrid.age = [], 0
                     anyOutgrown = torch.stack([f.to(usage.dtype) for f in outgrown]).max() if outgrown else torch.zeros_like(usage)
-                    recording.append(self._replayDecision(torch.stack(inStep + listGridTooSmall + [anyOutgrown, usage]),
+                    recording.append(self._replayDecision(torch.stack(checks + [anyOutgrown, usage]),
                                                           len(inStep), len(listGridTooSmall), config, schemeConfig,
-                                                          imageReach))
+                                                          imageReach, reach is not None))
                     values = None
                 else:
-                    values = torch.stack(inStep + listGridTooSmall + [usage]).tolist()
+                    values = torch.stack(checks + [usage]).tolist()
             if values is not None:
-                if any(values[:-1]):
-                    if any(values[len(inStep):-1]):
-                        self.listGrid.minRadius = 2.0 * self.listGrid.radius        # make a larger grid; rebuild from scratch
-                    self.rerunRequest = RerunRequest(halfVelocity=None, conservative=True, rebuildList=any(values[len(inStep):-1]))
+                growSupport = reach is not None and growForRequiredReach(self.supportGrid, values[gridEnd])
+                if growSupport and self.pairWork.conservative:
+                    raise RuntimeError(
+                        f'Reflected Owen grid retry requires radius {values[gridEnd]}, '
+                        f'but the grid covers {self.supportGrid.radius}')
+                if growSupport or any(values[:gridEnd]):
+                    growList = any(values[len(inStep):gridEnd])
+                    if growList:
+                        self.listGrid.minRadius = 2.0 * self.listGrid.radius
+                    self.rerunRequest = RerunRequest(halfVelocity=None, conservative=True, rebuildList=growList)
                     return self
                 rebuildForNextStep = rebuildNeeded(self.listGrid, values[-1])
         from ..modules.crk.energyControl import enabled as controlledEnergy

@@ -96,6 +96,8 @@ def completeReflectedOwen(state, domain, kernel, adjacency, continuation, value,
     inputs = (kernel.value, *gasAdjacency(adjacency, domain), state.masses)
     operation = (_complete_owen if domain.dim == 1
                  else {"discs": _complete_owen_2d, "polygons": _complete_owen_2d})
+    if domain.dim == 2:
+        inputs += (continuation.depth,)
     continuation.evaluate(state, domain, operation, inputs, (value, gradient))
 
 
@@ -103,6 +105,8 @@ def completeReflectedGather(state, domain, kernel, continuation, result, *, mass
     inputs = (kernel.value, *continuation.gasViews, state.masses, mass_weighted)
     operation = (_complete_gather if domain.dim == 1
                  else {"discs": _complete_gather_2d, "polygons": _complete_gather_2d})
+    if domain.dim == 2:
+        inputs += (continuation.depth,)
     continuation.evaluate(state, domain, operation, inputs, (result,))
     return result
 
@@ -117,15 +121,17 @@ def reflectedDisplacement(geometry: fb.ImageGeometry, rows: fb.InteractionRows, 
 @wp.func
 def _reflected_gather_2d(rows: fb.InteractionRows, i: int, kernel: int,
                          use_adjacency: bool, adjacency: adjacencyData, grid: gridData, num_offsets: int,
-                         masses: wp.array(dtype=scalar_t), mass_weighted: bool, with_gradient: bool):
+                         masses: wp.array(dtype=scalar_t), mass_weighted: bool, with_gradient: bool,
+                         depth: scalar_t):
     count = scalar_t(0)
     gradient = scalar_t(0)
     h = rows.supports[i]
+    reach = h + depth
     for neighbor in range(fb.interaction_count(rows, i)):
         hit = fb.element_interaction(rows, i, neighbor)
         for image_index in range(fb.image_count(rows)):
             geometry = fb.image_geometry(rows, hit, image_index)
-            if not geometry.active or geometry.distance >= h:
+            if not geometry.active or geometry.distance >= reach:
                 continue
             for offset in range(num_offsets):
                 first, size = getIndexRange(i, offset, use_adjacency, adjacency, grid, rows, rows.domain)
@@ -146,11 +152,12 @@ def _reflected_gather_2d(rows: fb.InteractionRows, i: int, kernel: int,
 @wp.kernel(enable_backward=False)
 def _complete_owen_2d(rows: fb.InteractionRows, kernel: int,
                       use_adjacency: bool, adjacency: adjacencyData, grid: gridData, num_offsets: int,
-                      masses: wp.array(dtype=scalar_t), value: wp.array(dtype=scalar_t),
+                      masses: wp.array(dtype=scalar_t), depth: wp.array(dtype=scalar_t),
+                      value: wp.array(dtype=scalar_t),
                       gradient: wp.array(dtype=scalar_t)):
     i = wp.tid()
     count, norm = _reflected_gather_2d(
-        rows, i, kernel, use_adjacency, adjacency, grid, num_offsets, masses, False, True)
+        rows, i, kernel, use_adjacency, adjacency, grid, num_offsets, masses, False, True, depth[0])
     h = rows.supports[i]
     if count > scalar_t(0):
         value[i] = wp.sqrt(value[i] * value[i] + (h * h) * count)
@@ -161,8 +168,9 @@ def _complete_owen_2d(rows: fb.InteractionRows, kernel: int,
 @wp.kernel(enable_backward=False)
 def _complete_gather_2d(rows: fb.InteractionRows, kernel: int,
                         use_adjacency: bool, adjacency: adjacencyData, grid: gridData, num_offsets: int,
-                        masses: wp.array(dtype=scalar_t), mass_weighted: bool, result: wp.array(dtype=scalar_t)):
+                        masses: wp.array(dtype=scalar_t), mass_weighted: bool, depth: wp.array(dtype=scalar_t),
+                        result: wp.array(dtype=scalar_t)):
     i = wp.tid()
     count, norm = _reflected_gather_2d(
-        rows, i, kernel, use_adjacency, adjacency, grid, num_offsets, masses, mass_weighted, False)
+        rows, i, kernel, use_adjacency, adjacency, grid, num_offsets, masses, mass_weighted, False, depth[0])
     result[i] += count

@@ -35,6 +35,14 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
         from ..compSPH.supportGrid import ensureSupportGrid, noteOutgrown, refreshSupportGrid, supportGridScale       # (the grid belongs to the CompSPH step; not needed in list mode)
         scale = supportGridScale(state)
         holder = ensureSupportGrid(system.supportGrid, state, config, scale=scale)
+        if owenContinuation is not None and config.domain.dim == 2:
+            from .optimalSupportOwen import imageSearchState
+            # The single Owen iteration gathers at the incoming physical H.
+            # Its reflected donors can lie beyond the fixed grid's stencil.
+            reach = imageSearchState(state, config.domain, owenContinuation).supports.amax()
+            work = system.pairWork
+            work.supportGridReach = (reach if work.supportGridReach is None
+                                     else work.supportGridReach.maximum(reach))
         info = {}
         rho, h, *_ = evaluateOptimalSupport(
             state, config, schemeConfig, SupportScheme.Gather, None, computeDensity=computeDensity,

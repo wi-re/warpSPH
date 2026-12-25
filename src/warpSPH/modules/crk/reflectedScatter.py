@@ -139,7 +139,7 @@ def completeMoments(state, domain, kernel, continuation, volumes, moments, numNe
             wp.from_torch(d2.view(-1, 8), dtype=_vec8), numNeighbors,
         )
         continuation.evaluate(state, domain, {"discs": _complete_moments_2d, "polygons": _complete_moments_2d},
-                              (gas, kernel.value, volumes), outputs)
+                              (gas, kernel.value, volumes, continuation.depth), outputs)
 
 
 def completeDensity(state, domain, kernel, volumes, crk, continuation, numerator, denominator):
@@ -151,7 +151,8 @@ def completeDensity(state, domain, kernel, volumes, crk, continuation, numerator
     else:
         continuation.evaluate(state, domain,
                               {"discs": _accumulate_density_2d, "polygons": _accumulate_density_2d},
-                              (gas, kernel.value, state.masses, volumes, crk.A, wp.from_torch(crk.B, dtype=vec2)),
+                              (gas, kernel.value, state.masses, volumes, crk.A, wp.from_torch(crk.B, dtype=vec2),
+                               continuation.depth),
                               (numerator, denominator))
         device = wp.device_from_torch(state.positions.device)
         with torchWarpStream(device):
@@ -172,7 +173,7 @@ def completeVelocityGradient(gradient, state, domain, kernel, volumes, crk, cont
         inputs = (
             gas, kernel.value, wp.from_torch(state.velocities, dtype=vec2), state.bodyVelocities, volumes,
             crk.A, wp.from_torch(crk.B, dtype=vec2), wp.from_torch(crk.gradA, dtype=vec2),
-            wp.from_torch(crk.gradB, dtype=mat22),
+            wp.from_torch(crk.gradB, dtype=mat22), continuation.depth,
         )
         # CRK stores Core's component-by-derivative result as a transposed view.
         continuation.evaluate(state, domain,
@@ -187,7 +188,7 @@ _vec8 = wp.types.vector(length=8, dtype=scalar_t)
 @wp.kernel(enable_backward=False)
 def _complete_moments_2d(
     rows: fb.InteractionRows, gas: adjacencyData, kernel: int,
-    volumes: wp.array(dtype=scalar_t),
+    volumes: wp.array(dtype=scalar_t), depth: wp.array(dtype=scalar_t),
     m0: wp.array(dtype=scalar_t), m1: wp.array(dtype=vec2), m2: wp.array(dtype=mat22),
     d0: wp.array(dtype=vec2), d1: wp.array(dtype=mat22), d2: wp.array(dtype=_vec8),
     num_neighbors: wp.array(dtype=wp.int32),
@@ -199,6 +200,7 @@ def _complete_moments_2d(
     i0, i1, i2 = scalar_t(m0[i]), vec2(m1[i]), mat22(m2[i])
     di0, di1, di2 = vec2(d0[i]), mat22(d1[i]), _vec8(d2[i])
     count = wp.int32(num_neighbors[i])
+    penetration = depth[0]
     start = gas.neighborOffsets[i]
     for neighbor in range(candidates):
         hit = fb.element_interaction(rows, i, neighbor)
@@ -209,7 +211,7 @@ def _complete_moments_2d(
             for k in range(gas.numNeighbors[i]):
                 j = int(gas.neighborList[start + offset_t(k)])
                 support = rows.supports[j]
-                if geometry.distance >= support:
+                if geometry.distance >= support + penetration:
                     continue
                 active, r, image = reflectedDisplacement(geometry, rows, j, support)
                 if not active:
@@ -244,7 +246,7 @@ def _complete_moments_2d(
 def _accumulate_density_2d(
     rows: fb.InteractionRows, gas: adjacencyData, kernel: int,
     masses: wp.array(dtype=scalar_t), volumes: wp.array(dtype=scalar_t),
-    a: wp.array(dtype=scalar_t), b: wp.array(dtype=vec2),
+    a: wp.array(dtype=scalar_t), b: wp.array(dtype=vec2), depth: wp.array(dtype=scalar_t),
     numerator: wp.array(dtype=scalar_t), denominator: wp.array(dtype=scalar_t),
 ):
     i = wp.tid()
@@ -253,6 +255,7 @@ def _accumulate_density_2d(
         return
     mass_sum, volume_sum = scalar_t(numerator[i]), scalar_t(denominator[i])
     ai, bi = a[i], b[i]
+    penetration = depth[0]
     start = gas.neighborOffsets[i]
     for neighbor in range(candidates):
         hit = fb.element_interaction(rows, i, neighbor)
@@ -263,7 +266,7 @@ def _accumulate_density_2d(
             for k in range(gas.numNeighbors[i]):
                 j = int(gas.neighborList[start + offset_t(k)])
                 support = rows.supports[j]
-                if geometry.distance >= support:
+                if geometry.distance >= support + penetration:
                     continue
                 active, r, image = reflectedDisplacement(geometry, rows, j, support)
                 if not active:
@@ -289,7 +292,8 @@ def _complete_velocity_gradient_2d(
     rows: fb.InteractionRows, gas: adjacencyData, kernel: int,
     velocities: wp.array(dtype=vec2), body_velocities: wp.array2d(dtype=scalar_t),
     volumes: wp.array(dtype=scalar_t), a: wp.array(dtype=scalar_t), b: wp.array(dtype=vec2),
-    da: wp.array(dtype=vec2), db: wp.array(dtype=mat22), gradient: wp.array(dtype=mat22),
+    da: wp.array(dtype=vec2), db: wp.array(dtype=mat22), depth: wp.array(dtype=scalar_t),
+    gradient: wp.array(dtype=mat22),
 ):
     i = wp.tid()
     candidates = fb.interaction_count(rows, i)
@@ -298,6 +302,7 @@ def _complete_velocity_gradient_2d(
     total = mat22(gradient[i])
     velocity = velocities[i]
     ai, bi, dai, dbi = a[i], b[i], da[i], db[i]
+    penetration = depth[0]
     start = gas.neighborOffsets[i]
     for neighbor in range(candidates):
         hit = fb.element_interaction(rows, i, neighbor)
@@ -310,7 +315,7 @@ def _complete_velocity_gradient_2d(
             for k in range(gas.numNeighbors[i]):
                 j = int(gas.neighborList[start + offset_t(k)])
                 support = rows.supports[j]
-                if geometry.distance >= support:
+                if geometry.distance >= support + penetration:
                     continue
                 active, r, image = reflectedDisplacement(geometry, rows, j, support)
                 if not active:

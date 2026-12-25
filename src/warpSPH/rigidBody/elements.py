@@ -90,6 +90,10 @@ def buildBoundaryAdjacency(state, domain: DomainDescription, priorAdjacency=None
 
     kinds = tuple(groups)
     positions = state.positions
+    # A geometry-dependent margin must use the same placed groups as
+    # the validity check, including during graph replay.
+    if callable(searchSupports):
+        searchSupports = searchSupports(groups)
     supports = state.supports if searchSupports is None else searchSupports
     before = {} if priorAdjacency is None else priorAdjacency.lists
 
