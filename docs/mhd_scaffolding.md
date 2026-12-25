@@ -444,6 +444,14 @@ Keep its failed gates in the result. The [replay](../examples/spmhd/replay_cuda.
 restores the accepted state, retained predictor rates, clock and output
 index from each reference row before taking exactly one new step. It
 tests the local update independently of accumulated trajectory error.
+Add `--signed-output "$dir/signed.json"` to the replay command to
+separate startup, zero-time bootstrap and physical updates. The
+[streaming statistics](../examples/spmhd/signed_replay.py) use GPU
+minus reference, with signed minimum-image displacements for positions.
+Particle fields pool every label and step equally. Clocks contribute
+once per step. The multiplicative projection is Σ(reference × error)
+divided by Σ(reference²). A zero reference norm has no defined
+projection. Signed means can cancel across particles or times.
 The [sensitivity control](../examples/spmhd/nd21_2d_sensitivity.py)
 uses a separate Fortran build. It shifts each initial in-plane velocity
 component away from zero by one binary64 spacing, verifies the change

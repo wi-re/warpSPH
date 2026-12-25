@@ -14,6 +14,7 @@ from cuda_history import History, fields
 from decks import configuration
 from nd21_2d_reference import CLOCKS, HISTORY, VORTEX
 from run_cuda import build
+from signed_replay import SignedReplay
 from validate_nd21_2d import STATE, metric
 from stepper import SPMHDGraph
 
@@ -115,7 +116,9 @@ def peaks(groups):
     return answer
 
 
-def replay(reference, output):
+def replay(reference, output, *, signedOutput=None):
+    if signedOutput is not None and signedOutput.resolve() == output.resolve():
+        raise ValueError('Signed and existing replay reports require distinct paths')
     if not torch.cuda.is_available() or get_torch_precision() != torch.float64:
         raise RuntimeError('The replay requires CUDA and warpSPHCore_PRECISION=float64')
     raw, outputs, n = openReference(reference)
@@ -130,6 +133,8 @@ def replay(reference, output):
     indices = np.searchsorted(outputs, np.arange(len(raw)), side='right') - 1
     setupSeconds = time.perf_counter() - startup
     records = []
+    periods = dict(zip(('x', 'y'), np.subtract(config.xmax, config.xmin), strict=True))
+    signed = SignedReplay(periods) if signedOutput is not None else None
     start = time.perf_counter()
     failure = None
     try:
@@ -148,6 +153,8 @@ def replay(reference, output):
             if clock['invalid'] or got != metadata or clock['running'] != int(j != outputs[-1]):
                 raise RuntimeError(f'Invalid replay clock at step {j}: {clock}')
             groups = compare(actual, expected, config)
+            if signed is not None:
+                signed.add(j, actual, expected)
             maxima = peaks(groups)
             records.append(dict(sourceStep=i if i >= 0 else None, step=j, time=float(expected['time']),
                                 sourceTime=float(raw[i, 0]) if i >= 0 else None,
@@ -176,6 +183,11 @@ def replay(reference, output):
                       graphMsPerReplay=sum(r['graphMilliseconds'] for r in records) / max(1, steps),
                       peak=maximum, replays=records)
         output.write_text(json.dumps(result, indent=2, allow_nan=False) + '\n')
+        if signed is not None:
+            signedReport = {key: result[key] for key in ('case', 'reference', 'particles', 'referenceSteps',
+                                                         'completed', 'failure')}
+            signedReport.update(signed.summary())
+            signedOutput.write_text(json.dumps(signedReport, indent=2, allow_nan=False) + '\n')
     return result
 
 
@@ -183,8 +195,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reference', type=Path, required=True, help='Reference root containing diagnostic/')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--signed-output', type=Path, help='Optional signed-error summary by replay phase')
     args = parser.parse_args()
-    summary = replay(args.reference, args.output)
+    summary = replay(args.reference, args.output, signedOutput=args.signed_output)
     print(f"{summary['steps']} isolated CUDA replays | {summary['wallSeconds']:.3f} s | "
           f"{summary['msPerReplay']:.3f} ms/replay | {summary['graphMsPerReplay']:.3f} graph ms/replay | "
           f"saved {args.output}", flush=True)

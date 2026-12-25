@@ -18,6 +18,25 @@ and validation criteria. The [implementation guide](docs/mhd_scaffolding.md)
 maps each equation and driver to its owner. The public solver roster and
 defaults are unchanged.
 
+## Systematic differences, 25 December 2026
+
+The [arithmetic controls](reports/spmhd/systematics/README.md) isolate
+a small systematic startup difference. Of 16,384 densities, 12,046 are
+lower on CUDA and the rest agree. Substituting the release kernel values
+on a fixed lattice reduces the signed mean magnitude by 64.6%. Reversing
+the gather alone barely changes it. The mean over 909 restored physical
+updates is −7.49e−20 versus a mean absolute error of 4.56e−17.
+
+With all eight original calibration runs and limits fixed, the GPU
+exceeded 13/14 limits. Separate validation runs matching only W throughout
+or only initial velocity and B each exceeded none. Enabling contraction
+only in the Fortran rates object gave final velocity RMS separation
+0.00952 from identical physical inputs. This supports sensitivity to
+arithmetic. Localized errors remain possible. Keep both substitutions
+diagnostic and the independent result unresolved. The optional signed
+replay summary preserved every recorded local comparison. All 109
+focused FP64 tests passed.
+
 ## Vortex sensitivity and graph cost, 25 December 2026
 
 The user agreed to keep the strict trajectory comparison as a diagnostic,
