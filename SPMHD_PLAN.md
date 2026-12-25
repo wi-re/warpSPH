@@ -18,6 +18,17 @@ and validation criteria. The [implementation guide](docs/mhd_scaffolding.md)
 maps each equation and driver to its owner. The public solver roster and
 defaults are unchanged.
 
+## Architecture review, 25 December 2026
+
+The benchmark uses the base state types but bypasses shared stage preparation.
+`modules/spmhd/density.py` implements its own density gather, grad-h and
+support iteration. `modules/spmhd/integration.py` implements a local
+predictor and corrector. The scheme advances a full step directly.
+The comparisons below establish numerical behavior only. The requested
+architecture remains incomplete. Check the existing density and adaptive
+support interfaces and the shared integrator driver against the release
+stage semantics before retaining any special handling.
+
 ## Qualification of the CUDA rewrite
 
 Use the unmodified NDSPMHD v2.1 release and a dump-checked diagnostic
