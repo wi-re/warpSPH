@@ -66,6 +66,14 @@ require Core FP64. Warp kernels specialize on the Core scalar type.
   choice and [boundary rules](../src/warpSPH/modules/spmhd/boundaries.py).
   The [timestep module](../src/warpSPH/modules/timestep/spmhd.py) consumes
   the accepted time and determines the next CFL and output limits.
+- For the full synchronized step the driver passes `borrowStageFields`.
+  Shared tagged arithmetic rebinds the advanced tensors. The stage can
+  therefore borrow immutable input fields until it needs writable
+  storage. Support, density and Ω have private stage buffers. Fixed
+  strips also need a private mass array and boundary values. The shared
+  finalize hook transfers the three copied fields. Acceptance publishes
+  changes into the persistent graph inputs. Ordinary stage construction
+  still isolates all arrays for direct right-hand-side calls.
 - The registry warns about supplying `priorStep` to synchronized
   leapfrog. Its generic order analysis assumes an endpoint force
   evaluated with the old velocity. These decks predict velocity before
@@ -440,7 +448,69 @@ The [sensitivity control](../examples/spmhd/nd21_2d_sensitivity.py)
 uses a separate Fortran build. It shifts each initial in-plane velocity
 component away from zero by one binary64 spacing, verifies the change
 on the initial dump and compares both runs with the unmodified reference.
-These diagnostics do not change the long-run pass criteria.
+
+### Checking vortex sensitivity
+
+Keep the strict result in `warp/comparison.json`. The optional control
+pair below selects an independent late-time check for the nominal 128²
+vortex. All other matrix cases keep their original criteria. Use the
+same pinned release archives, the `ref` and `ulp` folders above and a
+fresh export destination. Eight controls require about 7 GiB of storage
+with raw dumps and movies. The control build changes only the initial velocity assignment.
+The unmodified executable remains the reference.
+
+```sh
+xvfb-run -a python -u "$ex/nd21_2d_reference.py" --case morstang \
+    --archives "$archives" --ensemble --exportRoot "$out/ensemble"
+python "$ex/nd21_2d_spectra.py" --reference "$dir/ref" --candidate "$dir/warp" \
+    --ensemble "$out/ensemble" --holdout "$dir/ulp" --output "$dir/spectra.json"
+python "$ex/nd21_2d_envelope.py" --reference "$dir/ref" --candidate "$dir/warp" \
+    --ensemble "$out/ensemble" --holdout "$dir/ulp" --replay "$dir/replay-all.json" \
+    --output "$dir/envelope.json"
+```
+
+To include this check in a fresh [matrix](../examples/spmhd/matrix_cuda.py)
+run, pass both `--vortexEnsemble "$out/ensemble"` and
+`--vortexHoldout "$dir/ulp"` with `morstang`. The driver also runs the
+910 isolated CUDA transitions and saves `replay.json` and `envelope.json`
+under `morstang/`. Omit both options to use the ordinary strict mode. Each mode returns a nonzero status if any selected check fails.
+
+The [scorer](../examples/spmhd/nd21_2d_envelope.py) checks the initial
+dump against the actual one-spacing displacement of every in-plane
+velocity. PCG64 seeds 1 through 8 select the direction independently per
+particle and component, without enforcing reflections. The outward-only
+control preserves reflections and is excluded from calibration.
+Every distance is measured from the unmodified release. Use identical
+public times. For the GPU run also check output step indices, the strict
+startup, thermodynamic positivity and every restored transition with
+the original clock and field tolerances.
+
+For each of density, pressure and the in-plane velocity and magnetic
+components, deposit volume-weighted primitive means on the existing
+8 × 8 cloud-in-cell grid. Divide the mean absolute cell difference by
+the initial reference grid RMS for the corresponding field. Separately
+measure mass-weighted RMS particle displacement from original labels
+with the unit-box minimum image. For each of these seven time series,
+use both the trapezoidal time mean and sampled maximum over the 51
+dumps from t = 0.5 through 1. The limits are the largest corresponding
+summaries observed among the eight seeds. Both the holdout and GPU
+trajectory must satisfy all 14 inclusive limits. These are empirical
+checks with no simultaneous confidence guarantee. Leave-one-out scores
+expose sensitivity to individual controls.
+
+The endpoint diagnostic log(D(b)/D(a))/(b − a) measures finite-time
+growth of a nonzero pair separation D. It is undefined at zero.
+Perturbed trajectories sample particular directions and include
+roundoff at subsequent steps. A maximal Lyapunov exponent would
+require a separate tangent-space analysis.
+
+The [spectral diagnostic](../examples/spmhd/nd21_2d_spectra.py) reuses
+the same deposition and [spectra2D](../src/warpSPH/utils/turbulence.py).
+It reports shell sums of velocity and magnetic fluctuations and relative
+density power for 32² and 64² grids. Compare the sum of absolute shell
+differences divided by the sum of reference power for 1 ≤ k ≤ N/4.
+Velocity power uses volume-weighted velocity and omits density weighting.
+These filter-dependent measurements do not set the acceptance limits.
 
 For the [Alfvén test](https://academic.oup.com/mnras/article/364/2/384/1032730)
 use n = (cos 30°, sin 30°). The positive velocity and magnetic perturbations

@@ -18,6 +18,46 @@ and validation criteria. The [implementation guide](docs/mhd_scaffolding.md)
 maps each equation and driver to its owner. The public solver roster and
 defaults are unchanged.
 
+## Vortex sensitivity and graph cost, 25 December 2026
+
+The user agreed to keep the strict trajectory comparison as a diagnostic,
+establish a late-time reference envelope and investigate high device
+activity. See the [matched report](reports/spmhd/activity/README.md),
+[separation plot](reports/spmhd/activity/sensitivity.png) and
+[verification bundle](reports/spmhd/activity/comparison.zip). The
+[guide](docs/mhd_scaffolding.md#checking-vortex-sensitivity) describes
+both comparison modes. All work remains experimental.
+
+- The three state constructions in synchronized leapfrog each cloned
+  15 tensors. Endpoint prediction cloned Ω once more. In `f21b0cf9`
+  the full driver borrows unchanged inputs while protecting in-place
+  writes. Standard stage calls retain isolated storage. The shared
+  integration formulas, reference rates and fixed graph inputs remain.
+- Ryu–Jones dropped from 203 to 141 device activities per step and from
+  65 to 5 copy events. The 128² vortex dropped from 172 to 126 and from
+  50 to 4. The remaining tagged updates issue many small arithmetic
+  kernels. Preserve the shared driver and evaluate any fusion there.
+  Competing processes affected both timing series. The full vortex took
+  11.801 s (12.968 ms/step, 5.068 CUDA ms/step), up from 10.563 s
+  (11.607 ms/step, 3.963 on CUDA). Throughput improvement is unproven.
+- All 35 histories and output archives were byte-identical to `27527d93`.
+  The 107 focused FP64 and 81 FP32 tests passed. All 910 restored vortex
+  transitions passed. Keep the reduction in copies.
+- In `e6354929` the optional envelope uses eight seeded, one-spacing
+  velocity perturbations of the original executable. The outward-only
+  holdout passes. The GPU run exceeds 13 of 14 empirical limits. The
+  largest excess is 35.8% for the peak normalized coarse By error
+  (7.40e−5 vs 5.45e−5). One of eight controls also falls outside the
+  remaining seven when left out. Velocity separation grew at 31.62–32.08
+  per unit time for the references and 32.13 for the GPU. These are
+  finite perturbation growth rates. The largest Lyapunov exponent is
+  undetermined. Resolved shell discrepancies on a 64² grid stay below
+  0.024% of total reference band power at t = 1.
+- Verdict remains unresolved. Initial velocity perturbations alone do
+  not bound all sources of arithmetic variation. Keep the measured
+  envelope fixed. Independently vary reference arithmetic or compiler
+  evaluation order before attributing the excess to the magnetic model.
+
 ## Shared implementation and measurements, 25 December 2026
 
 The user requested removal of duplicate machinery and new measurements
@@ -32,7 +72,7 @@ slots, the q² lookup, the release Newton residual and device termination
 require specialization. The registry warns about retained leapfrog rates.
 These decks predict endpoint velocity. Formal time order remains unverified.
 
-The [new report](reports/spmhd/shared/README.md) and
+The [baseline report](reports/spmhd/shared/README.md) and
 [comparison archive](reports/spmhd/shared/comparison.zip) include all
 35 cases, timing pairs, profiler output, physical controls and the
 synchronized movie. Compare the [previous CUDA report](reports/spmhd/cuda/README.md)
@@ -54,11 +94,8 @@ and internal energy.
 | Profiling | One graph launch per warm step with no host sync inside replay. Ryu–Jones device activities rose from 57 to 203 per step, including more tensor operations and copies. The number of density sweeps was unchanged. |
 | Tests | 95 focused FP64 and 69 FP32 tests passed. A separate PESPH infinite-mass gradient discrepancy reproduces on the original and shared reductions. The full repository suite was collected only. |
 
-Keep the shared architecture experimental. Reduce graph work through the
-shared state lifecycle and measure again. For the trajectory failure,
-compare pair membership and reduction order before step 418, preserving
-the independent reference and tolerances. No 3D, restart or production
-qualification is claimed.
+The activity investigation above follows up this baseline. No 3D,
+restart or production qualification is claimed.
 
 The prior experiments and their unresolved failures remain in the
 [retired investigation record](reports/spmhd/cuda/retired-plan.md)
