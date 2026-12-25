@@ -2,13 +2,14 @@
 
 On 22 December 2026 the user requested a separate investigation, literature survey first, followed by schemes, validation and useful examples. Branch `codex/spmhd` starts from dev fast-forwarded to the committed frontend at 745cef1c.
 
-**Current result.** The [NDSPMHD v2.1 benchmark](#ndspmhd-matched-benchmark-25-december-2026)
-matches the pinned Fortran executable for the supplied Brio–Wu tube
-and three controls. See the [comparison](reports/spmhd/nd21/README.md)
-and [reproduction guide](docs/mhd_scaffolding.md#matching-ndspmhd-v21-on-briowu).
-This qualifies a single planar CPU FP64 example. The separate
+**Current result.** The [inflow comparison](#inflow-verdict-25-december-2026)
+matches NDSPMHD v2.1 for eight Ryu–Jones and eight Tóth runs, extending the
+[four Brio–Wu comparisons](#ndspmhd-matched-benchmark-verdict-25-december-2026).
+The independent Riemann solutions and grid comparisons separate physical
+accuracy from release parity. See the [evidence](reports/spmhd/nd21-inflow/README.md)
+and [reproduction guide](docs/mhd_scaffolding.md#matching-the-ryujones-and-tóth-inflow-tubes).
+The release examples remain experimental CPU FP64 paths. The separate
 [2004 reproduction](#two-shock-verdict-23-december-2026) remains open.
-No methods combined or defaults changed.
 
 **Earlier work.** The isolated solver covers periodic, fixed-support
 ideal SPMHD, constrained cleaning and optional shock terms. Known-field
@@ -1222,8 +1223,8 @@ VisPy rendering the loop took 6.569 s (8.667 ms/step) against the prior
 6.717 s (8.862 ms/step). The Python and Torch reference uses Core
 neighbor search and release-specific kernel tables. It is CPU-only.
 No registered solver, CUDA step, production default or Paper I operator
-changed. The Ryu–Jones seven-wave case and multidimensional divergence
-control remain outside this verification.
+changed. The following comparison extends this verification to the
+Ryu–Jones seven-wave case. Multidimensional divergence control remains open.
 
 ### NDSPMHD inflow shock benchmarks, 25 December 2026
 
@@ -1288,3 +1289,60 @@ scaled ideal jump and integrated balance errors below 1e−8 before using
 the modern solution. Retain the historical data as an overlay only.
 Check the Tóth fast shocks independently using mass-derived speed and
 induction and stress residuals on the flat intervals identified above.
+
+### Inflow verdict, 25 December 2026
+
+**Keep the two release implementations as verification fixtures.** All
+16 inflow pairs passed 396 checks over 50,744 loop iterations. The
+[comparison report](reports/spmhd/nd21-inflow/README.md) records individual
+settings, video, timing, conservation and physical errors. All 304 pristine
+binary dumps matched the traced executable byte for byte. The largest
+scaled difference in any accepted state or rate was 4.68e−11 and the
+largest absolute clock difference was 1.53e−14. All step indices agreed.
+All runs maintained positive density, pressure, thermal energy and particle
+ordering. The original executable signalled IEEE_DENORMAL at termination.
+All measured quantities were finite. The earlier Brio–Wu trace repeated
+byte for byte. Local Spheral 116c71f2e has no matching magnetic solver.
+
+The [independent comparisons](reports/spmhd/nd21-inflow/physical.json)
+use [Ryu & Jones, Figs. 2a and 1a](https://arxiv.org/pdf/astro-ph/9404074#page=24)
+with the actual deck constants. Pinned modern SPLASH solutions satisfied
+all jump, entropy, fan and integrated conservation checks. The largest
+scaled jump residual was 2.21e−12 and the largest integral residual
+4.89e−11. Athena++ HLLD provides a separate 4096-cell solution. The
+historical plotting tables are retained for comparison only.
+
+| Released case | N | Steps | Peak / range vs Fortran | By MAE vs Riemann, coarse → nominal → fine | Work-adjusted ΔE/E at nominal |
+|---|---:|---:|---:|---|---:|
+| Ryu–Jones | 821 | 1064 | 2.11e−12 | 0.00894 → 0.00502 → 0.00291 | +0.0109% |
+| Tóth | 532 | 3548 | 1.25e−11 | 0.10274 → 0.05987 → 0.03682 | +0.00978% |
+
+**Morris force.** Reject promotion. Substituting the difference force
+of [Price & Monaghan III, §4.2](https://academic.oup.com/mnras/article/364/2/384/1032730)
+reduces both magnetic errors at all four settings. Nominal By MAE falls
+from 0.005018 to 0.004393 while vz MAE rises from 0.003698 to 0.003720
+and transverse impulse error rises from 2.24e−5 to 2.00e−4. The
+difference force retains its sign on pair reversal, so transverse
+momentum is a material limitation.
+
+**Tóth induction.** Keep direct B as an opt-in control. The supplied
+README's qualitative expectation of worse direct-field jumps did not
+hold on the outer flat plateaus. Nominal direct B reduced By MAE from
+0.05987 to 0.05894. Left and right absolute induction flux residuals
+fell from 0.0573% and 0.241% to 0.0348% and 0.140%. The direction held
+at all four settings but weakened at half Courant. The nominal maximum
+physical Bx departure was 0.00999 with B/ρ and 1.26e−13 with direct B.
+The original right window includes the slow shock and gives a worse
+signed bias magnitude with direct B, 0.08387 versus 0.07968 against
+HLLD. The original two-window criterion therefore fails. Pressure and
+density errors also increase slightly. This leaves no basis to change
+the released default.
+
+**Scope and cost.** With live plotting, the nominal warpSPH loops took
+9.934 s (9.336 ms/step) and 20.059 s (5.654 ms/step) respectively.
+Stepper-only costs were 5.135 and 4.621 ms/step versus original Fortran
+process timings of 0.230 and 0.149 ms/step excluding rendering. The
+Brio–Wu stepper took 4.352 ms/step versus 4.193 in the preceding
+comparison, inside the earlier trial spread. These examples change
+no production solver or GPU step. The next independent qualification
+target is a multidimensional case with a measured divergence budget.
