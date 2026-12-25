@@ -4,12 +4,13 @@ from vispy import io, scene
 
 
 class BrioWuProfiles:
-    def __init__(self, path, reference, *, paper=False):
+    def __init__(self, path, reference, *, paper=False, tube='mshk1'):
         self.paper = paper
         self.caseTitle = 'Brio–Wu shock tube'
         self.path = path
         self.reference = reference
-        self.canvas = scene.SceneCanvas(size=(960, 690), bgcolor='#101d2c', show=False)
+        height = 880 if tube == 'mshk3' else 690
+        self.canvas = scene.SceneCanvas(size=(960, height), bgcolor='#101d2c', show=False)
         parent = self.canvas.scene
         self.title = scene.visuals.Text('', pos=(47, 30), anchor_x='left',
                                         font_size=17, color='white', parent=parent)
@@ -21,6 +22,13 @@ class BrioWuProfiles:
         )
         if paper and reference.get('figure', 2) == 3:
             limits = ((0., 1.1), (0., 1.1), (-.1, .9), (-1.2, .2), (-.1, 1.1), (.5, 2.))
+            panels = [(k, label, span) for (k, label, _), span in zip(panels, limits, strict=True)]
+        if tube == 'mshk3':
+            limits = ((.9, 2.), (.8, 2.6), (-.1, 1.3), (-.4, .4), (.9, 1.9), (1., 2.2))
+            panels = [(k, label, span) for (k, label, _), span in zip(panels, limits, strict=True)]
+            panels += [('vz', 'Velocity z', (-.1, .6)), ('Bz', 'Magnetic field z', (.3, 1.1))]
+        elif tube == 'mshk7':
+            limits = ((0., 4.), (0., 180.), (-11., 11.), (-2., 2.), (1., 6.), (0., 90.))
             panels = [(k, label, span) for (k, label, _), span in zip(panels, limits, strict=True)]
         self.panels = []
         for index, (key, label, limits) in enumerate(panels):
@@ -47,7 +55,7 @@ class BrioWuProfiles:
             for x in (-0.5, 0., 0.5):
                 scene.visuals.Text(f'{x:g}', pos=(x0 + 347 * (x + 0.5), y0 + 146),
                                    color='#ccdbe8', parent=parent)
-        scene.visuals.Text('x (initial jump at 0)', pos=(480, 658), color='#ccdbe8', parent=parent)
+        scene.visuals.Text('x (initial jump at 0)', pos=(480, height - 32), color='#ccdbe8', parent=parent)
 
     def draw(self, profile, time, step, *, final=False):
         x = profile['x']

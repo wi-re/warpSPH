@@ -1,9 +1,10 @@
-"""Build and capture the two pinned NDSPMHD v2.1 Brio–Wu executables.
+"""Build and capture the pinned NDSPMHD v2.1 shock tubes.
 
 Only the diagnostic build writes the internal state at each accepted step.
 The public dumps of the pristine executable are the benchmark authority.
 """
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -22,10 +23,59 @@ ARCHIVES = {
     'ndspmhd-v2.1.tar.gz': '8b10e1c6ade036391f6995e4d1d4f1a06471f32c833111271984db307defba28',
     'ndspmhd-examples-v2.1.tar.gz': '83448e29217fddbd7cf9e0f69e28c099f004ffffdf70a98f1e4b1e7316436a30',
 }
-# The two columns are the requested left spacing and Courant factor.
-CASES = {'mshk1': (.000705, .3), 'half-courant': (.000705, .15),
-         'coarse': (.00141, .3), 'fine': (.0003525, .3)}
-CASE = Path('ndspmhd-examples/MHD/test1-1.5Dbriowu-shock')
+
+@dataclass(frozen=True)
+class Shock:
+    name: str
+    directory: str
+    title: str
+    psep: float
+    courant: float
+    gamma: float
+    bx: float
+    end: float
+    interval: float
+    imhd: int = 11
+
+    @property
+    def path(self):
+        return Path('ndspmhd-examples/MHD') / self.directory
+
+    @property
+    def times(self):
+        return np.arange(round(self.end/self.interval) + 1) * self.interval
+
+    @property
+    def fields(self):
+        base = ('rho', 'p', 'vx', 'vy', 'By', 'u')
+        return base + ('vz', 'Bz') if self.name == 'mshk3' else base
+
+
+BRIO = Shock('mshk1', 'test1-1.5Dbriowu-shock', 'Brio–Wu', .000705, .3, 2., .75, .1, .01)
+RYU = Shock('mshk3', 'test2-1.75Dmhd-shock', 'Ryu–Jones', .001485, .3, 1.666667, .5641896, .2, .01)
+TOTH = Shock('mshk7', 'test3-1.5Dtoth-strong-mhdshock', 'Tóth', .005, .2, 1.66666667, 1.410474, .08, .005, 1)
+
+# Retain the original control names for the Brio–Wu fixture.
+SHOCKS = {}
+CASES = {}
+for shock in (BRIO, RYU, TOTH):
+    for control, spacing, courant in (('', 1., 1.), ('half-courant', 1., .5), ('coarse', 2., 1.), ('fine', .5, 1.)):
+        key = shock.name if not control else control if shock == BRIO else f'{shock.name}-{control}'
+        SHOCKS[key] = shock
+        CASES[key] = (shock.psep * spacing, shock.courant * courant)
+
+
+for key in tuple(CASES):
+    if SHOCKS[key] != BRIO:
+        suffix = '-direct' if SHOCKS[key] == TOTH else '-morris'
+        SHOCKS[key + suffix] = SHOCKS[key]
+        CASES[key + suffix] = CASES[key]
+
+
+def evolvesRatio(case):
+    return SHOCKS[case].imhd == 1 and not case.endswith('-direct')
+
+
 COLUMNS = 'x vx vy vz h rho u m alpha alphaU alphaB Bx By Bz psi p divV divB curlX curlY curlZ gradh dvx dvy dvz'.split()
 STATE = 'x m rho h vx vy Bx By u alpha gradh'.split()
 TRACE = STATE + 'dvx dvy dbx dby den dalpha drho dh'.split()
@@ -39,13 +89,15 @@ def record(stream):
     return payload
 
 
-def readDump(path):
+def readDump(path, shock=BRIO):
     """Read only the FP64 1D Cartesian MHD format in v2.1 readwrite_dumps.f90."""
     with path.open('rb') as f:
         header = record(f)
         t, n, total, gamma, hfact, ndim, nv, nc, layout, boundary = struct.unpack_from('<diiddiiiii', header)
-        if (gamma, hfact, ndim, nv, nc, layout, boundary) != (2., 1.2, 1, 3, 25, 2, 2) or not 0 < n < total:
-            raise ValueError(f'Unexpected mshk1 header in {path}')
+        expectedBoundary = 2 if shock == BRIO else 1
+        if ((gamma, hfact, ndim, nv, nc, layout, boundary) != (shock.gamma, 1.2, 1, 3, 25, 2, expectedBoundary)
+                or not 0 < n <= total or (shock != BRIO and n != total)):
+            raise ValueError(f'Unexpected {shock.name} header in {path}')
         fields = {name: np.frombuffer(record(f), '<f8') for name in COLUMNS}
         fields['kind'] = np.frombuffer(record(f), '<i4')
         if f.read(1) or any(len(col) != total for col in fields.values()):
@@ -53,7 +105,14 @@ def readDump(path):
     return dict(fields, time=t, n=n)
 
 
-def instrument(path):
+EXTRA = 'vz Bz alphaB dvz dbz dalphaB'.split()
+
+
+def columns(shock):
+    return TRACE if shock == BRIO else TRACE + EXTRA
+
+
+def instrument(path, shock):
     # No assignment to a solver variable. Include only physical rows in
     # the trace. Ghost particles remain available in the original dumps.
     source = path.read_text()
@@ -80,19 +139,34 @@ subroutine capture_nd21
      force(1,:n), force(2,:n), dBevoldt(1,:n), dBevoldt(2,:n), dendt(:n), daldt(1,:n), drhodt(:n), dhdt(:n)
 end subroutine capture_nd21
 """
+    if shock != BRIO:
+        source = source.replace('dhdt(:n)', 'dhdt(:n), &\n     vel(3,:n), Bevol(3,:n), alpha(3,:n), '
+                               'force(3,:n), dBevoldt(3,:n), daldt(3,:n)')
     path.write_text(source)
 
 
 def inputs(text, case):
-    """Change exactly one line for an explicitly labelled sensitivity control."""
-    if case == 'mshk1':
+    """Change one line per labelled sensitivity control."""
+    if case.endswith('-morris'):
+        baseline = inputs(text, case.removesuffix('-morris'))
+        changed, count = re.subn(r'(?m)^( *imagforce *= *)2(?=\s)', r'\g<1>5', baseline)
+        if count != 1:
+            raise ValueError('Expected one imagforce = 2 in mshk3.in')
+        return changed
+    if case.endswith('-direct'):
+        baseline = inputs(text, case.removesuffix('-direct'))
+        changed, count = re.subn(r'(?m)^( *imhd *= *)1(?=\s)', r'\g<1>11', baseline)
+        if count != 1:
+            raise ValueError('Expected one imhd = 1 in mshk7.in')
+        return changed
+    if case == SHOCKS[case].name:
         return text
-    key = 'C_cour' if case == 'half-courant' else 'psep'
+    key = 'C_cour' if case.endswith('half-courant') else 'psep'
     psep, courant = CASES[case]
     value = courant if key == 'C_cour' else psep
     changed, count = re.subn(rf'(?m)^( *{key} *= *)[^ ]+', rf'\g<1>{value}', text)
     if count != 1:
-        raise ValueError(f'Missing or duplicate {key} in mshk1.in')
+        raise ValueError(f'Missing or duplicate {key} in {SHOCKS[case].name}.in')
     return changed
 
 
@@ -104,23 +178,24 @@ def build(root, archives, diagnostic, case):
             raise ValueError(f'Wrong release archive {name}')
         with tarfile.open(path) as tar:
             tar.extractall(root, filter='data')
+    shock = SHOCKS[case]
     if diagnostic:
-        instrument(root / 'ndspmhd/src/evolve.f90')
+        instrument(root / 'ndspmhd/src/evolve.f90', shock)
     env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
     with (root / 'build.log').open('w') as f:
-        subprocess.run(['make', '1D'], check=True, cwd=root / CASE, env=env, stdout=f, stderr=subprocess.STDOUT)
-    for name in ('1DSPMHD', 'mshk1.in', 'mshk1.shk'):
-        shutil.copy2(root / CASE / name, root / name)
-    if case != 'mshk1':
-        path = root / 'mshk1.in'
+        subprocess.run(['make', '1D'], check=True, cwd=root / shock.path, env=env, stdout=f, stderr=subprocess.STDOUT)
+    for name in ('1DSPMHD', shock.name + '.in', shock.name + '.shk'):
+        shutil.copy2(root / shock.path / name, root / name)
+    if case != shock.name:
+        path = root / (shock.name + '.in')
         path.write_text(inputs(path.read_text(), case))
 
 
-def run(root):
+def run(root, shock):
     clock = time.perf_counter()
     env = dict(os.environ, GFORTRAN_UNBUFFERED_ALL='1')
     with (root / 'solver.log').open('w') as log, subprocess.Popen(
-        ['./1DSPMHD', 'mshk1.in'], cwd=root, env=env, text=True, stdout=subprocess.PIPE,
+        ['./1DSPMHD', shock.name + '.in'], cwd=root, env=env, text=True, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     ) as process:
         steps = []
@@ -141,7 +216,7 @@ def run(root):
             if time.perf_counter() - clock > 60 or 'nan' in line.lower().split():
                 process.kill()
                 raise RuntimeError('Non-finite or stalled NDSPMHD fixture')
-        if process.wait() or len(steps) != 11:
+        if process.wait() or len(steps) != len(shock.times):
             raise RuntimeError(f'Check {root}/solver.log, found {steps}')
     wall = time.perf_counter() - clock
     timing = dict(steps=steps, seconds=wall, msPerStep=1000 * wall / steps[-1])
@@ -150,33 +225,38 @@ def run(root):
     return steps
 
 
-def capture(root, steps):
+def capture(root, steps, shock, case):
     snapshots = []
     for i, step in enumerate(steps):
-        fields = readDump(root / f'mshk1_{i:05d}.dat')
+        fields = readDump(root / f'{shock.name}_{i:05d}.dat', shock)
         n = fields['n']
-        if fields['time'] != i * .01 or not np.all(fields['kind'][:n] == 0):
+        if fields['time'] != shock.times[i] or not np.isin(fields['kind'][:n], (0, 1)).all():
             raise ValueError('Wrong dump time or particle types')
         snapshots.append({k: a[:n] if isinstance(a, np.ndarray) else a for k, a in fields.items()})
     np.savez(root / 'dumps.npz', step=steps, **{k: np.stack([row[k] for row in snapshots]) for k in snapshots[0]})
+    keys = columns(shock)
     if (root / 'accepted.bin').is_file():
-        data = np.memmap(root / 'accepted.bin', dtype='<f8', mode='r').reshape(steps[-1] + 1, 5 + n * len(TRACE))
-        if not np.array_equal(data[steps, 0], np.arange(11) * .01):
+        data = np.memmap(root / 'accepted.bin', dtype='<f8', mode='r').reshape(steps[-1] + 1, 5 + n * len(keys))
+        if not np.array_equal(data[steps, 0], shock.times):
             raise ValueError('Diagnostic step and public dump clocks differ')
-        np.savez(root / 'trace.npz', **dict(zip(('time', 'dt', 'dtCourant', 'dtForce', 'dtAV'), data[:, :5].T,
-                                                 strict=True)),
-                 **{key: data[:, 5 + j*n:5 + (j+1)*n] for j, key in enumerate(TRACE)})
+        trace = dict(zip(('time', 'dt', 'dtCourant', 'dtForce', 'dtAV'), data[:, :5].T, strict=True))
+        trace.update({key: data[:, 5 + j*n:5 + (j+1)*n] for j, key in enumerate(keys)})
+        if evolvesRatio(case):
+            for k in ('Bx', 'By', 'Bz'):
+                trace[k + 'OverRho'] = trace[k]
+                trace[k] = trace[k] * trace['rho']
+        np.savez(root / 'trace.npz', **trace)
 
 
-def render(root):
+def render(root, shock):
     from brio_wu_plot import BrioWuProfiles
     from warpSPH.runner.media import encodeFrames
-    frames = BrioWuProfiles(root, {}, paper=True)
-    frames.caseTitle = 'NDSPMHD v2.1   /   Brio–Wu'
+    frames = BrioWuProfiles(root, {}, paper=True, tube=shock.name)
+    frames.caseTitle = f'NDSPMHD v2.1   /   {shock.title}'
     try:
         with np.load(root / 'dumps.npz') as fields:
             for i, t in enumerate(fields['time']):
-                frame = {k: fields[k][i] for k in ('x', 'rho', 'p', 'vx', 'vy', 'By', 'u')}
+                frame = {k: fields[k][i] for k in ('x', *shock.fields)}
                 frames.draw(frame, t, int(fields['step'][i]))
     finally:
         frames.close()
@@ -190,16 +270,17 @@ def main():
     parser.add_argument('--exportRoot', type=Path, required=True)
     parser.add_argument('--case', choices=CASES, default='mshk1')
     args = parser.parse_args()
+    shock = SHOCKS[args.case]
     clean = args.exportRoot / 'release'
     trace = args.exportRoot / 'diagnostic'
     for root in (clean, trace):
         build(root, args.archives, root == trace, args.case)
-        capture(root, run(root))
-        render(root)
-    for path in clean.glob('mshk1_*.dat'):
+        capture(root, run(root, shock), shock, args.case)
+        render(root, shock)
+    for path in clean.glob(shock.name + '_*.dat'):
         if path.read_bytes() != (trace / path.name).read_bytes():
             raise RuntimeError(f'Trace altered {path.name}')
-    print('All eleven release and diagnostic dumps are byte-identical.', flush=True)
+    print(f'All {len(shock.times)} release and diagnostic dumps are byte-identical.', flush=True)
 
 
 if __name__ == '__main__':

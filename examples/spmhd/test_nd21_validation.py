@@ -64,3 +64,32 @@ def test_spatial_comparison_respects_coordinates_and_reference_range():
     assert scored['By']['peak'] == 0.
     shifted = dict(reference, x=x + .01)
     assert spatial(shifted, reference)['vx']['mae'] == pytest.approx(.02)
+
+
+def test_inflow_deck_changes_only_selected_parameters():
+    from nd21_reference import SHOCKS, evolvesRatio
+    assert len(SHOCKS['mshk3'].times) == 21
+    assert len(SHOCKS['mshk7'].times) == 17
+    raw = ' psep = 0.005 ! dx\n imhd = 1 ! magnetic variable\n imagforce = 2 ! stress\n'
+    assert inputs(raw, 'mshk7') == raw
+    assert inputs(raw, 'mshk7-direct') == raw.replace('imhd = 1', 'imhd = 11')
+    assert inputs(raw, 'mshk7-coarse-direct') == inputs(raw, 'mshk7-direct').replace('0.005', '0.01')
+    assert inputs(raw, 'mshk3-morris') == raw.replace('imagforce = 2', 'imagforce = 5')
+    assert evolvesRatio('mshk7-fine')
+    assert not evolvesRatio('mshk7-fine-direct')
+    with pytest.raises(ValueError, match='imhd'):
+        inputs(' imhd = 11\n', 'mshk7-direct')
+    with pytest.raises(ValueError, match='imagforce'):
+        inputs(raw * 2, 'mshk3-morris')
+
+
+def test_material_boundary_work_and_out_of_plane_energy():
+    from nd21_reference import RYU, TOTH
+    trace, _ = fixture()
+    trace.update(vz=np.zeros_like(trace['x']), Bz=np.zeros_like(trace['x']))
+    trace['vz'][-1] = 2.
+    trace['Bz'][-1] = 3.
+    assert budget(trace, RYU)['impulse'] == [0., 0., 6.]
+    assert budget(trace, RYU)['energyFinal'] - budget(trace, RYU)['energyInitial'] == 19.5
+    assert budget(trace, TOTH)['idealWork'] == pytest.approx(16.8)
+    assert budget(trace, TOTH)['idealImpulse'] == pytest.approx([1.52, 0., 0.])
