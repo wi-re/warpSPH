@@ -31,12 +31,12 @@ through contact. Preserve the real gas motion, physical support and
 traction. Measure penetration independently of numerical validity.
 Leave a possible analogue of noPenShift for later evaluation.
 
-**Next check.** Check both limits at zero gap, including the search for
-images of crossed donors. Use the registered 2D `sedovWalls` sampled and reflected
-cases. Compare clearance, normal velocity, wall impulse and energy at
-matched physical times through the last valid stage. Identify the first
-crossing and distinguish the fixed box from the translating disc.
-Keep the integrator and contact model unchanged for this comparison.
+**Current result.** Reflected supports, loads and work continue through
+zero gap. The sampled Sedov wall delivers more impulse before the first
+reflected crossing and fails later with non-finite velocities. The
+moving disc has separate startup and wake penetrations. Containment
+remains open. See the paired boundary checkout's
+`results/crk-signed-20261225/README.md`.
 
 **Wall crossing.** A real gas particle centre passes from the gas side
 or the surface into the solid. Use the physical surface at the same
@@ -96,9 +96,10 @@ Keep sampled defaults. See `curvatureBoundaries/results/crk-piston-20261222/READ
 
 On 23 December the user requested the [2D reflected wall experiment](docs/crk-analytic-wall-model.md#reflected-walls-in-two-dimensions).
 Use the present Fluxbridge disc and directed-edge terms. The registered
-Mach-three disc crosses the gas at the first midpoint. The Sedov box
-fails near shock arrival. Pre-contact work closes but the continuous
-traction weights leave a discrete force residual. Keep containment and
+Mach-three disc crosses the gas at the first midpoint. In the Sedov
+box, centres cross near shock arrival and subsequently return to the
+gas side. Work closes but the continuous traction weights leave a
+discrete force residual. Keep containment and
 shock qualification open. A [contact analysis](docs/crk-analytic-wall-model.md#what-would-be-needed-at-first-contact)
 records the kinematic and work constraints. No impact model is active.
 See `curvatureBoundaries/results/crk-bow-20261222/README.md`.
