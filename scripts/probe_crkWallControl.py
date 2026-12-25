@@ -6,7 +6,9 @@ The 2D sedovWalls and bowShock probes take --exportRoot and write contact.csv th
 initial and accepted-step gas clearance and conservation diagnostics. Load
 columns report the latest RHS reaction, with wallSum the sum of the polygon
 force magnitudes for reflected walls or the signed normal reaction for the
-sampled Sedov midpoint when retained pair work is available. See
+sampled Sedov midpoint when retained pair work is available. For the reflected
+bow shock, discGasPower is minus the disc reaction dotted with its prescribed
+velocity. The fixed outer walls contribute only to impulse. See
 docs/crk-analytic-wall-model.md.
 """
 
@@ -61,6 +63,8 @@ def _launch_planar(case, args):
     fields = 't gap n row uid vn h rho p u energy px py minU maxRho wallSum Fx Fy'.split()
     if case.name == 'sedovWalls':
         fields.extend(('predictorGap', 'predictorN', 'predictorUID'))
+    else:
+        fields.extend(('discFx', 'discFy', 'discGasPower'))
     writer = None
     with ExitStack() as files:
         def observed(ctx, system):
@@ -124,6 +128,13 @@ def _launch_planar(case, args):
                 trial_gap = (1 - trial.abs().amax(dim=1)).masked_fill(~gas, torch.inf)
                 first = trial_gap.argmin()
                 recorded.extend([trial_gap[first].item(), int((trial_gap < 0).sum()), int(state.UIDs[first])])
+            elif polygon_forces is not None and 'discs' in loads.elements[channel]:
+                # The fixed outer rectangle contributes to net impulse but
+                # does no mechanical work. Only the disc translates.
+                disc_force = loads.bodies[1, channel, :2].double()
+                recorded.extend([*disc_force.tolist(), -(disc_force @ disc_velocity.double()).item()])
+            else:
+                recorded.extend([''] * 3)
             writer.writerow([t, *recorded])
             return data
 
