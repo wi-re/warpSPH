@@ -1346,3 +1346,54 @@ Brio–Wu stepper took 4.352 ms/step versus 4.193 in the preceding
 comparison, inside the earlier trial spread. These examples change
 no production solver or GPU step. The next independent qualification
 target is a multidimensional case with a measured divergence budget.
+
+### Multidimensional qualification, 25 December 2026
+
+The user wants the complete MHD effort kept on the experimental worktree
+until one working configuration and well-supported options serve a broad
+case set. Keep the implementation and evidence here for a later merge.
+Use the same pinned v2.1 release. Start with test4 mstable, the 2.5D
+circularly polarised Alfvén wave, comparing against both the release
+and its analytic solution. Then use test6 morstang for interacting shocks.
+Preserve the original decks and distinguish reduced-cost controls explicitly.
+Use one shared solver with case settings for the evolved variable, magnetic
+force, divergence cleaning, kernel, viscosity and resistivity as supported.
+Do not change a combination of options and attribute the effect to one.
+
+Require original and diagnostic Fortran dumps identical, independently
+sampled initial states, finite positive gas, matching particle identities
+modulo periodic wraps, and record clock and derivative agreement. Target
+1e−7 scaled peak in initial states and rates, 1e−10 absolute clock and
+1e−7 scaled accepted-state differences for smooth evolutions. Measure
+wave amplitude, phase and vector error against the exact solution after
+one and five periods. Target <5% relative transverse field error after
+one period at the supplied spacing. Score shock structure, conservation,
+entropy, cost and h |div B| / |B| mean and maxima in nonlinear runs,
+distinguishing pointwise and aggregate evidence. Check timestep and
+spacing sensitivity. Test a single divergence-control change against
+the matching release control before recommending a default.
+
+The selected leapfrog in v2.1 advances ψ but never applies gradψ to B.
+Compare a release idivbzero=2 control to off at 32² through t=0.5, with
+all physical fields checked separately from ψ. After testing the original,
+use a distinctly labelled local constrained-cleaning option following
+Tricco, Price & Bate (2016) with σ=0.3, direct B, unchanged force,
+dissipation and timestep rules. Check conjugate energy exchange and
+damping, then require smaller time-averaged mean divergence and endpoint
+mean divergence at two spacings and half Courant. Track tails, ideal and
+cleaning energy, momentum, entropy, positivity, timing and changes to
+density and magnetic structure. Do not promote solely for reducing the mean.
+
+The unmodified test4 run has 8.15% relative transverse RMS error after
+one period. Preserve the failed 5% gate. Test a finer 64 × 128 spacing
+for one period, a coarser 16 × 32 wave and a half-Courant calculation
+at 32 × 64 to distinguish phase dispersion from time error.
+
+For the nonlinear test include the unmodified morstang 128² t=1
+release trajectory and compare the independently evolved candidate.
+Check divergence control against 16², 32² and 64² to t=0.5 and the
+32² half-Courant control. Use a separately built 128² Athena++ HLLD
+solution at t=0.5 to assess the changes to physical structure. The
+reference and its staggered field have discretization errors of their
+own. Score the same particle positions for the grid comparison and
+use a fixed coarse grid for spatially averaged quantities.
