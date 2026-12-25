@@ -7,7 +7,7 @@ import torch
 from warpSPH.modules.spmhd.nd21 import ND21Rates
 from warpSPH.modules.timestep.nd21 import nextTimestep, timestepLimit
 from warpSPH.schemes.experimental import nd21
-from warpSPH.systems.nd21 import ND21Config, ND21State, ND21System
+from warpSPH.systems.nd21 import ND21Config, ND21State, ND21System, nd21Config
 
 
 def controls():
@@ -17,7 +17,8 @@ def controls():
     state = ND21State(x, ones * .07, ones, ones * .15, ones * .3, zeros, ones * .75,
                       ones * .4, ones * .8, x.new_tensor((.999, .1)), ones)
     first = ND21Rates(ones * .7, ones * .2, ones * .1, ones * -.4, ones * .7, ones * 4,
-                      ones * -.3, ones * .2, x.new_tensor(.04), x.new_tensor(.06), x.new_tensor(1e-20))
+                      ones * -.3, ones * .2, x.new_tensor(.04), x.new_tensor(.06), x.new_tensor(1e-20),
+                      dvz=ones * .4, dbz=ones * -.1, dalphaB=ones * 3)
     second = first._replace(dvx=ones * 1.4, dvy=ones * -.5, dbx=ones * -.2, dby=ones * .1,
                             den=ones * .3, dalpha=ones * 3, dh=ones * -.3)
     return state, first, second
@@ -64,13 +65,13 @@ def test_nd21_full_predictor_and_trapezoid_corrector(monkeypatch):
     assert torch.equal(predictor.rho, state.rho)
     assert torch.equal(system.state.rho, state.rho * 1.1)
     assert torch.equal(system.state.omega, state.omega * .8)
-    for field in ('vx', 'vy', 'bx', 'by', 'en', 'alpha', 'h'):
+    for field in ('vx', 'vy', 'vz', 'bx', 'by', 'bz', 'en', 'alpha', 'alphaB', 'h'):
         old = getattr(state, field)
         rate = getattr(first, 'd' + field)
         newRate = getattr(second, 'd' + field)
         predicted = old + dt * rate
         accepted = old + .5 * dt * (rate + newRate)
-        if field == 'alpha':
+        if field in ('alpha', 'alphaB'):
             predicted, accepted = predicted.clamp_max(1.), accepted.clamp_max(1.)
         torch.testing.assert_close(getattr(predictor, field), predicted, rtol=0, atol=0)
         torch.testing.assert_close(getattr(system.state, field), accepted, rtol=0, atol=0)
@@ -81,8 +82,8 @@ def test_nd21_full_predictor_and_trapezoid_corrector(monkeypatch):
     accepted = system.state
     assert torch.equal(accepted.u, accepted.en)
     assert torch.equal(accepted.p, accepted.u * accepted.rho)
-    expectedEnergy = accepted.u + .5 * (accepted.vx**2 + accepted.vy**2) + (
-        .5 * (accepted.bx**2 + accepted.by**2) / accepted.rho)
+    expectedEnergy = accepted.u + .5 * (accepted.vx**2 + accepted.vy**2 + accepted.vz**2) + (
+        .5 * (accepted.bx**2 + accepted.by**2 + accepted.bz**2) / accepted.rho)
     torch.testing.assert_close(accepted.specificEnergy, expectedEnergy, rtol=0, atol=0)
 
 
@@ -119,3 +120,58 @@ def test_nd21_clock_uses_only_active_bounds_and_preserves_final_next_step():
     assert dt == pytest.approx(.01) and index == 1 and output and not finished
     dt, index, output, finished = nextTimestep(rates, config, .1, 758, 9)
     assert dt == pytest.approx(.01) and index == 10 and output and finished
+
+
+@pytest.mark.parametrize('case', ('mshk3', 'mshk7'))
+@pytest.mark.parametrize('output', (False, True))
+def test_nd21_fixed_inflow_corrects_free_rows_and_copies_only_at_output(monkeypatch, case, output):
+    state, first, second = controls()
+    x = state.x
+    state = replace(state, vx=x.new_tensor((1.2, .4)), vz=x.new_tensor((.5, .1)),
+                    fixed=torch.tensor((True, False)), fixedParent=torch.tensor((1, -1)))
+    first = first._replace(dvx=x.new_tensor((4., .8)))
+    second = second._replace(dvx=x.new_tensor((0., .6)), dby=x.new_tensor((0., -.3)))
+    seen = []
+
+    def derivatives(predictor, config):
+        seen.append(predictor)
+        return replace(predictor, rho=x.new_tensor((1.1, 1.3)), h=x.new_tensor((.2, .22)),
+                       omega=x.new_tensor((.6, .8))), second
+
+    monkeypatch.setattr(nd21, '_derivatives', derivatives)
+    config = nd21Config(case)
+    dt = .001
+    initialTime = config.outputInterval - dt if output else 0.
+    result = nd21.nd21Step(ND21System(state, first, initialTime, dt, step=19), config)
+    predictor, = seen
+    expectedFixedX = state.x[0] + dt * state.vx[1] + .5 * dt**2 * first.dvx[1]
+    assert result.state.x[0] == expectedFixedX
+    assert result.outputDue is output
+    for field in ('vx', 'vy', 'vz'):
+        assert getattr(predictor, field)[0] == getattr(state, field)[0]
+        assert getattr(result.state, field)[0] == getattr(state, field)[0]
+    for field in ('rho', 'h', 'bx', 'by', 'bz', 'en', 'alpha', 'alphaB'):
+        value = getattr(result.state, field)
+        assert value[0] == (value[1] if output else getattr(state, field)[0])
+    assert result.state.omega[0] == (.8 if output else .6)
+    expected = state.h[1] + .5 * dt * (first.dh[1] + second.dh[1]) if case == 'mshk3' else .22
+    assert result.state.h[1] == expected
+    assert result.rates.dvx[0] == (.6 if output else 0.)
+    assert result.rates.dby[0] == (-.3 if output else 0.)
+
+
+def test_nd21_native_field_and_case_parameters():
+    state, _, _ = controls()
+    state = replace(state, rho=state.rho * 2, bz=state.bx * .2)
+    ryu = nd21Config('mshk3')
+    toth = nd21Config('mshk7')
+    assert ryu.gamma == 1.666667 and toth.gamma == 1.66666667
+    assert (ryu.imhd, ryu.ihvar, ryu.alphaBMin, ryu.iavlimB) == (11, 2, 0., 2)
+    assert (toth.imhd, toth.ihvar, toth.alphaBMin, toth.iavlimB) == (1, 3, .75, 0)
+    assert ryu.xmin == -.5 - 1.2 * .2 - 6 * ryu.psep
+    assert toth.xmin == -toth.xmax and toth.xmax == 1.33
+    for physical, native in zip(state.magneticField(ryu), (state.bx, state.by, state.bz)):
+        assert physical is native
+    for physical, native in zip(state.magneticField(toth), (state.bx, state.by, state.bz)):
+        assert torch.equal(physical, native * state.rho)
+    assert torch.equal(state.pressure(ryu), (ryu.gamma - 1) * state.en * state.rho)

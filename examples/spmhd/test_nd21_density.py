@@ -104,3 +104,52 @@ def test_density_converges_to_reference_mass_sum_and_gradh():
         assert float(s.omega[i]) == pytest.approx(omega, abs=5e-14)
         assert float(solved.drho[i]) == pytest.approx(ratei / omega, abs=5e-14)
         assert float(solved.dh[i]) == pytest.approx(-hi / rhoi * ratei / omega, abs=5e-14)
+
+
+@pytest.mark.parametrize('case,count,leftCount,bounds,velocity,transverseB,alphaB,gamma', [
+    ('mshk3', 821, 504, (-0.74891, 0.50891), (1.2, 0.), (1.015541, 1.128379), 0., 1.666667),
+    ('mshk7', 532, 266, (-1.33, 1.33), (10., -10.), (1.410474, 1.410474), 0.75, 1.66666667),
+])
+def test_released_inflow_tubes_have_fixed_end_strips(case, count, leftCount, bounds, velocity, transverseB, alphaB, gamma):
+    from warpSPH.sample.nd21 import shockND21
+
+    s, config = shockND21(case)
+    assert (config.xmin, config.xmax) == pytest.approx(bounds)
+    assert config.gamma == gamma
+    assert len(s.x) == count and int((s.x < 0).sum()) == leftCount
+    assert s.fixed.sum().item() == 6
+    assert s.fixedParent[s.fixed].tolist() == [3, 3, 3, count - 4, count - 4, count - 4]
+    assert bool((s.fixedParent[~s.fixed] == -1).all())
+    assert (s.vx[0].item(), s.vx[-1].item()) == velocity
+    assert nd21Ghosts(s, config)[1].numel() == 0
+    bx, by, bz = s.magneticField(config)
+    assert (by[0].item(), by[-1].item()) == pytest.approx(transverseB, abs=1e-15)
+    assert s.alphaB.unique().item() == alphaB
+    if case == 'mshk3':
+        assert (s.vz[0].item(), s.vz[-1].item()) == (0.5, 0.)
+        assert bz.unique().item() == 0.5641896
+        assert s.x[0].item() == pytest.approx(config.xmin + 0.5 * (-config.xmin / leftCount))
+        assert s.x[-1].item() == pytest.approx(config.xmax - 0.5 * (config.xmax / (count - leftCount)))
+    else:
+        assert s.x[1].item() - s.x[0].item() == pytest.approx(config.psep)
+        torch.testing.assert_close(bx, torch.full_like(bx, 1.410474), atol=3e-16, rtol=0.)
+        torch.testing.assert_close(s.bx, torch.full_like(bx, 1.410474) / s.rho, atol=0., rtol=0.)
+        assert abs(s.bx[0].item() - bx[0].item()) > 1e-3
+        assert (s.en[0].item(), s.en[-1].item()) == pytest.approx((20 / (gamma - 1), 1 / (gamma - 1)))
+
+
+def test_fixed_density_rows_mirror_parent_while_velocity_stays_held():
+    from warpSPH.sample.nd21 import shockND21
+
+    s, config = shockND21('mshk3')
+    trial = replace(s, vx=0.3 * s.x, rho=torch.where(s.fixed, s.rho * 1.03, s.rho),
+                    h=torch.where(s.fixed, s.h * 0.98, s.h),
+                    omega=torch.where(s.fixed, s.omega * 1.05, s.omega))
+    measured = nd21Density(trial, config)
+    s = measured.state
+    parents = s.fixedParent[s.fixed]
+    for val in (s.rho, s.h, s.omega, measured.drho, measured.dh):
+        torch.testing.assert_close(val[s.fixed], val[parents], atol=0., rtol=0.)
+    assert measured.drho[parents].abs().min().item() > 0.
+    assert torch.equal(s.vx, trial.vx)
+    assert torch.equal(s.en, trial.en)

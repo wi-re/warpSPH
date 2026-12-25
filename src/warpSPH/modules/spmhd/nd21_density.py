@@ -97,6 +97,8 @@ def nd21Pairs(x, h, *, numReal=None):
 
 
 def _ghostGeometry(state, config):
+    if not config.reflecting:
+        return torch.empty(0, dtype=torch.long), state.x[:0]
     distance = torch.stack((config.xmax - state.x, state.x - config.xmin), dim=1)
     parent, side = torch.where((distance > 0.) & (distance < 2 * state.h[:, None]))
     walls = state.x.new_tensor((config.xmax, config.xmin))
@@ -106,6 +108,8 @@ def _ghostGeometry(state, config):
 
 
 def _copyGhosts(state, parents, reflected):
+    if parents.numel() == 0:
+        return state
     values = {entry.name: getattr(state, entry.name) for entry in fields(state)}
     values = {name: torch.cat((value, value[parents])) for name, value in values.items()}
     values['x'] = torch.cat((state.x, reflected))
@@ -150,7 +154,9 @@ def nd21Density(state, config):
     hEntry = state.h
     if bool((hEntry <= torch.finfo(hEntry.dtype).tiny).any()):
         raise ValueError('NDSPMHD density requires positive h')
-    active = torch.ones_like(hEntry, dtype=torch.bool)
+    fixedRows = torch.where(state.fixed)[0]
+    fixedParents = state.fixedParent[fixedRows]
+    active = ~state.fixed
     drho = torch.zeros_like(hEntry)
     dh = torch.zeros_like(hEntry)
     parent, reflected = _ghostGeometry(state, config)
@@ -174,10 +180,19 @@ def nd21Density(state, config):
         dh = torch.where(active, dhdrho * drho, dh)
         state = replace(state, rho=torch.where(active, rho, state.rho),
                         omega=torch.where(active, omega, state.omega))
+        state = replace(state, h=torch.where(unfinished, proposed, state.h))
+        if fixedRows.numel():
+            # iterate_density mirrors the closest real row after every sweep.
+            state = replace(state, rho=state.rho.index_copy(0, fixedRows, state.rho[fixedParents]),
+                            h=state.h.index_copy(0, fixedRows, state.h[fixedParents]),
+                            omega=state.omega.index_copy(0, fixedRows, state.omega[fixedParents]))
+            drho = drho.index_copy(0, fixedRows, drho[fixedParents])
+            dh = dh.index_copy(0, fixedRows, dh[fixedParents])
         if not bool(unfinished.any()):
             extended = _copyGhosts(state, parent, reflected)
+            if fixedRows.numel():
+                pairs = nd21Pairs(extended.x, extended.h, numReal=nReal)
             return ND21DensityResult(state, extended, pairs, drho, dh, iteration, parent)
-        state = replace(state, h=torch.where(unfinished, proposed, state.h))
         if bool((unfinished & ((proposed > linkedHMax) | isolated)).any()):
             parent, reflected = _ghostGeometry(state, config)
             linkedHMax = state.h.max()

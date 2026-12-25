@@ -1224,3 +1224,67 @@ neighbor search and release-specific kernel tables. It is CPU-only.
 No registered solver, CUDA step, production default or Paper I operator
 changed. The Ryu–Jones seven-wave case and multidimensional divergence
 control remain outside this verification.
+
+### NDSPMHD inflow shock benchmarks, 25 December 2026
+
+Continue the user-directed scheme and case matching in this worktree.
+Keep the v2.1 executable and independent initialization. Add the supplied
+mshk3 seven-wave Ryu–Jones tube, then mshk7 cubic Tóth strong shock.
+These test out-of-plane terms, switched resistivity, incoming fixed
+particles and the B/ρ option. Use original decks first, with no import
+of numerical states into the solver. Compare the actual initial states,
+predictor derivatives, zero-duration bootstrap and every physical step.
+Require original and traced Fortran dumps to agree byte for byte. Keep
+the Brio–Wu thresholds of 1e−7 per state and rate scaled by max(1, peak),
+1e−10 absolute clocks and identical output step indices. Score endpoint
+profiles at 4096 points inside [−0.45, 0.45] with 1% mean and 5% peak
+limits per nonconstant field. Also report finite states, minimum gaps,
+physical pressure, end exchange, energy, entropy and timings. Test
+sensitivity with half Courant and changed spacing, confirm Brio–Wu
+regression and use independent MHD grid data where available. Preserve
+failed trials in ignored reports. No production or default change.
+
+### Single-variable Tóth control
+
+The supplied test3 README proposes changing only imhd from 1 to 11
+and predicts a less accurate transverse field jump with direct B.
+Compare both formulations with their own pristine executable, then
+compare By against the same 4096-cell HLLD solution over the interior
+and post-shock plateaus (−0.20 to −0.08 and 0.08 to 0.20) at t = 0.08.
+Use smaller interior By MAE and smaller absolute plateau bias as the
+directional test. Repeat at altered spacing and Courant factor. Track
+Bx departures separately. The original B/ρ run already spans 1.40648
+to 1.42046 for nominal Bx = 1.410474. Apply the full trajectory gate
+to both native and physical B for that branch, reserve the constant-Bx
+gate for direct evolution. No choice is promoted by port parity alone.
+
+Check whether the exact-solution tables referenced by the supplied
+SPLASH settings are applicable to these same decks. Keep table provenance,
+units and initial-state or time mismatches visible alongside HLLD errors.
+
+### Ryu–Jones magnetic force control
+
+The released test2 README also proposes changing just imagforce from 2
+to 5 while keeping direct B. Check the Morris difference force against
+the paper and released RHS before comparing nominal, halved Courant and
+changed spacing pairs with the same gates as above. Report momentum
+residuals and transverse wave errors against the same independent data.
+Prefer a force only if it reduces the transverse field and velocity
+errors without increasing momentum residuals or losing positivity.
+
+The independent grid places the seventh Ryu–Jones wave near x = 0.453,
+just beyond the declared score interval. Retain the original gate and add
+a second 4096-point score on [−0.49, 0.49] with the same limits and plots
+covering all waves. In Tóth the predefined right window contains a slow
+shock at x ≈ 0.113. Retain it as a mixed-region diagnostic, and also
+compare the flat post-shock regions [−0.30,−0.18] and [0.18,0.30].
+
+### Independent Riemann check
+
+The historical SPLASH overlay rounds states and replaces the left slow
+rarefaction by a jump. Compare both cases with the pinned modern SPLASH
+Riemann solver run on the exact .shk and gamma tokens. Require maximum
+scaled ideal jump and integrated balance errors below 1e−8 before using
+the modern solution. Retain the historical data as an overlay only.
+Check the Tóth fast shocks independently using mass-derived speed and
+induction and stress residuals on the flat intervals identified above.
