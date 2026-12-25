@@ -25,7 +25,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 | Plan | State | Kind | Next step / limitation | Last worked | Last surveyed |
 |---|---|---|---|---|---|
-| [Smoothed particle magnetohydrodynamics](SPMHD_PLAN.md) | Experimental | ambitious | 10/11 periodic 2.5D runs match v2.1. Resolve wave phase and cleaning tradeoffs before choosing a shared configuration. Keep the 128² trajectory failure visible. | 2026-12-25 | 2026-12-24 |
+| [Smoothed particle magnetohydrodynamics](SPMHD_PLAN.md) | Experimental | ambitious | Warp CUDA rewrite passes 30/31 NDSPMHD comparisons. Investigate 128² vortex divergence and nominal wave error. | 2026-12-25 | 2026-12-24 |
 | [Forget your memory](DENSITY_MEMORY_PLAN.md) | Shear dataset and first fit complete | ambitious | One-frame Δv fit 99.01%; verified particle-frame equivariance. Cross-frame skill varies by launch. | 2026-12-14 | 2026-12-14 |
 | [Reference dataset for verification and training](REFERENCE_DATASET_PLAN.md) | 1D acoustic and Sod samples verified | ambitious | Review generator run settings before regenerating. Extend the two exact setups to a cross-scheme refinement matrix. | 2026-12-18 | 2026-12-18 |
 | [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | DDT gradients verified on CPU and CUDA. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-19 | 2026-12-14 |
@@ -66,6 +66,7 @@ with their examples.
 
 ## Current user decisions
 
+- On 25 December 2026, the user rejected the CPU MHD implementations and directed a fresh Warp GPU implementation with the existing module, scheme and state split. Prior solver results do not qualify it.
 - On 25 December 2026, the user directed multidimensional MHD verification in the separate experimental worktree, aiming for a broad benchmark set and a common configurable solver before a later merge.
 - On 25 December 2026, the user directed continuous SPMHD verification with intermediate comparisons and subagents for larger extensions.
 - On 25 December 2026, the user requested an executable-to-implementation SPMHD benchmark comparison using the pinned NDSPMHD plan.
