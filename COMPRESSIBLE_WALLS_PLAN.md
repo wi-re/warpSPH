@@ -86,9 +86,11 @@ defaults unchanged. See the paired boundary checkout's
 `results/crk-pressure-20261225/README.md`.
 
 On 25 December the user preferred one gas law throughout. Exclude
-changes of gas treatment triggered by distance to a wall. Check
-whether current geometric contributions vanish continuously at
-support changes. Keep the fluid-only analysis on
+changes of gas treatment triggered by distance to a wall. The 1D
+simplex projection can drop a finite wall share at a support crossing.
+The paired boundary derivation `docs/derivations/crk-support-crossings.md`
+checks both piston directions and shock reflection. Continuity remains
+open. Keep the fluid-only analysis on
 `codex/crk-fluid-consistency` and preserve the sampled defaults.
 
 Check the stationary adiabatic wall before piston work and then curved
