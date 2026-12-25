@@ -85,6 +85,12 @@ defaults unchanged. See the paired boundary checkout's
 `docs/derivations/crk-planar-compatibility.md` and
 `results/crk-pressure-20261225/README.md`.
 
+On 25 December the user preferred one gas law throughout. Exclude
+changes of gas treatment triggered by distance to a wall. Check
+whether current geometric contributions vanish continuously at
+support changes. Keep the fluid-only analysis on
+`codex/crk-fluid-consistency` and preserve the sampled defaults.
+
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
 applicable reference code. Do not assume an incompressible pressure
