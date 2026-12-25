@@ -93,3 +93,28 @@ def test_material_boundary_work_and_out_of_plane_energy():
     assert budget(trace, RYU)['energyFinal'] - budget(trace, RYU)['energyInitial'] == 19.5
     assert budget(trace, TOTH)['idealWork'] == pytest.approx(16.8)
     assert budget(trace, TOTH)['idealImpulse'] == pytest.approx([1.52, 0., 0.])
+
+
+def test_full_wave_fan_and_repeated_riemann_coordinates():
+    from validate_nd21 import WIDE_GRID
+    reference = dict(x=np.array([-.5, .453, .453, .5]), By=np.array([1., 1., 2., 2.]))
+    candidate = dict(x=reference['x'], By=np.ones(4))
+    assert spatial(candidate, reference, ('By',))['By']['peak'] == 0.
+    assert spatial(candidate, reference, ('By',), WIDE_GRID)['By']['peak'] == 1.
+
+
+def test_control_comparison_rejects_unqualified_reference(tmp_path):
+    from nd21_controls import checkedRiemann
+    from nd21_reference import TOTH
+    from nd21_riemann import REVISION
+    folder = tmp_path / TOTH.name
+    folder.mkdir()
+    data = {k: np.ones(4) for k in TOTH.fields}
+    data.update(case=TOTH.name, x=np.array([-.5, .1, .1, .5]), time=TOTH.end, gamma=TOTH.gamma,
+                mu=1., sourceRevision=REVISION, maxJumpResidual=0., maxConservationResidual=0., maxFanResidual=0.)
+    np.savez(folder / 'riemann.npz', **data)
+    assert checkedRiemann(tmp_path, TOTH)['x'].size == 4
+    for k in ('maxJumpResidual', 'maxConservationResidual', 'maxFanResidual'):
+        np.savez(folder / 'riemann.npz', **dict(data, **{k: np.nan}))
+        with pytest.raises(ValueError, match='Unqualified'):
+            checkedRiemann(tmp_path, TOTH)

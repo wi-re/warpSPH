@@ -103,6 +103,131 @@ This fixture makes no claim about production performance, multidimensional
 divergence cleaning or other NDSPMHD options. No registered scheme changes.
 
 
+## Matching the Ryu–Jones and Tóth inflow tubes
+
+Use the Brio–Wu installation and archive commands above. These are the
+two supplied cubic-spline inflow decks in the same release. The states
+come from the literal decimal entries of the `.shk` files. Their physical
+counterparts are [Ryu & Jones, Figs. 2a and 1a](https://arxiv.org/pdf/astro-ph/9404074#page=24).
+The name Tóth follows the example directory. This test is aligned in 1D.
+It cannot demonstrate multidimensional divergence control.
+
+| Case | End and dump spacing | γ | Nominal dx and Courant factor | Evolved field | Resistivity |
+|---|---|---|---|---|---|
+| `mshk3` | 0.2, 0.01 | 1.666667 | 0.001485, 0.3 | B | Switch, floor 0 |
+| `mshk7` | 0.08, 0.005 | 1.66666667 | 0.005, 0.2 | B/ρ | Constant 0.75 |
+
+In [the sampler](../src/warpSPH/sample/nd21.py) the physical domain
+extends past ±0.5 by the inflow travel distance and six nominal spacings.
+Each buffer has three fixed particles at nominal resolution. Their
+positions follow the closest interior row while their velocities remain
+prescribed. [Density iteration](../src/warpSPH/modules/spmhd/nd21_density.py)
+copies the parent density, h and Ω. For `ihvar=3` the Tóth corrector keeps
+the iterated h. The [release stepper](../src/warpSPH/schemes/experimental/nd21.py)
+also copies boundary primitives and rates at scheduled writes. Changing
+the dump interval can therefore change the integration.
+
+The [pair law](../src/warpSPH/modules/spmhd/nd21.py) uses all three
+components. Write q = B/ρ and X = ρ dq/dt for the common induction sum,
+including resistivity. The native rate is X/ρ for `imhd=1` and X + q dρ/dt
+for `imhd=11`. Direct B uses the differentiable continuity rate where q
+uses the newly summed density for field reconstruction. The discrete
+updates need not give the same jump. The state stores the native variable
+in `bx, by, bz`. Use `state.magneticField(config)`, `state.pressure(config)`
+and `state.totalSpecificEnergy(config)` for physical quantities. The
+legacy `p` and `specificEnergy` shortcuts assume the Brio–Wu deck.
+
+In Ryu–Jones the release drives αB toward its floor at 0.1 times the
+fast-speed upper bound divided by h. Its source is
+(2 − αB) max(|curl B|, 10 |div B|)/√ρ, using the mean corrected pair
+gradient. The alternative `imagforce=5` keeps pressure and magnetic
+pressure symmetric and replaces only the anisotropic stress including
+its global offset. Its pair contribution per neighbour mass is
+`(Bⱼ Bₓⱼ − Bᵢ Bₓᵢ) n (gᵢ + gⱼ)/(2ρᵢρⱼ)`, with normal n and corrected
+radial gradients g. It vanishes for constant fields but retains the
+same sign on pair reversal. Track transverse momentum and energy
+independently. See [Price & Monaghan III, §4.2](https://academic.oup.com/mnras/article/364/2/384/1032730)
+and the released `ratesND_mhd.f90` implementation.
+
+### Reproducing the inflow comparison
+
+The two drivers above also accept `mshk3` and `mshk7`. Append
+`-coarse`, `-fine` or `-half-courant` for one resolution or timestep
+control. A final `-morris` changes only `imagforce=2` to 5 in Ryu–Jones.
+A final `-direct` changes only `imhd=1` to 11 in Tóth. For example,
+compare `mshk7-fine` with `mshk7-fine-direct`. Both executables advance
+their own clocks. All trajectory scores include physical and native
+fields. Only direct evolution has the additional constant-Bₓ check.
+For moving boundaries the net ideal impulse is t(Tₗ − Tᵣ) and the
+work is t(Tₗ·vₗ − Tᵣ·vᵣ), where T = (P + B²/2)eₓ − Bₓ B in μ = 1
+units. Use the residual after subtracting this work from ΔE.
+
+For the complete matrix set `out` to a fresh directory with the two
+release archives, as above, and set `athena` to the absolute path of the
+[HLLD binary](https://github.com/PrincetonUniversity/athena/tree/5756e631ad52016aa6b8a27995c7cd955963a145)
+built with `python configure.py -b --prob=shock_tube --flux=hlld` and
+`make`. Allow 30 GB for two Fortran builds per setting, trajectories,
+independent grid data and videos. Run the short fixtures serially.
+
+```sh
+set -eu
+ex=examples/spmhd
+splash=https://raw.githubusercontent.com/danieljprice/splash
+old=7dcd4001a5e45149da3c91c399a56b91ccddfa9f
+rev=af35ff1e5e520101f79c72253d5c4998b5665163
+mkdir -p "$out/splash"
+curl -fL "$splash/$old/src/exact_mhdshock.f90" -o "$out/table.f90"
+for f in cubicsolve.f90 nonlinsolve.f90 exact_mhdshock.f90
+do
+    curl -fL "$splash/$rev/src/$f" -o "$out/splash/$f"
+done
+for tube in mshk3 mshk7
+do
+    base="$out/$tube"
+    if [ "$tube" = mshk3 ]; then change=-morris; else change=-direct; fi
+    for scale in '' -coarse -fine -half-courant
+    do
+        for suffix in '' "$change"
+        do
+            variant="$tube$scale$suffix"
+            folder="$out/$variant"
+            xvfb-run -a python -u "$ex/nd21_reference.py" \
+                --case "$variant" --archives "$out" --exportRoot "$folder/ref"
+            if [ "$variant" = "$tube" ]; then
+                deck="$base/ref/release/$tube.shk"
+                python "$ex/nd21_exact.py" --case "$tube" --deck "$deck" \
+                    --source "$out/table.f90" --output "$base/splash.npz"
+                python "$ex/nd21_riemann.py" --case "$tube" --deck "$deck" \
+                    --sourceRoot "$out/splash" --output "$base/riemann.npz"
+                xvfb-run -a python -u "$ex/nd21_athena.py" --case "$tube" \
+                    --releaseRoot "$base/ref/release" --executable "$athena" --exportRoot "$base/athena"
+            fi
+            xvfb-run -a python -u "$ex/nd21_brio_wu.py" --case "$variant" --exportRoot "$folder/warp"
+            python "$ex/validate_nd21.py" "$folder/ref" "$folder/warp" --athena "$base/athena/reference.npz"
+            python "$ex/nd21_plot.py" "$folder/ref" "$folder/warp" "$folder/comparison.png" \
+                --athena "$base/athena/reference.npz"
+        done
+    done
+done
+python "$ex/nd21_controls.py" "$out"
+```
+
+[The historical SPLASH table](../examples/spmhd/nd21_exact.py)
+retains rounded coordinates and a discontinuity in place of a slow fan.
+[The modern solver](../examples/spmhd/nd21_riemann.py) takes the actual
+deck states, verifies its source hashes, then checks the entropy condition,
+jump fluxes, integrated balances and the Tóth rarefaction. The residual
+tolerance is 1e−9. [The control comparison](../examples/spmhd/nd21_controls.py)
+writes `physical.json` and `controls.png`. It interpolates to 4096 fixed
+interior points, extending the Ryu–Jones interval to ±0.49 to include
+the seventh wave. The original ±0.45 checks remain in each
+`comparison.json`. For Tóth the [fast-shock diagnostic](../examples/spmhd/nd21_jump.py)
+averages downstream states at |x| from 0.18 to 0.30 and upstream states
+from 0.43 to 0.49. It derives shock speed from the mass jump to measure
+transverse induction and momentum balances. A separate linear fit to
+the half-density contour in the last five dumps tests mass independently.
+
+
 ## Reproducing Price & Monaghan I
 
 The [Paper I shock tube driver](../examples/spmhd/pm04_brio_wu.py) isolates the
