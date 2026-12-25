@@ -1,6 +1,6 @@
 # Compressible walls — current plan
 
-Updated 23 December 2026. Index: [PLANS.md](PLANS.md).
+Updated 25 December 2026. Index: [PLANS.md](PLANS.md).
 
 ## Existing support and limitation
 
@@ -72,6 +72,12 @@ shock qualification open. A [contact analysis](docs/crk-analytic-wall-model.md#w
 records the kinematic and work constraints. No impact model is active.
 See `curvatureBoundaries/results/crk-bow-20261222/README.md`.
 Native and derivative work remain deferred.
+
+On 25 December the user chose to derive the missing wall load from
+the existing CRK pair force before considering any impact law.
+Check constant and affine pressure, admissible reaction directions,
+wall work and the limits of containment on the registered geometries.
+Keep the interior force and sampled defaults unchanged.
 
 Check the stationary adiabatic wall before piston work and then curved
 stagnation. Verify each change against the published equations and
