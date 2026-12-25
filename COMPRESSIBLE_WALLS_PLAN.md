@@ -32,6 +32,18 @@ matched physical times through the last valid stage. Identify the first
 crossing and distinguish the fixed box from the translating disc.
 Keep the integrator and contact model unchanged for this comparison.
 
+**Wall crossing.** A real gas particle centre passes from the gas side
+or the surface into the solid. Use the physical surface at the same
+time as the particle for both sampled and analytic walls. The signed
+gap is positive in gas. Zero is contact. A change from a nonnegative
+gap to a negative gap is a crossing. Kernel overlap alone is normal.
+For Sedov use `min(1 - abs(x), 1 - abs(y))`. For the disc use
+`norm(x - centre(t)) - radius`. Count each penetrating gas particle
+once per check. Report the first observed negative gap, particle ID,
+time and depth separately for trial stages and accepted states.
+A rejected midpoint is a trial penetration. Discrete observations
+alone do not establish the exact crossing time.
+
 On 21 December 2026 the user requested work on separate branches in
 warpSPH and curvatureBoundaries, starting in 1D where feasible. Keep
 Godunov for later and leave MFM and MFV out of this pass. Follow the
