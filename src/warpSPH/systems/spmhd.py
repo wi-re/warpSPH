@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 import torch
 from warpSPHIntegrators.state import (
-    StageResult, constant, copied, ephemeral, explicit_step, integrated, reference_state, tagged,
+    BaseIntegrationSystem, StageResult, constant, copied, ephemeral, explicit_step, integrated, reference_state, tagged,
 )
 from warpSPHIntegrators.state.fields import integrated_field_names, update_component
 
@@ -22,6 +22,8 @@ if TYPE_CHECKING:
 class SPMHDState(BaseParticleState):
     """B or B/rho in field, with three components on a line or plane."""
 
+    supports: torch.Tensor = copied(tags=('particle_support',))
+    densities: torch.Tensor = copied(tags=('particle_density',))
     internalEnergies: torch.Tensor = integrated('dudt', tags=('internalEnergy',))
     field: torch.Tensor = integrated('dbdt', tags=('magneticField',))
     cleaning: torch.Tensor = integrated('dphidt', tags=('cleaning',))
@@ -31,6 +33,19 @@ class SPMHDState(BaseParticleState):
     omega: torch.Tensor = copied(tags=('omega',))
     fixedParent: torch.Tensor | None = constant(default=None, tags=('fixed_parent',))
     reflected: torch.Tensor | None = ephemeral(default=None)
+
+    def initializeNewState(self, *, borrowStageFields=False, **kwargs):
+        if not borrowStageFields:
+            state = super().initializeNewState(**kwargs)
+            # A caller can evaluate a standard isolated stage directly.
+            state.supports = self.supports.clone()
+            state.densities = self.densities.clone()
+            state.omega = self.omega.clone()
+            return state
+        # A leapfrog stage borrows read-only input arrays. The shared tagged
+        # updates replace each integrated tensor they advance. preprocess()
+        # acquires separate buffers for any in-place RHS or boundary writes.
+        return replace(self, supports=None, densities=None, omega=None, reflected=None)
 
     def magneticField(self, config):
         return self.field * self.densities[:, None] if config.imhd == 1 else self.field
@@ -110,8 +125,9 @@ class SPMHDSystem(BaseSystem):
             velocity, acceleration = fixedDrift(self.state, velocity, acceleration)
         return StageResult(update=replace(self.rates, dxdt=velocity, driftAcceleration=acceleration))
 
-    def initializeNewState(self, *, schemeConfig, **kwargs):
-        return replace(self, state=self.state.initializeNewState(), schemeConfig=schemeConfig)
+    def initializeNewState(self, *, schemeConfig, borrowStageFields=False, **kwargs):
+        state = self.state.initializeNewState(borrowStageFields=borrowStageFields)
+        return replace(self, state=state, schemeConfig=schemeConfig)
 
     def apply_position_update(self, update, spec, **kwargs):
         # The shared position helper needs acceleration with the same dimension
@@ -142,18 +158,29 @@ class SPMHDSystem(BaseSystem):
         prediction = explicit_step(2. * dt)
         self.apply_velocity_update(initialSystem.rates, prediction)
         self.apply_quantity_update(initialSystem.rates, prediction)
-        self.state.omega = initialSystem.state.omega.clone()
+        source = initialSystem.state
+        # The resident solver writes every support at the start of the sweep.
+        # Preserve input rho and Omega for any rows that a failed sweep never reaches.
+        if self.state.supports is None:
+            self.state.supports = torch.empty_like(source.supports)
+            self.state.densities = source.densities.clone()
+            self.state.omega = source.omega.clone()
         if schemeConfig.dim == 2:
             self.state.positions = periodicPositions(self.state, self.domain)
         elif schemeConfig.reflecting:
             self.state.reflected = reflectState(self.state, self.domain)
         else:
-            holdFixed(self.state, initialSystem.state)
+            # launchFixed copies mass into stage boundary rows as well.
+            if self.state.masses is source.masses:
+                self.state.masses = source.masses.clone()
+            holdFixed(self.state, source)
         return self
 
     def finalize(self, initialState, dt, returnValues, updateValues, weights=(), *, schemeConfig, **kwargs):
-        super().finalize(initialState, dt, returnValues, updateValues, weights, schemeConfig=schemeConfig, **kwargs)
-        stage = returnValues[-1][1]
+        # The shared finalizeSystem has already carried stage supports, rho
+        # and Omega over by their copied tags. BaseSystem.finalize would
+        # duplicate those data copies.
+        self.adjacency, stage = returnValues[-1][:2]
         self.state.positions = stage.positions
         if schemeConfig.ihvar == 3:
             self.state.smoothingLengths = stage.smoothingLengths
@@ -163,21 +190,25 @@ class SPMHDSystem(BaseSystem):
                 # velocity with the reflected Euler prediction.
                 seedChange = stage.velocities[:, 0] - initialState.state.velocities[:, 0]
                 self.state.velocities[:, 0].add_(torch.where(stage.reflected, seedChange, 0.))
-                self.state.positions = self.state.positions.clone()
                 crossed = reflectState(self.state, self.domain)
                 updateValues[-1].dvdt[:, 0].masked_fill_(crossed, 0.)
             else:
                 holdFixed(self.state, initialState.state, density=True)
-        self.state.supports = schemeConfig.radius * self.state.smoothingLengths
-        return self
+        if schemeConfig.ihvar == 2 or (schemeConfig.dim == 1 and not schemeConfig.reflecting):
+            self.state.supports = schemeConfig.radius * self.state.smoothingLengths
+        return BaseIntegrationSystem.finalize(self, initialState, dt, returnValues,
+                                              updateValues, weights, schemeConfig=schemeConfig, **kwargs)
 
     def accept(self, result):
         """Publish the shared driver's accepted state and final RHS in fixed storage."""
         state = result.state.state
         rates = result.stages[-1].update
         names = (*integrated_field_names(self), 'supports', 'densities', 'omega')
-        torch._foreach_copy_([getattr(self.state, key) for key in names],
-                             [getattr(state, key) for key in names])
+        copies = [(getattr(self.state, key), getattr(state, key)) for key in names
+                  if getattr(self.state, key) is not getattr(state, key)]
+        if copies:
+            destinations, sources = zip(*copies, strict=True)
+            torch._foreach_copy_(destinations, sources)
         torch._foreach_copy_([getattr(self.rates, key) for key in _RETAINED_RATES],
                              [getattr(rates, key) for key in _RETAINED_RATES])
         return self

@@ -85,9 +85,13 @@ def holdFixed(state, initial, *, density=False):
     if density:
         names += ('densities',)
     for name in names:
-        current = getattr(state, name)
+        current, previous = getattr(state, name), getattr(initial, name)
+        # Disabled fields can still share the incoming read-only storage. The
+        # fixed-row Warp primitive copy may write resistivity in the predictor.
+        if current is previous and (density or name == 'cleaning'):
+            continue
         mask = fixed[:, None] if current.ndim == 2 else fixed
-        current.copy_(torch.where(mask, getattr(initial, name), current))
+        setattr(state, name, torch.where(mask, previous, current))
 
 
 def reflectState(state, domain):
@@ -96,7 +100,7 @@ def reflectState(state, domain):
     low, high = domain.min[0], domain.max[0]
     left, right = x < low, x > high
     crossed = left | right
-    x.copy_(torch.where(left, low + (low - x), torch.where(right, high - (x - high), x)))
+    state.positions = torch.where(left, low + (low - x), torch.where(right, high - (x - high), x))[:, None]
     normal = state.velocities[:, 0]
     normal.copy_(torch.where(crossed, -normal, normal))
     return crossed

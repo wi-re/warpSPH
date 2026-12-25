@@ -1,6 +1,6 @@
 """Isolated device-kernel tests of the experimental SPMHD leapfrog and clock."""
 
-from dataclasses import replace
+from dataclasses import fields, replace
 
 import pytest
 import torch
@@ -65,6 +65,30 @@ def systemFor(state, rates, config, dt):
     return SPMHDSystem(state=state, domain=domain, rates=rates, t=x.new_zeros(1), dt=x.new_full((1,), dt))
 
 
+def assertUnchanged(state, initial):
+    for field in fields(state):
+        value = getattr(state, field.name)
+        before = getattr(initial, field.name)
+        if torch.is_tensor(value):
+            torch.testing.assert_close(value, before, atol=0., rtol=0.)
+        else:
+            assert value == before
+
+
+def test_standard_stage_can_be_used_without_preprocess(fixture):
+    state, rates, config = fixture
+    system = systemFor(state, rates, config, .125)
+    original = state.clone()
+    stage = system.initializeNewState(schemeConfig=config)
+    for field in fields(state):
+        value = getattr(state, field.name)
+        if torch.is_tensor(value):
+            isolated = getattr(stage.state, field.name)
+            assert isolated.data_ptr() != value.data_ptr()
+            isolated.zero_()
+    assertUnchanged(state, original)
+
+
 @pytest.mark.parametrize('hMode', (2, 3))
 def test_shared_driver_endpoint_and_corrector(fixture, hMode):
     state, rates, config = fixture
@@ -80,7 +104,7 @@ def test_shared_driver_endpoint_and_corrector(fixture, hMode):
     predictedX[0] += predictedX.new_tensor((-1., 1.))
     calls = []
 
-    def rhs(stage, halfDt, *, schemeConfig):
+    def rhs(stage, halfDt, *, schemeConfig, borrowStageFields):
         calls.append(stage)
         assert halfDt == dt / 2
         assert stage.t == dt
@@ -90,16 +114,29 @@ def test_shared_driver_endpoint_and_corrector(fixture, hMode):
         torch.testing.assert_close(stage.state.cleaning, start.cleaning + dt * .125)
         torch.testing.assert_close(stage.state.smoothingLengths, start.smoothingLengths + dt * .125)
         torch.testing.assert_close(stage.state.viscosity, torch.ones_like(start.viscosity))
+        assert stage.state.UIDs is state.UIDs
+        assert stage.state.materials is state.materials
+        assert stage.state.kinds is state.kinds
+        assert stage.state.fixedParent is state.fixedParent
+        assert stage.state.masses is state.masses
+        assert stage.state.resistivity is state.resistivity
+        assert stage.state.densities is not state.densities
+        assert stage.state.supports is not state.supports
+        assert stage.state.omega is not state.omega
         stage.state.densities.fill_(1.25)
         stage.state.omega.fill_(.75)
         stage.state.smoothingLengths.fill_(.3125)
+        stage.state.supports.fill_(.625)
+        assertUnchanged(state, start)
         return finalRates, None, stage.state
 
     ptrs = (state.positions.data_ptr(), rates.dvdt.data_ptr(), state.omega.data_ptr())
     step = get_scheme('leapFrog').function
-    result = step(system, system.dt, rhs, schemeConfig=config, priorStep=system.priorStep(config))
+    result = step(system, system.dt, rhs, schemeConfig=config, borrowStageFields=True,
+                  priorStep=system.priorStep(config))
     assert len(calls) == 1 and result.stages[-1].update is finalRates
     assert system.t == 0. and result.state.t == dt
+    assertUnchanged(state, start)
     system.accept(result)
     assert ptrs == (state.positions.data_ptr(), rates.dvdt.data_ptr(), state.omega.data_ptr())
     delta = .5 * dt * (.125 + .25)
@@ -170,7 +207,7 @@ def test_one_dimensional_boundary_kinematics(fixture, reflecting):
     if reflecting:
         destination = .5 - (destination - .5)
 
-    def rhs(stage, halfDt, *, schemeConfig):
+    def rhs(stage, halfDt, *, schemeConfig, borrowStageFields):
         predicted = stage.state
         torch.testing.assert_close(predicted.positions[0, 0], destination)
         if reflecting:
@@ -178,10 +215,21 @@ def test_one_dimensional_boundary_kinematics(fixture, reflecting):
         else:
             torch.testing.assert_close(predicted.velocities[0], old.velocities[0])
             torch.testing.assert_close(predicted.field[0], old.field[0])
+            # The native inflow RHS mutates mass and resistivity on fixed
+            # rows, even when the resistivity derivative is disabled.
+            assert predicted.masses is not state.masses
+            assert predicted.resistivity is not state.resistivity
+            predicted.masses[0] *= 2.
+            predicted.resistivity[0] *= 2.
+            predicted.field[0] *= 2.
+            predicted.densities[0] *= 2.
+        assertUnchanged(state, old)
         return finalRates, None, predicted
 
     step = get_scheme('leapFrog').function
-    result = step(system, system.dt, rhs, schemeConfig=config, priorStep=system.priorStep(config))
+    result = step(system, system.dt, rhs, schemeConfig=config, borrowStageFields=True,
+                  priorStep=system.priorStep(config))
+    assertUnchanged(state, old)
     system.accept(result)
     torch.testing.assert_close(state.positions[0, 0], destination)
     if reflecting:
@@ -190,4 +238,7 @@ def test_one_dimensional_boundary_kinematics(fixture, reflecting):
     else:
         torch.testing.assert_close(state.velocities[0], old.velocities[0])
         torch.testing.assert_close(state.field[0], old.field[0])
+        torch.testing.assert_close(state.masses, old.masses)
+        torch.testing.assert_close(state.resistivity, old.resistivity)
+        torch.testing.assert_close(state.densities, old.densities)
     torch.testing.assert_close(state.cleaning, old.cleaning)

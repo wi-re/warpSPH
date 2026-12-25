@@ -107,7 +107,6 @@ def test_rhs_prepares_stage_without_advancing_or_consuming_the_clock():
         advance(system, config)
         before = {k: v.clone() for k, v in tensors(system)}
         stage = system.initializeNewState(schemeConfig=config)
-        stage.state.omega = system.state.omega.clone()
         rates, neighbors, prepared = spmhdStep(stage, system.dt, schemeConfig=config)
         assert rates is system.workspace.stageRates and rates is not system.rates
         assert neighbors is system.adjacency and prepared is stage.state

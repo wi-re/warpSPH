@@ -15,7 +15,7 @@ def advance(system, config):
     # Use the registered synchronized driver with the release's predicted
     # endpoint. The generic reuse analysis assumes an unpredicted velocity.
     integrator = get_scheme(IntegrationSchemeType.leapFrog)
-    result = integrator(system, system.dt, spmhdStep, schemeConfig=config,
+    result = integrator(system, system.dt, spmhdStep, schemeConfig=config, borrowStageFields=True,
                         priorStep=system.priorStep(config))
     system.accept(result)
     work.clock.evaluate(result.state.t)

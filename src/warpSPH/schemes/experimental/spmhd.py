@@ -25,6 +25,6 @@ def evaluateSPMHD(system, schemeConfig, rates, config=None):
     return rates, system.adjacency, state
 
 
-def spmhdStep(system, dt, config=None, *, schemeConfig, verbose=False):
+def spmhdStep(system, dt, config=None, *, schemeConfig, verbose=False, borrowStageFields=False):
     """Return the update and stage auxiliary data for warpSPHIntegrators."""
     return evaluateSPMHD(system, schemeConfig, system.workspace.stageRates, config)
