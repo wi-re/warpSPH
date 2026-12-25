@@ -2,11 +2,13 @@
 
 On 22 December 2026 the user requested a separate investigation, literature survey first, followed by schemes, validation and useful examples. Branch `codex/spmhd` starts from dev fast-forwarded to the committed frontend at 745cef1c.
 
-**Current priority.** Verify one published method end to end. The
-[two shock tubes](#two-shock-verdict-23-december-2026) pass the paper
-profile and refinement checks with two explicit controls. The printed
-settings fail. Keep the historical reproduction open and hold mixing
-and changes to defaults pending evidence of the original setup.
+**Current result.** The [NDSPMHD v2.1 benchmark](#ndspmhd-matched-benchmark-25-december-2026)
+matches the pinned Fortran executable for the supplied Brio–Wu tube
+and three controls. See the [comparison](reports/spmhd/nd21/README.md)
+and [reproduction guide](docs/mhd_scaffolding.md#matching-ndspmhd-v21-on-briowu).
+This qualifies a single planar CPU FP64 example. The separate
+[2004 reproduction](#two-shock-verdict-23-december-2026) remains open.
+No methods combined or defaults changed.
 
 **Earlier work.** The isolated solver covers periodic, fixed-support
 ideal SPMHD, constrained cleaning and optional shock terms. Known-field
@@ -1148,3 +1150,77 @@ measure maximum trajectory errors, using 1e−7 of max(1, reference peak)
 per state and rate and absolute 1e−10 for clocks. Record even a missed
 strict check separately from the original profile gates. Evaluate spatial
 errors against the same independent grid under refinement.
+
+### NDSPMHD matched benchmark verdict, 25 December 2026
+
+**Keep as a reference benchmark.** Code c7d59ad9 and comparison tools
+745bab78 reproduce the selected release on CPU in FP64. They do not
+resolve the historical 2004 configuration. The [usage guide](docs/mhd_scaffolding.md#matching-ndspmhd-v21-on-briowu)
+records equations, release-specific choices, ownership and commands.
+The [local evidence](reports/spmhd/nd21/README.md) links the original
+inputs, full dumps, per-step rates, hashes, timings, failed trial, movies
+and an independent Athena++ comparison. The [portable subset](reports/spmhd/nd21/comparison.zip)
+contains eleven snapshots from each solver for each case.
+
+Both codes use their own initializers, neighbor searches, density solves,
+derivatives and timesteps. The Fortran release and diagnostic build gave
+byte-identical binary dumps at all 44 outputs. Repeating the four warpSPH
+runs from the committed source reproduced their previous full traces byte
+for byte. The cross-code comparison uses numerical tolerances. Each pair
+passed 19 checks, including every physical state and retained rate, step
+clocks and endpoint profiles. The table reports the worst field at t = 0.1
+as a fraction of its NDSPMHD range. Wall time per step excludes rendering
+in both columns. Fortran includes initialization, logging and binary output.
+The warpSPH number covers the stepper alone.
+
+| Control | N | Steps | Mean / range | Peak / range | Fortran ms | warpSPH ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Double spacing | 405 | 393 | 6.77e−14 | 9.13e−13 | 0.174 | 3.328 |
+| Supplied mshk1 | 804 | 758 | 9.92e−14 | 1.49e−12 | 0.269 | 4.193 |
+| Half spacing | 1602 | 1477 | 3.66e−13 | 4.53e−12 | 0.490 | 6.097 |
+| Half Courant | 804 | 1509 | 1.18e−13 | 3.33e−12 | 0.256 | 4.239 |
+
+The nominal tube had 715 dense and 89 light particles plus four reflected
+ghosts. The full state and rate discrepancy at startup was 4.21e−16 on
+the declared scale and 2.84e−14 on the first nonzero step. The 758
+iterations include the release's zero-duration bootstrap. Across all
+steps the largest absolute x and By discrepancies were 6.94e−15 and
+1.86e−12, and the maximum time difference was 8.74e−16. Peak acceleration
+error was 1.02e−8 in absolute units, or 3.15e−12 on the reference scale.
+The largest scaled discrepancy across all four histories was 3.64e−11.
+The first implementation's 1.87e−7 viscosity-rate error at step 2 failed
+the startup gate even though its final profiles passed. Explicit FP64
+interpolation fixed the bin origin. A focused test reproduces the
+ambient float32 condition.
+
+**Physical accuracy.** Both solvers show the same finite-resolution
+shock smearing and thermal overshoot. Against the 4096-cell Athena++
+HLLD solution at t = 0.1 the spatial mean absolute errors decrease in
+all six fields as spacing falls. Halving Courant alone has little effect.
+
+| Particles | ρ | P | vx | vy | By | u |
+|---|---:|---:|---:|---:|---:|---:|
+| 405 | .01147 | .01696 | .04047 | .04811 | .02591 | .06263 |
+| 804 | .00721 | .01084 | .02400 | .03104 | .01551 | .04326 |
+| 1602 | .00482 | .00785 | .01510 | .02146 | .00992 | .03132 |
+
+Energy drift falls from +0.233% to +0.120% to +0.061%. Nominal
+minimum gap, density, pressure and thermal energy are 0.000633, 0.11667,
+0.08751 and 0.64060. The mass-weighted log entropy proxy rises by
+0.01942. Maximum Bx drift is below 1e−13. Momentum changes by
+(0.090042, −0.149736), close to the expected (0.09, −0.15) from the
+end tractions. The release logs nonzero mean force and a denormal flag.
+Required states and rates stayed finite. A two-particle check accounts
+for kinetic work of the release's global stress offset. That work and
+the boundary fluxes prevent inferring conservation from solver parity.
+The Spheral 116c71f2e check remains limited to the viscosity-switch
+structure because its source has no matching magnetic solver.
+
+**Cost and limits.** The nominal executable took 0.204 s. The warpSPH
+stepper took 3.178 s, about 16 times slower. Including monitoring and
+VisPy rendering the loop took 6.569 s (8.667 ms/step) against the prior
+6.717 s (8.862 ms/step). The Python and Torch reference uses Core
+neighbor search and release-specific kernel tables. It is CPU-only.
+No registered solver, CUDA step, production default or Paper I operator
+changed. The Ryu–Jones seven-wave case and multidimensional divergence
+control remain outside this verification.

@@ -5,6 +5,104 @@ formulation and its validation gates. The [driven turbulence plan](../DRIVEN_TUR
 owns magnetic extensions to meshless fluxes and forcing. Both can use the
 [independent continuum references](../scripts/_mhdReference.py).
 
+## Matching NDSPMHD v2.1 on Brio–Wu
+
+This isolated CPU FP64 benchmark targets the May 2015 release and
+`MHD/test1-1.5Dbriowu-shock/mshk1.in`. Its companion `.shk` file defines
+the two far states. [Price (2012)](https://arxiv.org/abs/1012.1885)
+describes the numerical method and the initial code release. The executable
+and input files pin the later implementation choices. In particular, the
+paper's Figure 14 uses a 2D quintic calculation. The example here uses one
+spatial coordinate, planar velocity and magnetic fields, and the cubic spline.
+Keep it separate from the 2004 reproduction below.
+
+### Running the comparison
+
+Use the repository environment with GNU Make, gfortran, VisPy and ffmpeg.
+The reference reader expects little-endian gfortran records with four-byte
+record markers and eight-byte real values. Use a fresh directory for each
+case. Select the current checkout before importing warpSPH. Prefix GUI
+commands with `xvfb-run -a` on a headless Linux machine.
+
+```sh
+export warpSPHCore_PRECISION=float64 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+out=reports/spmhd/nd21-local
+mkdir -p "$out"
+url=https://github.com/danieljprice/ndspmhd/releases/download/v2.1
+for file in ndspmhd-v2.1.tar.gz ndspmhd-examples-v2.1.tar.gz
+do
+    curl -fL "$url/$file" -o "$out/$file"
+done
+variant=mshk1
+ref="$out/$variant/ref"
+port="$out/$variant/warp"
+xvfb-run -a python -u examples/spmhd/nd21_reference.py \
+    --case "$variant" --archives "$out" --exportRoot "$ref"
+xvfb-run -a python -u examples/spmhd/nd21_brio_wu.py \
+    --case "$variant" --exportRoot "$port"
+python examples/spmhd/validate_nd21.py "$ref" "$port"
+python examples/spmhd/nd21_plot.py "$ref" "$port" "$out/$variant/comparison.png"
+```
+
+The [reference driver](../examples/spmhd/nd21_reference.py) checks both
+archive SHA-256 digests before extraction. It builds and runs the unmodified
+Fortran target, then a separate copy with read-only tracing. All eleven
+binary dumps must agree byte for byte, including ghost rows. The trace
+records physical particles after initialization and each accepted step.
+Its dt is the **next** step size. The first loop iteration has dt = 0.
+The [warpSPH driver](../examples/spmhd/nd21_brio_wu.py) takes no reference
+state or time schedule as input. Each trajectory produces a movie, dumps
+and timing data. Allow about 0.5 GB for the nominal pair and about 3 GB
+for a sweep.
+
+Repeat with `coarse`, `fine` and `half-courant` to double the requested
+spacing, halve it or halve the Courant factor separately. Both drivers
+take the same case argument. The [validator](../examples/spmhd/validate_nd21.py)
+checks those inputs, the physical rows in the dumps, the output step
+numbers, every accepted state and retained rate, and the clock history.
+It writes `comparison.json` in the candidate directory and returns nonzero
+on a missed gate. Densities, gas pressure, both velocities, transverse
+field and thermal energy are interpolated without alignment to 4096 cell
+centres on [−0.45, 0.45]. Spatial errors are divided by the full reference
+particle range of each field. Particle-index errors and absolute maxima
+are also recorded. The [static comparison plot](../examples/spmhd/nd21_plot.py)
+requires Matplotlib. Both the validator and the plot accept the optional
+argument `--athena reference.npz` for an [independent comparison](#briowu-shock-tube).
+Include scalar `gamma=2` and `mu=1` alongside the primitive arrays and time.
+
+### Release choices and code ownership
+
+* The [sampler](../src/warpSPH/sample/nd21.py) matches `setup_shockND.f90`.
+  The nominal separation 0.000705 sets extended faces at ±0.50423.
+  Filling the two halves yields 715 and 89 particles. Each mass equals
+  the fitted left spacing. Initial u and By jump sharply. Density summation
+  changes the pressure near the interface while preserving the assigned u.
+* The [density operator](../src/warpSPH/modules/spmhd/nd21_density.py)
+  uses Core's union of supports, reflected ghost rows and the release's
+  4000 intervals in squared kernel radius. The independently tabulated
+  radial derivative and decimal normalization matter for parity. The
+  Newton iteration uses h = 1.2 m/ρ with tolerance 1e−4 and retains the
+  h at which the converged sum was evaluated. `gradh` in a dump is 1/Ω.
+* The [pair operator](../src/warpSPH/modules/spmhd/nd21.py) matches
+  `ratesND_mhd.f90`. It evolves thermal energy and B directly. The global
+  stress subtraction is the larger of 0.75 and the maximum of B²/2 − P.
+  Its kinetic work has no paired thermal source. Viscosity acts on approach
+  with a floor of 0.1. Conductivity and resistivity use coefficients 1 and
+  0.5 in either direction. The magnetic signal is mean fast speed plus
+  absolute normal velocity jump. This differs from the example in
+  [Price (2012), Eq. 138](https://arxiv.org/pdf/1012.1885#page=35).
+* The [state](../src/warpSPH/systems/nd21.py) distinguishes accepted
+  values from retained predictor rates. The [leapfrog step](../src/warpSPH/schemes/experimental/nd21.py)
+  predicts a full step, evaluates one fresh set of rates and corrects
+  velocity, field, u, h and viscosity by the trapezoidal rule. Density
+  stays at the predictor sum. The [clock](../src/warpSPH/modules/timestep/nd21.py)
+  uses the release force and Courant constraints and clips to each
+  scheduled output. The AV limit is recorded separately.
+
+This fixture makes no claim about production performance, multidimensional
+divergence cleaning or other NDSPMHD options. No registered scheme changes.
+
+
 ## Reproducing Price & Monaghan I
 
 The [Paper I shock tube driver](../examples/spmhd/pm04_brio_wu.py) isolates the
