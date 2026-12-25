@@ -1118,3 +1118,33 @@ with warnings. No numerical run or claim of agreement.
 
 Recommendation only. Preserve the existing Paper I work and hold off on
 new implementation or model selection until a reference is chosen.
+
+### NDSPMHD matched benchmark, 25 December 2026
+
+The user authorized the pinned NDSPMHD plan and requested a matched
+comparison. Start with unmodified v2.1 and its supplied 1D mshk1 inputs.
+Preserve source, build, dumps, actual step times and a separate diagnostic
+build for full-precision state and rates. Require identical release and
+instrumented physical dump data. Independently initialize warpSPH and
+advance from its own rates and timesteps. Do not import the Fortran
+solution into the new solver. Compare state and derivatives at startup,
+early steps, all output times, and the published t = 0.1 endpoint.
+Report raw maxima, spatial MAE, normalized peak and mean errors, actual
+counts, clocks, dissipation, positivity, budgets and cost. The primary
+gate is below 1% spatial mean and 5% peak per non-constant field relative
+to its reference range at the endpoint. Target 1e−7 relative to a unit
+or field scale for initial states and rates and the first step. Check
+the independent Athena++ profile to separate code parity from physics
+error. Preserve failures. No changes to Paper I or registered schemes.
+
+The first paired trajectory passed the final profiles but missed the
+startup viscosity derivative. The second passed all original checks after
+fixing an implicit float32 conversion in interpolation. Before sensitivity
+runs, freeze the solver and check the same comparison with only C halved
+(0.15) or only psep halved or doubled (0.0003525 or 0.00141). Scale the
+extended domain and particle mass with spacing exactly as the release
+does. Require the same output step indices per pair. For regression also
+measure maximum trajectory errors, using 1e−7 of max(1, reference peak)
+per state and rate and absolute 1e−10 for clocks. Record even a missed
+strict check separately from the original profile gates. Evaluate spatial
+errors against the same independent grid under refinement.
