@@ -55,29 +55,48 @@ def gridError(row, grid):
 def freshDivergence(row, config):
     """Recompute all three operators from the accepted state without stepping it."""
     import torch
-    from warpSPH.modules.spmhd.nd21_2d import nd21Divergences2D
-    from warpSPH.modules.spmhd.nd21_2d_density import nd21Pairs2D
-    from warpSPH.systems.nd21_2d import ND21State2D
+    import warp as wp
+    from warpSPH.modules.spmhd.neighbors import SPMHDNeighbors, warpView
+    from warpSPH.modules.spmhd.rates import launchRates
+    from warpSPH.sample.spmhd import sampleSPMHD
+    from warpSPH.systems.spmhd import SPMHDUpdate
+    from warpSPH.utils.cudaGraph import forkedStream
 
-    def field(*keys):
-        return torch.from_numpy(np.column_stack([row[k] for k in keys]))
-    b = field('Bx', 'By', 'Bz')
-    rho = torch.from_numpy(row['rho'])
-    state = ND21State2D(x=field('x', 'y'), v=field('vx', 'vy', 'vz'),
-                       b=b if config.imhd == 11 else b/rho[:, None],
-                       rho=rho, m=torch.from_numpy(row['m']), h=torch.from_numpy(row['h']),
-                       en=torch.from_numpy(row['u']), alpha=torch.from_numpy(row['alpha']),
-                       omega=torch.from_numpy(1./row['gradh']), psi=torch.zeros_like(rho))
-    pairs = nd21Pairs2D(state.x, state.h, config)
-    estimates = nd21Divergences2D(state, pairs, config)
-    b2 = b.square().sum(dim=1)
-    volume = state.m/rho
+    state = sampleSPMHD(config)
+    def restore(tensor, *keys):
+        data = np.column_stack([row[k] for k in keys]) if tensor.ndim == 2 else row[keys[0]]
+        tensor.copy_(torch.from_numpy(data))
+    restore(state.positions, 'x', 'y')
+    restore(state.velocities, 'vx', 'vy', 'vz')
+    restore(state.field, 'Bx', 'By', 'Bz')
+    for name, key in [('masses', 'm'), ('densities', 'rho'), ('smoothingLengths', 'h'),
+                      ('internalEnergies', 'u'), ('viscosity', 'alpha'), ('resistivity', 'alphaB'),
+                      ('cleaning', 'phi' if config.cleanSigma is not None else 'psi')]:
+        restore(getattr(state, name), key)
+    restore(state.omega, 'gradh')
+    state.omega.reciprocal_()
+    state.supports.copy_(state.smoothingLengths*config.radius)
+    if config.imhd == 1:
+        state.field.div_(state.densities[:, None])
+    rates = SPMHDUpdate.allocate(state)
+    restore(rates.drhodt, 'drho')
+    with forkedStream({}, 'accepted divergence', state.positions.device):
+        neighbors = SPMHDNeighbors(state, config, maxSupport=6.*config.psep)
+        supports = warpView(state.supports)
+        neighbors.buildGrid(warpView(state.positions), supports)
+        neighbors.collect(supports)
+        launchRates(state, config, neighbors, rates)
+    if int(wp.to_torch(neighbors.status)[0]):
+        raise RuntimeError('Invalid accepted-state neighborhood')
+    b2 = state.magneticField(config).square().sum(dim=1)
+    volume = state.masses/state.densities
     def stats(value):
-        normalized = state.h*value.abs()/b2.sqrt().clamp_min(1.e-14)
-        weighted = ((volume*(state.h*value).square()).sum()/(volume*b2).sum()).sqrt()
+        normalized = state.smoothingLengths*value.abs()/b2.sqrt().clamp_min(1.e-14)
+        weighted = ((volume*(state.smoothingLengths*value).square()).sum()/(volume*b2).sum()).sqrt()
         return dict(mean=float(normalized.mean()), peak=float(normalized.max()),
                     p99=float(torch.quantile(normalized, .99)), fieldWeightedRMS=float(weighted))
-    return {k: stats(v) for k, v in estimates._asdict().items()}
+    return dict(release=stats(rates.divergence), difference=stats(rates.cleaningDivergence),
+                symmetric=stats(rates.symmetricDivergence))
 
 
 def snapshot(series, index):
@@ -90,10 +109,10 @@ def target(grid, time):
 
 
 def evaluate(folder, grid):
-    from warpSPH.systems.nd21_2d import ND21Config2D
+    from warpSPH.configurations.spmhd import SPMHDConfig
 
     settings = json.loads((folder/'case.json').read_text())
-    config = ND21Config2D(**settings['config'])
+    config = SPMHDConfig(**settings['config'])
     case = settings['case']
     data = load(folder/'dumps.npz')
     report = json.loads((folder/'comparison.json').read_text())

@@ -1,65 +1,77 @@
-"""Internal settings for the periodic, fixed-support SPMHD experiment."""
+"""Private controls for the graph-captured SPMHD scheme.
+
+Integer choices follow the input switches in NDSPMHD v2.1. Benchmark
+sampling and release presets are separate from the numerical controls.
+"""
 from dataclasses import dataclass
 import math
 
 
-RESISTIVITY_SIGNALS = ('fast', 'transverse')
-
-
 @dataclass(frozen=True)
 class SPMHDConfig:
-    gamma: float = 5 / 3
-    mu: float = 1.0
-    # None disables the whole cleaning subsystem. Zero retains wave transport.
-    cleaningSigma: float | None = None
-    tensileCorrection: float = 0.
-    alphaViscosity: float = 0.
-    alphaResistivity: float = 0.
-    resistivitySignal: str = 'fast'
-    # Fixed uniform references for the perturbation stress and its paired budget.
-    referencePressure: float = 0.
-    referenceField: tuple[float, float, float] = (0., 0., 0.)
-    alphaConductivity: float = 0.
-    # Optional reference density for the periodic volume experiment, V*=sum(m)/rhoMean.
-    volumeDensity: float | None = None
-    # Exponent of the common density rescaling. One prescribes total volume.
-    volumeExponent: float = 1.
+    dim: int
+    xmin: tuple[float, ...]
+    xmax: tuple[float, ...]
+    psep: float
+    gamma: float
+    endTime: float
+    outputInterval: float
+    case: str = ''
+    hfact: float = 1.2
+    tolh: float = 1.e-4
+    maxdensits: int = 250
+    ikernel: int = 0
+    ihvar: int = 2
+    imhd: int = 11
+    imagforce: int = 6
+    idivbzero: int = 0
+    psidecayfact: float = 0.1
+    iav: int = 2
+    iavlim: int = 2
+    iavlimu: int = 0
+    iavlimB: int = 0
+    alphaMin: float = 0.1
+    alphaUMin: float = 1.
+    alphaBMin: float = 0.1
+    beta: float = 2.
+    avdecayconst: float = 0.1
+    courantFactor: float = 0.3
+    forceFactor: float = 0.25
+    maxSteps: int = 1_000_000
+    cleanSigma: float | None = None
+    backgroundBx: float = 0.
+    vxLeft: float = 0.
+    vxRight: float = 0.
 
     @property
-    def usesReferenceStress(self):
-        return self.referencePressure != 0 or any(self.referenceField)
+    def reflecting(self):
+        return self.dim == 1 and self.vxLeft == self.vxRight == 0.
+
+    @property
+    def radius(self):
+        return 3. if self.ikernel == 3 else 2.
 
     def __post_init__(self):
-        if self.resistivitySignal not in RESISTIVITY_SIGNALS:
-            raise ValueError('resistivitySignal must be fast or transverse')
-        if self.tensileCorrection not in (0., 0.5, 1.):
-            raise ValueError('tensileCorrection must be 0, 0.5 or 1')
-        if not math.isfinite(self.gamma) or self.gamma <= 1:
-            raise ValueError('gamma must be finite and greater than one')
-        if not math.isfinite(self.mu) or self.mu <= 0:
-            raise ValueError('mu must be finite and positive')
-        sigma = self.cleaningSigma
-        if sigma is not None and (not math.isfinite(sigma) or sigma < 0):
-            raise ValueError('cleaningSigma must be finite and nonnegative')
-        for name in ('alphaViscosity', 'alphaResistivity', 'alphaConductivity'):
-            coefficient = getattr(self, name)
-            if not math.isfinite(coefficient) or coefficient < 0:
-                raise ValueError(f'{name} must be finite and nonnegative')
-
-        if not math.isfinite(self.referencePressure) or self.referencePressure < 0:
-            raise ValueError('referencePressure must be finite and nonnegative')
-        if (not isinstance(self.referenceField, tuple) or len(self.referenceField) != 3
-                or not all(math.isfinite(component) for component in self.referenceField)):
-            raise ValueError('referenceField must be a tuple of three finite components')
-        if self.usesReferenceStress and self.tensileCorrection != 0:
-            raise ValueError('Reference stress requires zero tensileCorrection to preserve linear momentum and shifted energy')
-        if not math.isfinite(self.volumeExponent) or not 0 < self.volumeExponent <= 1:
-            raise ValueError('volumeExponent must be finite and in (0, 1]')
-        if self.volumeDensity is None and self.volumeExponent != 1.:
-            raise ValueError('Changing volumeExponent requires volumeDensity')
-        if self.volumeDensity is not None:
-            if not math.isfinite(self.volumeDensity) or self.volumeDensity <= 0:
-                raise ValueError('volumeDensity must be finite and positive')
-            if (self.usesReferenceStress or self.tensileCorrection or self.cleaningSigma is not None
-                    or self.alphaViscosity or self.alphaResistivity or self.alphaConductivity):
-                raise ValueError('volumeDensity requires ideal periodic SPMHD without reference stress or tensile subtraction')
+        if self.dim not in (1, 2) or len(self.xmin) != self.dim or len(self.xmax) != self.dim:
+            raise ValueError('SPMHD requires a line or plane with matching domain bounds')
+        if not all(math.isfinite(b-a) and b > a for a, b in zip(self.xmin, self.xmax)):
+            raise ValueError('SPMHD requires finite, ordered domain bounds')
+        positive = (self.psep, self.gamma-1., self.hfact, self.tolh, self.endTime,
+                    self.outputInterval, self.courantFactor, self.forceFactor, self.psidecayfact)
+        switches = (self.alphaMin, self.alphaBMin, self.alphaUMin, self.beta, self.avdecayconst)
+        if (any(not math.isfinite(x) or x <= 0. for x in positive)
+                or any(not math.isfinite(x) or x < 0. for x in switches)
+                or self.maxSteps < 1 or self.maxdensits < 1):
+            raise ValueError('Invalid SPMHD physical or timestep controls')
+        if self.ikernel not in (0, 3) or self.ihvar not in (2, 3) or self.imhd not in (1, 11):
+            raise ValueError('Unsupported kernel, smoothing length or induction choice')
+        if self.iav != 2 or self.iavlim != 2 or self.iavlimu or self.iavlimB not in (0, 2):
+            raise ValueError('Unsupported dissipation switches')
+        if self.dim == 1:
+            if self.imagforce not in (2, 5) or self.ikernel or self.idivbzero or self.cleanSigma is not None:
+                raise ValueError('Shock tubes require a cubic kernel, force 2 or 5 and no cleaning')
+        elif self.imagforce != 6 or self.idivbzero not in (0, 2) or self.iavlimB:
+            raise ValueError('Periodic decks require force 6 and fixed resistivity')
+        if self.cleanSigma is not None and (
+                self.idivbzero or not math.isfinite(self.cleanSigma) or self.cleanSigma < 0.):
+            raise ValueError('Constrained cleaning requires sigma >= 0 and the native switch off')

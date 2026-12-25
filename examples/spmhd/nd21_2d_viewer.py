@@ -18,23 +18,6 @@ class _ViewerSpec:
         return dict(tLimit=self.tLimit, store=self.store)
 
 
-class _Particles:
-    def __init__(self, state, config, labels, kinds):
-        self.state = state
-        self.config = config
-        self.UIDs, self.kinds = labels, kinds
-        self.positions, self.velocities = state.x, state.v
-        self.masses, self.densities, self.internalEnergies = state.m, state.rho, state.en
-
-    @property
-    def pressures(self):
-        return self.state.pressure(self.config)
-
-    @property
-    def supports(self):
-        return (3. if self.config.ikernel == 3 else 2.) * self.state.h
-
-
 class Viewer:
     """Register once and use the native pause, stop, and capture workflow."""
 
@@ -66,21 +49,25 @@ class Viewer:
             print(f'[warpSPH] Viewer registration receipt could not be saved: {error}', flush=True)
         print(f"[warpSPH] Viewer registered {identity['remoteRunID']} at {identity['remoteEndpoint']}", flush=True)
 
-    def _frame(self, system):
-        state = system.state
+    def step(self, row, step):
+        """Use the exact exported row even if later steps are already queued."""
+        if self.publisher is None:
+            return
         if self.labels is None:
-            # NDSPMHD keeps row identity through periodic wraps and all steps.
-            self.labels = torch.arange(len(state.x), dtype=torch.int64, device=state.x.device)
-            self.kinds = torch.zeros_like(self.labels, dtype=torch.int32)
-        self.context.config.dt = system.dt
-        return SimpleNamespace(t=system.t, state=_Particles(state, self.config, self.labels, self.kinds))
+            self.labels = torch.arange(len(row['x']), dtype=torch.int32)
+            self.kinds = torch.zeros_like(self.labels)
+        def columns(*keys):
+            return torch.stack([torch.from_numpy(row[k]) for k in keys], dim=1)
+        self.context.config.dt = float(row['dt'])
+        state = SimpleNamespace(positions=columns('x', 'y'), velocities=columns('vx', 'vy', 'vz'),
+            masses=torch.from_numpy(row['m']), densities=torch.from_numpy(row['rho']),
+            internalEnergies=torch.from_numpy(row['u']), pressures=torch.from_numpy(row['p']),
+            supports=torch.from_numpy(row['h']*self.config.radius), UIDs=self.labels, kinds=self.kinds)
+        self.frame = SimpleNamespace(t=float(row['time']), state=state)
+        self.lastStep = step
+        self.publisher.post_step(self.context, self.frame, step)
 
-    def step(self, system):
-        """Publish a completed boundary, blocking here only when the viewer requests it."""
-        if self.publisher is not None:
-            self.publisher.post_step(self.context, self._frame(system), system.step)
-
-    def close(self, system, ok):
+    def close(self, ok):
         publisher = self.publisher
         if publisher is None:
             return
@@ -88,10 +75,11 @@ class Viewer:
         status = 'stopped' if publisher.stopping.is_set() else 'completed' if ok else 'failed'
         message = 'Stopped from the companion.' if status == 'stopped' else ''
         try:
-            publisher.update(step=system.step, time=system.t, dt=system.dt,
-                             particles=len(system.state.x), dimension=2)
-            if status == 'completed':
-                publisher.finish(self.context, self._frame(system), system.step)
+            if self.labels is not None:
+                publisher.update(step=self.lastStep, time=self.frame.t, dt=self.context.config.dt,
+                                 particles=len(self.labels), dimension=2)
+                if status == 'completed':
+                    publisher.finish(self.context, self.frame, self.lastStep)
         except self.stoppedError:
             status, message = 'stopped', 'Stopped from the companion.'
             raise

@@ -36,7 +36,7 @@ def plot(reference, candidate, target, athena=None):
     fig.subplots_adjust(left=.075, right=.97, bottom=.12, top=.81, hspace=.50, wspace=.18)
     fig.text(.075, .944, f'{title} shock tube', fontsize=24, weight='bold')
     fig.text(.075, .906, f"NDSPMHD v2.1   /   t = {shock.end:g}   /   {report['n']:,} particles   /   "
-             f"{report['steps']['warpSPH'][-1]:,} steps   /   CPU, double precision", fontsize=12, color=subtle)
+             f"{report['steps']['warpSPH'][-1]:,} steps   /   Warp CUDA, double precision", fontsize=12, color=subtle)
     legend = [Line2D([], [], color=blue, lw=2, label='NDSPMHD Fortran'),
               Line2D([], [], ls='', marker='o', ms=5, color=teal, markerfacecolor='white', label='warpSPH')]
     if independent:

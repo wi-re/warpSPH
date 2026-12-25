@@ -41,7 +41,7 @@ def wave(root):
     phase = np.linspace(0., 1., 800)
     for t, ax in zip((1., 5.), axes[0]):
         ax.plot(phase, .1*np.sin(2*np.pi*phase), color=COPPER, ls='--', lw=1.9, label='Exact wave')
-        for name, color, label in [('ref/release', BLUE, 'NDSPMHD v2.1'), ('warp', GREEN, 'warpSPH')]:
+        for name, color, label in [('ref/release', BLUE, 'NDSPMHD v2.1'), ('warp', GREEN, 'Warp CUDA')]:
             s = profile(root, 'mstable', t, name)
             x = (np.sqrt(.75)*s['x']+.5*s['y']) % 1.
             b = np.sqrt(.75)*s['By']-.5*s['Bx']
@@ -74,7 +74,7 @@ def wave(root):
         ax.grid(axis='y', color='#e4ebef')
         ax.set_axisbelow(True)
     fig.text(.065, .039, 'Errors include both transverse components. The finest run covers one period. '
-             'The upper panels show every 15th warpSPH particle.', color=MUTED)
+             'The upper panels show every 15th Warp CUDA particle.', color=MUTED)
     fig.savefig(root/'wave.png', dpi=165, facecolor='white')
     plt.close(fig)
 
@@ -109,7 +109,7 @@ def vortex(root, full):
     grid = load(root/'athena/reference.npz')
     idx, = np.flatnonzero(grid['time'] == .5)
     data.append({k: grid[k][idx] for k in ('rho', 'Bx', 'By')})
-    for col, (title, values) in enumerate(zip(('NDSPMHD v2.1', 'warpSPH', 'Athena++   /   128 × 128 cells'), data)):
+    for col, (title, values) in enumerate(zip(('NDSPMHD v2.1', 'Warp CUDA', 'Athena++   /   128 × 128 cells'), data)):
         axes[0, col].set_title(title, fontsize=13)
         for row, (value, top, cmap) in enumerate(((values['rho'], .55, 'magma'),
                                                 (.5*(values['Bx']**2+values['By']**2), .17, 'viridis'))):

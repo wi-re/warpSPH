@@ -12,7 +12,7 @@
 - [IISPH](incompressible/IISPH.md), [DFSPH](incompressible/DFSPH.md), [migration](incompressible/MIGRATION.md), [sampling recovery](incompressible/SAMPLING_RECOVERY.md), [experimental pressure boundaries](incompressible/PRESSURE_BOUNDARIES.md)
 - [ACSPH paper equations](acsph/PAPER_EQUATIONS.md), [source comparison](acsph/DYNGPUSPH_COMPARISON.md), [reference presets](acsph/REFERENCE_PRESETS.md)
 - [Meshless initialization and boundaries](meshless.md), [pressure-based SPH](pesph.md), [driven turbulence](driven_turbulence.md)
-- [Thermal transport](thermal_transport_scaffolding.md), [Periodic SPMHD and meshless MHD contracts](mhd_scaffolding.md)
+- [Thermal transport](thermal_transport_scaffolding.md), [Warp CUDA SPMHD and meshless MHD contracts](mhd_scaffolding.md)
 - [Chunked distributed support](chunked_distributed_support.md), [Morton stepping](particle_layout/morton-stepper.md), [continuation](particle_layout/continuation.md), [restart inputs](particle_layout/restart-inputs.md), [persistence](particle_layout/persistence.md), [distributed ownership](particle_layout/distributed.md), [native layouts](particle_layout/native-solvers.md), [stage preparation](particle_layout/stage-preparation.md)
 - [Linear solvers](linalg/SOLVER_INVENTORY.md), [implicit shifting operators](regression/implicit_shifting_operator_choice.md), [implementation lessons](LESSONS_LEARNED.md)
 
