@@ -18,49 +18,47 @@ and validation criteria. The [implementation guide](docs/mhd_scaffolding.md)
 maps each equation and driver to its owner. The public solver roster and
 defaults are unchanged.
 
-## Architecture review, 25 December 2026
+## Shared implementation and measurements, 25 December 2026
 
-The benchmark uses the base state types but bypasses shared stage preparation.
-`modules/spmhd/density.py` implements its own density gather, grad-h and
-support iteration. `modules/spmhd/integration.py` implements a local
-predictor and corrector. The scheme advances a full step directly.
-The comparisons below establish numerical behavior only. The requested
-architecture remains incomplete. Check the existing density and adaptive
-support interfaces and the shared integrator driver against the release
-stage semantics before retaining any special handling.
+The user requested removal of duplicate machinery and new measurements
+with the same acceptance criteria. Revision `27527d93` removes the local
+integrator kernels and full-step scheme. The example calls the registered
+synchronized leapfrog. The system handles tagged state and the predicted
+endpoint. The scheme supplies stage derivatives. The stage calls
+`solveStageSupport` with a resident Monaghan extension, shares density
+moments with PESPH and uses Core spline values and radial derivatives.
+The [implementation guide](docs/mhd_scaffolding.md) explains why reflected
+slots, the q² lookup, the release Newton residual and device termination
+require specialization. The registry warns about retained leapfrog rates.
+These decks predict endpoint velocity. Formal time order remains unverified.
 
-## Qualification of the CUDA rewrite
-
-Use the unmodified NDSPMHD v2.1 release and a dump-checked diagnostic
-build. Start the GPU calculation from the deck, with independent rates,
-timesteps and output decisions. Keep the scaled state and derivative
-threshold of 1e−7 and absolute clock threshold of 1e−10. Require matching
-output steps, positive states and the existing shock profile gates.
-Check physical accuracy against the analytic wave, SPLASH Riemann
-profiles and Athena++ separately. Keep constrained cleaning as a
-single-change control outside the release trajectory count.
-
-The [CUDA benchmark report](reports/spmhd/cuda/README.md) and
-[comparison archive](reports/spmhd/cuda/comparison.zip) cover the
-committed solver. The first corrected matrix and the final matrix have
-identical numerical reports. All 35 trajectory runs used CUDA graphs.
-Eight profiled warm steps issued eight graph launches with no host sync.
-The validation harness exports a block every 16 steps outside the graph.
+The [new report](reports/spmhd/shared/README.md) and
+[comparison archive](reports/spmhd/shared/comparison.zip) include all
+35 cases, timing pairs, profiler output, physical controls and the
+synchronized movie. Compare the [previous CUDA report](reports/spmhd/cuda/README.md)
+at `6286c656`. Both runs start independently from the decks and use the
+unmodified NDSPMHD v2.1 executable and its dump-checked diagnostic build.
+The thresholds remain 1e−7 for scaled state and rates and 1e−10 for
+absolute clock errors. All output schedules and pass/fail outcomes match
+the previous implementation. All runs retained positive density, pressure
+and internal energy.
 
 | Check | Outcome and decision |
 | --- | --- |
-| 1D tubes | All 20 Brio–Wu, Ryu–Jones and Tóth runs passed. Keep the two force and induction comparisons as options. The small cases are slower per step than the serial executable. |
-| Periodic 2.5D | Ten of eleven passed. The 128² Orszag–Tang trajectory fails the state, derivative and clock checks despite reaching t = 1 at step 910 with unchanged output indices. First crossings occurred at steps 423, 415 and 559 respectively. |
-| Local consistency | All 910 transitions from restored Fortran inputs passed with maximum scaled state error 1.32e−14 and rate error 1.09e−12. This does not qualify the independent trajectory. |
-| Resolution | One-period Alfvén field RMS is 8.15% at the supplied spacing and 1.76% at 64 × 128. The 5% nominal target remains open. At t = 0.5 the vortex density MAE against Athena++ falls from 0.0387 at 16² to 0.0111 at 128². |
-| Constrained cleaning | Mean divergence decreased in all four controls. At 64² the endpoint mean fell from 0.02487 to 0.01573 and ideal-energy drift grew from 0.269% to 0.404%. Keep optional. |
-| Cost | The 128² loop took 9.242 s or 10.156 ms per step with verification and drawing. CUDA events measured 2.684 ms per step. The original executable took 17.637 s or 19.382 ms per step with different output costs. |
+| Independent runs | All 20 shock tubes and 10 of 11 periodic trajectories passed. No change to the public roster or defaults. |
+| 128² Orszag–Tang | Reached t = 1 at step 910 with all 101 output indices matched. Rates first exceeded tolerance at step 418, state at 419 and clocks at 558. Final peak density difference was 0.01120. Keep the trajectory marked failed. |
+| Local consistency | All 910 isolated transitions from restored reference inputs passed. Peak scaled state error was 1.32e−14 and rate error was 1.23e−12. The separate one-ULP Fortran perturbation reached a peak density difference of 0.01054. The origin of the growth remains unresolved. |
+| Resolution | One-period Alfvén field RMS was 8.15% at nominal resolution, 8.97% at half Courant and 1.76% at 64 × 128. The nominal 5% target remains open. Against Athena++ at t = 0.5, vortex density MAE fell from 0.0387 at 16² to 0.0111 at 128². |
+| Cleaning | Four optional controls reduced mean divergence. At 64² the endpoint mean fell from 0.02487 to 0.01573 and ideal-energy drift rose from 0.269% to 0.404%. Keep separate from release qualification. |
+| Cost | The 128² validation loop took 10.563 s or 11.607 ms/step. CUDA events measured 3.963 ms/step versus 2.684 previously, with competing GPU work observed. Matched early-step timings increased 29–38% for shocks and 2.8–9.8% for periodic cases. This is a regression. |
+| Profiling | One graph launch per warm step with no host sync inside replay. Ryu–Jones device activities rose from 57 to 203 per step, including more tensor operations and copies. The number of density sweeps was unchanged. |
+| Tests | 95 focused FP64 and 69 FP32 tests passed. A separate PESPH infinite-mass gradient discrepancy reproduces on the original and shared reductions. The full repository suite was collected only. |
 
-Next isolate the growth of the vortex error before the first derivative
-threshold crossing. Compare changes in pair membership and summation
-order with the unchanged stepper and the independent Fortran sensitivity
-control. Keep the original trajectory criteria. No common production
-configuration, 3D capability or restart qualification is claimed.
+Keep the shared architecture experimental. Reduce graph work through the
+shared state lifecycle and measure again. For the trajectory failure,
+compare pair membership and reduction order before step 418, preserving
+the independent reference and tolerances. No 3D, restart or production
+qualification is claimed.
 
 The prior experiments and their unresolved failures remain in the
 [retired investigation record](reports/spmhd/cuda/retired-plan.md)

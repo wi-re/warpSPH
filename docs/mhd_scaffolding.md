@@ -27,25 +27,58 @@ require Core FP64. Warp kernels specialize on the Core scalar type.
   terminal cell can require an extra cell across a periodic seam.
   Reflected indices encode a physical parent and an image side. They
   must go through the scheme's pair geometry before indexing the state.
-- [Density](../src/warpSPH/modules/spmhd/density.py) iterates on device
-  with a CUDA graph while node. The iteration limit, unsupported
-  smoothing radius and row overflow set device error flags. The example
-  rejects the step. Increasing storage cannot change a physical cutoff.
+- [Initialization](../src/warpSPH/initializers/spmhd.py) allocates the
+  system, solves the primitive density, converts B when the deck evolves
+  B/ρ and evaluates startup derivatives. Both density status words
+  survive the second solve.
+- The [stage equations](../src/warpSPH/schemes/experimental/spmhd.py)
+  call [solveStageSupport](../src/warpSPH/modules/adaptiveSupport/stage.py)
+  and return the update, adjacency and stage state. The stage callback
+  never advances time or overwrites the retained input derivative.
+- [Density moments](../src/warpSPH/modules/density/moments.py) share
+  their reduction with the [PESPH pressure
+  sums](../src/warpSPH/modules/pesph/_warp_operators.py). Core spline
+  values and radial derivatives fill the release's table at startup.
+  The [deck-specific pair](../src/warpSPH/modules/spmhd/density.py)
+  interpolates in squared radius, handles virtual images and accumulates
+  continuity with the release's velocity convention. The ordinary
+  analytic density gather assumes direct particle indices and cannot
+  interpret a reflected slot.
+- The [resident Monaghan solve](../src/warpSPH/modules/adaptiveSupport/residentMonaghan.py)
+  uses the density residual m/(h/η)^D − ρ and shares the smoothing-length
+  Jacobian with the existing Ω operator. The eager Monaghan iteration
+  uses h − h(ρ), different clipping and a host convergence decision.
+  The resident path keeps the accepted h and density from the same
+  sweep, uses a device while loop and exposes convergence and capacity
+  failures to the device stop condition. The release controls the
+  ±20% bound, isolated-row fallback and partial-row ψ reset.
 - [Pair laws](../src/warpSPH/modules/spmhd/pair_rates.py) supply the
-  [rate gather](../src/warpSPH/modules/spmhd/rates.py). The
-  [leapfrog](../src/warpSPH/modules/spmhd/integration.py) owns the
-  predictor and corrector, the [boundary module](../src/warpSPH/modules/spmhd/boundaries.py)
-  owns inflow copies and the [timestep module](../src/warpSPH/modules/timestep/spmhd.py)
-  owns reductions, timestep limits, clock and stop flags.
-- The [CUDA graph](../src/warpSPH/schemes/experimental/spmhdGraph.py)
-  captures one full step on persistent buffers. It guards queued steps
-  with a device flag. Use the same stream and buffers throughout the
-  trajectory. Capture errors propagate to the caller.
-  [Verification export](../examples/spmhd/cuda_history.py) batches
-  snapshots outside the step and synchronizes at each block boundary.
-  The numerical graph has no dependency on reference data or plots.
-  Pair-law gradient tests cover a fixed adjacency. The adaptive
-  trajectory is forward-only.
+  [rate gather](../src/warpSPH/modules/spmhd/rates.py). They share
+  ideal-gas pressure and sound speed, per-side pressure weighting and
+  the raw pair velocity with the hydro operators. The magnetic stress,
+  induction, cleaning and release dissipation coefficients belong here.
+- The [benchmark driver](../examples/spmhd/stepper.py) invokes the
+  synchronized `leapFrog` driver from `warpSPHIntegrators`. Shared
+  position and tagged component updates perform the drift and
+  trapezoidal correction. The system's `preprocess` hook predicts
+  velocity and evolved quantities before the endpoint evaluation.
+  Its `finalize` hook keeps the summed density and applies the deck's h
+  choice and [boundary rules](../src/warpSPH/modules/spmhd/boundaries.py).
+  The [timestep module](../src/warpSPH/modules/timestep/spmhd.py) consumes
+  the accepted time and determines the next CFL and output limits.
+- The registry warns about supplying `priorStep` to synchronized
+  leapfrog. Its generic order analysis assumes an endpoint force
+  evaluated with the old velocity. These decks predict velocity before
+  that evaluation and retain the resulting rates as NDSPMHD does.
+  No temporal order is inferred from agreement with the executable.
+- [Resident graph capture](../src/warpSPH/utils/cudaGraph.py) uses
+  Torch's graph pool for integrator temporaries and registers the
+  capture with Warp for device conditionals. A stopped trajectory skips
+  queued steps. The usual speculative Verlet replay requires a host
+  decision on whether to retry. Here the grid is rebuilt on device and
+  status failures stop advancement. The [verification
+  exporter](../examples/spmhd/cuda_history.py) reads a bounded block of
+  snapshots outside the solver. Full adaptive trajectories are forward-only.
 
 To build an unregistered example from the repository root, put
 `examples/spmhd` on the Python path and use the same sequence as
@@ -54,7 +87,7 @@ To build an unregistered example from the repository root, put
 ```python
 from decks import configuration
 from run_cuda import build
-from warpSPH.schemes.experimental.spmhdGraph import SPMHDGraph
+from stepper import SPMHDGraph
 
 config = configuration("ot32")
 system = build(config)
@@ -155,7 +188,7 @@ Include scalar `gamma=2` and `mu=1` alongside the primitive arrays and time.
   absolute normal velocity jump. This differs from the example in
   [Price (2012), Eq. 138](https://arxiv.org/pdf/1012.1885#page=35).
 * The [state](../src/warpSPH/systems/spmhd.py) distinguishes accepted
-  values from retained predictor rates. The [leapfrog step](../src/warpSPH/schemes/experimental/spmhd.py)
+  values from retained predictor rates. The [leapfrog step](../examples/spmhd/stepper.py)
   predicts a full step, evaluates one fresh set of rates and corrects
   velocity, field, u, h and viscosity by the trapezoidal rule. Density
   stays at the predictor sum. The [clock](../src/warpSPH/modules/timestep/spmhd.py)
@@ -181,9 +214,9 @@ In [the sampler](../src/warpSPH/sample/spmhd.py) the physical domain
 extends past ±0.5 by the inflow travel distance and six nominal spacings.
 Each buffer has three fixed particles at nominal resolution. Their
 positions follow the closest interior row while their velocities remain
-prescribed. [Density iteration](../src/warpSPH/modules/spmhd/density.py)
+prescribed. [Density iteration](../src/warpSPH/modules/adaptiveSupport/residentMonaghan.py)
 copies the parent density, h and Ω. For `ihvar=3` the Tóth corrector keeps
-the iterated h. The [release stepper](../src/warpSPH/schemes/experimental/spmhd.py)
+the iterated h. The [benchmark driver](../examples/spmhd/stepper.py)
 also copies boundary primitives and rates at scheduled writes. Changing
 the dump interval can therefore change the integration.
 
