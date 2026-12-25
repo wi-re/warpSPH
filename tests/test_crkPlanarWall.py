@@ -1,5 +1,8 @@
 """Registered CRK blast and bow-shock startup, traction and prescribed wall work."""
 
+import math
+from dataclasses import replace
+
 import pytest
 import torch
 
@@ -46,7 +49,7 @@ def _energy_change(before, gas):
     return (mass * (thermal + kinetic)).sum()
 
 
-def test_unsupported_bow_midpoint_reports_overlap(runtime):
+def test_bow_midpoint_evaluates_with_overlap(runtime):
     # The first explicit predictor leaves the initially resting gas fixed.
     # Maple 111 enumerates the enclosed lattice rows without a wall solve.
     ctx, system = _planar(runtime, bowShockCase, 'reflected')
@@ -56,7 +59,9 @@ def test_unsupported_bow_midpoint_reports_overlap(runtime):
     gap = torch.linalg.vector_norm(predictor.positions - predictor.bodyPoses[1, :2], dim=1) - ctx.param('radius')
     assert (gap < 0).sum().item() == 9
     assert gap.min().item() == pytest.approx(-0.00178462268672099, abs=2 * torch.finfo(gap.dtype).eps)
-    assert boundary.status.any()
+    assert not boundary.status.any()
+    assert torch.isfinite(predictor.densities[gap < 0]).all()
+    assert (predictor.densities[gap < 0] > 0).all()
 
 
 def test_bow_reports_endpoint_overlap_after_exterior_midpoint(runtime):
@@ -70,15 +75,136 @@ def test_bow_reports_endpoint_overlap_after_exterior_midpoint(runtime):
     radius = ctx.param('radius')
     assert torch.linalg.vector_norm(midpoint.positions - midpoint.bodyPoses[1, :2], dim=1).min() > radius
     assert torch.linalg.vector_norm(endpoint.positions - endpoint.bodyPoses[1, :2], dim=1).min() < radius
-    assert step.state.boundaryAdjacency.status.any()
+    assert not step.state.boundaryAdjacency.status.any()
 
 
-def test_reflected_bow_midpoint_impulse_work_and_motion(runtime):
-    # Remain before the first contact. This checks the moving load, with
-    # no claim about containment at the production CFL or at late times.
-    ctx, system = _planar(runtime, bowShockCase, 'reflected', cflFactor=0.001)
+def _nearest_gas_row(gas, point):
+    return (gas.positions - gas.positions.new_tensor(point)).square().sum(dim=1).argmin().item()
+
+
+def _assert_crossing_limit(samples, scales):
+    # The two evaluations in each pair differ by a small signed gap. A
+    # continuous output approaches a common limit as the gap shrinks.
+    # Scales are the local gas support, density, acoustic acceleration and
+    # pressure force over one lattice cell, in the configured case units.
+    for name, scale in scales.items():
+        coarse = (samples[0][name] - samples[1][name]).abs().max().item()
+        fine = (samples[2][name] - samples[3][name]).abs().max().item()
+        assert fine < 0.03 * scale, (name, fine, scale)
+        assert fine < 0.5 * coarse + 0.002 * scale, (name, coarse, fine, scale)
+
+
+def _assert_unaffected_gas(samples, eps, scales):
+    for name, scale in scales.items():
+        for sample in samples[1:]:
+            torch.testing.assert_close(sample[name], samples[0][name], rtol=0,
+                                       atol=256 * eps * scale, msg=f'interior {name}')
+
+
+@pytest.mark.parametrize('case', [sedovWallsCase, bowShockCase], ids=lambda case: case.name)
+def test_reflected_planar_face_crossing_limit(runtime, case):
+    ctx, initial = _planar(runtime, case, 'reflected')
+    gas = initial.state
+    warm = case is bowShockCase
+    y_wall = gas.positions.new_tensor(-0.5 * ctx.param('height') if warm else -1.0)
+    x = 0.75 * ctx.spec.L if warm else 0.0
+    row = _nearest_gas_row(gas, (x, y_wall.item()))
+    interior = _nearest_gas_row(gas, (x, 0.0 if warm else -0.5))
+    dx = ctx.config.dx
+    rho = ctx.param('rho0')
+    p = ctx.param('p0') if warm else 0.0
+    scales = dict(support=4 * dx, density=rho)
+    if warm:
+        scales.update(acceleration=bowShockStates(ctx)['c0'] ** 2 / dx, force=p * dx)
+
+    samples, controls = [], []
+    for gap in (dx / 64, -dx / 64, dx / 512, -dx / 512, 0.0):
+        # Displace one real wall-adjacent gas row, keeping the body roster,
+        # clock, gas fields and all other rows identical across evaluations.
+        trial = replace(initial, state=gas.clone())
+        trial.state.positions[row, 1] = y_wall + gap
+        signed_gap = (trial.state.positions[row, 1] - y_wall).item()
+        if gap == 0:
+            assert signed_gap == 0
+        else:
+            assert signed_gap * gap > 0
+        update, _, stage, boundary, loads = ctx.stepFunction(trial, ctx.config.dt, ctx.config, ctx.schemeConfig)
+        assert not boundary.status.any()
+        assert stage.supports[row] > 0 and stage.densities[row] > 0
+        pressure = BodyLoadChannel.pressure
+        forces = loads.elements[pressure]['polygons'][:, :2].double()
+        face_force = forces[forces[:, 1].argmin()]
+        if warm:
+            assert face_force[1] < -0.5 * p * ctx.spec.L
+        else:
+            # The registered Sedov gas starts cold at this face. Neither
+            # the local acceleration nor the wall load has a pressure signal.
+            assert not update.dvdt[row].any()
+            assert not forces.any()
+        for particle, values in ((row, samples), (interior, controls)):
+            values.append(dict(support=stage.supports[particle].double(), density=stage.densities[particle].double(),
+                               acceleration=update.dvdt[particle].double(), force=face_force))
+
+    _assert_crossing_limit(samples, scales)
+    # The represented contact state must agree with the two-sided fine
+    # bracket. Its midpoint estimates the common limit.
+    for name, scale in scales.items():
+        limit = (samples[2][name] + samples[3][name]) / 2
+        torch.testing.assert_close(samples[4][name], limit, rtol=0, atol=0.002 * scale,
+                                   msg=f'contact {name}')
+    _assert_unaffected_gas(controls, torch.finfo(gas.positions.dtype).eps,
+                           {name: scale for name, scale in scales.items() if name != 'force'})
+
+
+def test_reflected_disc_crossing_limit(runtime):
+    ctx, initial = _planar(runtime, bowShockCase, 'reflected')
+    gas = initial.state
+    # Maple 111 identifies the first crossing row. Compute its ballistic
+    # contact time on the positions and pose represented in this run.
+    row = _nearest_gas_row(gas, (1599 / 4000, 31 / 4000))
+    interior = _nearest_gas_row(gas, (0.75 * ctx.spec.L, 0.0))
+    x, y = (gas.positions[row].double() - gas.bodyPoses[1, :2].double()).tolist()
+    radius = ctx.param('radius')
+    speed = bowShockStates(ctx)['U']
+    contact = (x - math.sqrt(radius ** 2 - y ** 2)) / speed
+    dx = ctx.config.dx
+    p = ctx.param('p0')
+    scales = dict(support=4 * dx, density=ctx.param('rho0'),
+                  acceleration=bowShockStates(ctx)['c0'] ** 2 / dx, force=p * dx)
+    samples, controls = [], []
+    # Keep both brackets inside the separation to the next contact (Maple 111).
+    for offset in (dx / 2048, -dx / 2048, dx / 16384, -dx / 16384):
+        dt = ctx.config.dt.new_tensor(2 * (contact - offset / speed))
+        trial = replace(initial, state=gas.clone())
+        step = ctx.integrator.function(state=trial, f=ctx.stepFunction, dt=dt,
+                                       config=ctx.config, schemeConfig=ctx.schemeConfig)
+        _, stage, boundary, loads = step.stages[1].aux
+        update = step.stages[1].update
+        gap = (stage.positions - stage.bodyPoses[1, :2]).double().norm(dim=1) - radius
+        assert (gap < 0).sum().item() == int(offset < 0)
+        assert gap[row].item() * offset > 0
+        assert not boundary.status.any()
+        assert stage.supports[row] > 0 and stage.densities[row] > 0
+        force = loads.bodies[1, BodyLoadChannel.pressure, :2].double()
+        assert force[0] < -p * radius
+        assert update.dvdt[row].norm() > scales['acceleration']
+        for particle, values in ((row, samples), (interior, controls)):
+            values.append(dict(support=stage.supports[particle].double(), density=stage.densities[particle].double(),
+                               acceleration=update.dvdt[particle].double(), force=force))
+
+    _assert_crossing_limit(samples, scales)
+    _assert_unaffected_gas(controls, torch.finfo(gas.positions.dtype).eps,
+                           {name: scale for name, scale in scales.items() if name != 'force'})
+
+
+@pytest.mark.parametrize('overlap', [False, True], ids=['pre-contact', 'production-cfl'])
+def test_reflected_bow_midpoint_impulse_work_and_motion(runtime, overlap):
+    overrides = {} if overlap else dict(cflFactor=0.001)
+    ctx, system = _planar(runtime, bowShockCase, 'reflected', **overrides)
     speed = bowShockStates(ctx)['U']
     radius = ctx.param('radius')
+    force_scale = ctx.param('p0') * radius
+    pressure = BodyLoadChannel.pressure
     start = system.state.positions.new_tensor([ctx.param('startX'), ctx.param('startY'), 0.0]).double()
     disc_velocity = start.new_tensor([speed, 0.0, 0.0])
     eps = torch.finfo(system.state.positions.dtype).eps
@@ -93,7 +219,6 @@ def test_reflected_bow_midpoint_impulse_work_and_motion(runtime):
         if index == 0:
             _, _, boundary, loads = step.stages[0].aux
             assert not boundary.status.any()
-            pressure = BodyLoadChannel.pressure
             # The pressure force on a circle passes through its centre.
             # Compare torque to the resolved load times the radius. The
             # uniform continuum trace in Maple 110 is a separate diagnostic.
@@ -115,10 +240,11 @@ def test_reflected_bow_midpoint_impulse_work_and_motion(runtime):
 
         _, stage_gas, boundary, loads = step.stages[-1].aux
         assert not boundary.status.any()
-        pressure = BodyLoadChannel.pressure
+        disc_reaction = loads.bodies[1, pressure].double()
         reactions = loads.bodies[:, pressure, :2].double()
-        work = -dt * speed * reactions[1, 0]
-        assert work > 0
+        assert disc_reaction[0] < -force_scale
+        assert abs(disc_reaction[2]) <= 128 * eps * radius * disc_reaction[:2].norm()
+        work = -dt * speed * disc_reaction[0]
         torch.testing.assert_close(stage_gas.bodyPoses[1].double(), start + (elapsed + dt / 2) * disc_velocity,
                                    rtol=0.0, atol=8 * eps * ctx.spec.L)
 
@@ -129,17 +255,27 @@ def test_reflected_bow_midpoint_impulse_work_and_motion(runtime):
         torch.testing.assert_close(gas.bodyPoses[1].double(), start + elapsed * disc_velocity,
                                    rtol=0.0, atol=8 * eps * ctx.spec.L)
         torch.testing.assert_close(gas.bodyVelocities[1].double(), disc_velocity, rtol=0.0, atol=8 * eps * speed)
-        for state in (stage_gas, gas):
-            for field in ('pressures', 'densities', 'internalEnergies'):
+        assert not system.boundaryAdjacency.status.any()
+        for label, state in (('midpoint', stage_gas), ('endpoint', gas)):
+            for field in ('pressures', 'densities', 'internalEnergies', 'supports'):
                 values = getattr(state, field)
-                assert torch.isfinite(values).all() and (values > 0).all(), field
+                assert torch.isfinite(values).all() and (values > 0).all(), (label, field)
+            assert torch.isfinite(state.positions).all() and torch.isfinite(state.velocities).all(), label
+            gap = (state.positions.double() - state.bodyPoses[1, :2].double()).norm(dim=1) - radius
+            if overlap:
+                penetrating = (gap < 0).sum().item()
+                # Maple 111 gives the first trial count from the resting
+                # lattice. The later counts depend on the computed motion.
+                assert penetrating > 0, (label, index, penetrating)
+            else:
+                assert (gap > 0).all(), (label, index)
 
         mass = gas.masses.double()
-        assert (torch.linalg.vector_norm(gas.positions - gas.bodyPoses[1, :2], dim=1) > radius).all()
         # Accumulate stored increments in double. Resolve the nonzero work
         # itself even in FP32, where it is tiny relative to the total energy.
         assert abs(_energy_change(before, gas) - work) <= 2048 * eps * work
         impulse = (mass[:, None] * (gas.velocities.double() - before.velocities.double())).sum(dim=0)
+        assert impulse[0] > dt * force_scale
         resolved_load = loads.elements[pressure]['polygons'][:, :2].double().norm(dim=1).sum()
         resolved_load += reactions[1].norm()
         assert (impulse + dt * reactions.sum(dim=0)).norm() <= 512 * eps * dt * resolved_load
