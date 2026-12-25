@@ -26,7 +26,13 @@ switches and replacement fluid discretizations. If a matched control
 shares a problem, report that evidence and isolate any additional
 wall error. Repairing the fluid scheme is outside this investigation.
 
-**Next check.** Use the registered 2D `sedovWalls` sampled and reflected
+**Signed contact, 25 December.** Continue the same reflected geometry
+through contact. Preserve the real gas motion, physical support and
+traction. Measure penetration independently of numerical validity.
+Leave a possible analogue of noPenShift for later evaluation.
+
+**Next check.** Check both limits at zero gap, including the search for
+images of crossed donors. Use the registered 2D `sedovWalls` sampled and reflected
 cases. Compare clearance, normal velocity, wall impulse and energy at
 matched physical times through the last valid stage. Identify the first
 crossing and distinguish the fixed box from the translating disc.
