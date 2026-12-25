@@ -112,7 +112,7 @@ def columns(shock):
     return TRACE if shock == BRIO else TRACE + EXTRA
 
 
-def instrument(path, shock):
+def instrument(path, shock, *, planar=False):
     # No assignment to a solver variable. Include only physical rows in
     # the trace. Ghost particles remain available in the original dumps.
     source = path.read_text()
@@ -142,6 +142,10 @@ end subroutine capture_nd21
     if shock != BRIO:
         source = source.replace('dhdt(:n)', 'dhdt(:n), &\n     vel(3,:n), Bevol(3,:n), alpha(3,:n), '
                                'force(3,:n), dBevoldt(3,:n), daldt(3,:n)')
+    if planar:
+        source = source.replace('subroutine capture_nd21\n use part', 'subroutine capture_nd21\n use derivB\n use part')
+        source = source.replace('daldt(3,:n)', 'daldt(3,:n), &\n     x(2,:n), psi(:n), dpsidt(:n), divB(:n), '
+                                'gradpsi(1,:n), gradpsi(2,:n), gradpsi(3,:n)')
     path.write_text(source)
 
 
@@ -170,7 +174,7 @@ def inputs(text, case):
     return changed
 
 
-def build(root, archives, diagnostic, case):
+def unpack(root, archives):
     root.mkdir(parents=True, exist_ok=False)
     for name, digest in ARCHIVES.items():
         path = archives / name
@@ -178,6 +182,10 @@ def build(root, archives, diagnostic, case):
             raise ValueError(f'Wrong release archive {name}')
         with tarfile.open(path) as tar:
             tar.extractall(root, filter='data')
+
+
+def build(root, archives, diagnostic, case):
+    unpack(root, archives)
     shock = SHOCKS[case]
     if diagnostic:
         instrument(root / 'ndspmhd/src/evolve.f90', shock)
@@ -191,11 +199,11 @@ def build(root, archives, diagnostic, case):
         path.write_text(inputs(path.read_text(), case))
 
 
-def run(root, shock):
+def run(root, shock, *, binary='1DSPMHD', timeout=60.):
     clock = time.perf_counter()
     env = dict(os.environ, GFORTRAN_UNBUFFERED_ALL='1')
     with (root / 'solver.log').open('w') as log, subprocess.Popen(
-        ['./1DSPMHD', shock.name + '.in'], cwd=root, env=env, text=True, stdout=subprocess.PIPE,
+        ['./' + binary, shock.name + '.in'], cwd=root, env=env, text=True, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     ) as process:
         steps = []
@@ -213,7 +221,7 @@ def run(root, shock):
                 lastTime = current
             if match or 'Total cpu time' in line or 'error' in line.lower():
                 print(root.name, line.strip(), flush=True)
-            if time.perf_counter() - clock > 60 or 'nan' in line.lower().split():
+            if time.perf_counter() - clock > timeout or 'nan' in line.lower().split():
                 process.kill()
                 raise RuntimeError('Non-finite or stalled NDSPMHD fixture')
         if process.wait() or len(steps) != len(shock.times):

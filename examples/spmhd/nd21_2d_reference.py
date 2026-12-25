@@ -1,0 +1,167 @@
+"""Capture original and instrumented periodic NDSPMHD v2.1 releases."""
+import argparse
+from dataclasses import asdict, dataclass
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+
+import numpy as np
+
+from nd21_reference import COLUMNS, EXTRA, TRACE, instrument, record, run, unpack
+
+
+@dataclass(frozen=True)
+class Deck:
+    name: str
+    psep: float
+    end: float
+    interval: float
+    courant: float = .3
+    cleaning: int = 0
+
+    @property
+    def wave(self):
+        return self.name == 'mstable'
+
+    @property
+    def path(self):
+        directory = 'test4-2.5Dalfvenwave' if self.wave else 'test6-2Dorszag-tang-vortex'
+        return Path('ndspmhd-examples/MHD') / directory
+
+    @property
+    def times(self):
+        return np.arange(round(self.end / self.interval) + 1) * self.interval
+
+    @property
+    def bounds(self):
+        if self.wave:
+            angle = 30. * 3.1415926536 / 180.
+            return np.array([[0., 0.], [1./np.cos(angle), 1./np.sin(angle)]])
+        return np.array([[-.5, -.5], [.5, .5]])
+
+
+WAVE = Deck('mstable', .036084375, 5., .1)
+VORTEX = Deck('morstang', 1./128, 1., .01)
+CASES = {
+    'mstable': WAVE,
+    'wave16': Deck('mstable', WAVE.psep*2, 5., .1),
+    'wave16-half': Deck('mstable', WAVE.psep*2, 5., .1, .15),
+    'wave64-period': Deck('mstable', WAVE.psep/2, 1., .1),
+    'wave32-period': Deck('mstable', WAVE.psep, 1., .1),
+    'wave32-half': Deck('mstable', WAVE.psep, 1., .1, .15),
+    'morstang': VORTEX,
+    'ot64': Deck('morstang', 1./64, .5, .01),
+    'ot16': Deck('morstang', 1./16, .5, .01),
+    'ot32': Deck('morstang', 1./32, .5, .01),
+    'ot32-psi': Deck('morstang', 1./32, .5, .01, cleaning=2),
+    'ot32-half': Deck('morstang', 1./32, .5, .01, .15),
+    'ot64-early': Deck('morstang', 1./64, .1, .01),
+}
+HISTORY = TRACE + EXTRA + 'y psi dpsi divB gradPsiX gradPsiY gradPsiZ'.split()
+CLOCKS = ('time', 'dt', 'dtCourant', 'dtForce', 'dtAV')
+PUBLIC = ['x', 'y', *COLUMNS[1:]]
+GAMMA = 1.66666667
+
+
+def inputs(text, deck):
+    """Only change declared controls, checking the unmodified deck first."""
+    original = WAVE if deck.wave else VORTEX
+    for key, attr in (('psep', 'psep'), ('C_cour', 'courant'), ('tmax', 'end'),
+                      ('tout', 'interval'), ('idivbzero', 'cleaning')):
+        pattern = rf'(?m)^( *{key} *= *)(\S+)'
+        tokens = re.findall(pattern, text)
+        if len(tokens) != 1 or float(tokens[0][1]) != getattr(original, attr):
+            raise ValueError(f'Unexpected original {key}')
+        if getattr(deck, attr) != getattr(original, attr):
+            text = re.sub(pattern, rf'\g<1>{getattr(deck, attr)}', text)
+    return text
+
+
+def build(root, archives, deck, diagnostic):
+    unpack(root, archives)
+    if diagnostic:
+        instrument(root / 'ndspmhd/src/evolve.f90', deck, planar=True)
+    env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
+    with (root / 'build.log').open('w') as log:
+        subprocess.run(['make', '2D'], cwd=root / deck.path, stdout=log, stderr=subprocess.STDOUT,
+                       env=env, check=True)
+    shutil.copy2(root / deck.path / '2DSPMHD', root / '2DSPMHD')
+    file = deck.name + '.in'
+    (root / file).write_text(inputs((root / deck.path / file).read_text(), deck))
+
+
+def readDump(path, deck):
+    with path.open('rb') as stream:
+        header = record(stream)
+        t, n, total, gamma, hfact, *flags, x0, y0, x1, y1 = struct.unpack_from('<diidd6i4d', header)
+        if ((gamma, hfact) != (GAMMA, 1.2) or flags != [2, 3, 26, 2, 3, 3] or not 0 < n <= total
+                or not np.allclose([[x0, y0], [x1, y1]], deck.bounds, rtol=0., atol=1.e-14)):
+            raise ValueError(f'Unexpected header {header!r}')
+        row = {k: np.frombuffer(record(stream), '<f8') for k in PUBLIC}
+        row['kind'] = np.frombuffer(record(stream), '<i4')
+        if stream.read(1) or any(v.size != total for v in row.values()) or row['kind'][:n].any():
+            raise ValueError(f'Invalid particles in {path}')
+        return dict(time=t, **{k: v[:n] for k, v in row.items()})
+
+
+def capture(root, steps, deck):
+    rows = [readDump(root / f'{deck.name}_{i:05d}.dat', deck) for i in range(len(steps))]
+    dumps = {k: np.stack([r[k] for r in rows]) for k in rows[0]}
+    if not np.array_equal(dumps['time'], deck.times):
+        raise ValueError('Incorrect reference schedule')
+    np.savez(root / 'dumps.npz', step=steps, **dumps)
+    if (root / 'accepted.bin').exists():
+        n = dumps['x'].shape[1]
+        data = np.memmap(root / 'accepted.bin', dtype='<f8', mode='r').reshape(steps[-1]+1, 5 + n*len(HISTORY))
+        trace = dict(zip(CLOCKS, data[:, :5].T, strict=True))
+        trace.update({key: data[:, 5+j*n:5+(j+1)*n] for j, key in enumerate(HISTORY)})
+        if not np.array_equal(trace['time'][steps], deck.times):
+            raise ValueError('Diagnostic schedule mismatch')
+        if deck.wave:
+            for key in ('Bx', 'By', 'Bz'):
+                trace[key+'OverRho'] = trace[key]
+                trace[key] = trace[key] * trace['rho']
+        np.savez(root / 'trace.npz', **trace)
+    return dumps
+
+
+def render(root, deck, steps, dumps):
+    from nd21_2d_frames import Frames
+    from warpSPH.runner.media import encodeFrames
+    frames = Frames(root, deck, 'NDSPMHD v2.1')
+    try:
+        for i, step in enumerate(steps):
+            frames.draw({k: v[i] for k, v in dumps.items()}, step)
+    finally:
+        frames.close()
+    if not encodeFrames(str(root), framerate=8, gif=False):
+        raise RuntimeError('Could not encode reference movie')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--archives', type=Path, required=True)
+    parser.add_argument('--case', choices=CASES, required=True)
+    parser.add_argument('--exportRoot', type=Path, required=True)
+    args = parser.parse_args()
+    deck = CASES[args.case]
+    clean, trace = (args.exportRoot / name for name in ('release', 'diagnostic'))
+    for root in (clean, trace):
+        build(root, args.archives, deck, root == trace)
+        (root / 'case.json').write_text(json.dumps(asdict(deck)) + '\n')
+        steps = run(root, deck, binary='2DSPMHD', timeout=300. if deck == VORTEX else 60.)
+        dumps = capture(root, steps, deck)
+        render(root, deck, steps, dumps)
+    for i in range(len(deck.times)):
+        name = f'{deck.name}_{i:05d}.dat'
+        if (clean / name).read_bytes() != (trace / name).read_bytes():
+            raise ValueError(f'Diagnostic build changed {name}')
+    print(f'All {len(deck.times)} public dumps byte-identical.', flush=True)
+
+
+if __name__ == '__main__':
+    main()
