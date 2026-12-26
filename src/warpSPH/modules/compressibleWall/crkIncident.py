@@ -28,9 +28,9 @@ def requireCRKWalls(state, config, scheme):
         raise NotImplementedError('Element walls require nonperiodic B7 without lattice corrections')
     meshless = isinstance(scheme, MeshlessConfig)
     if meshless:
-        if (scheme.order != 1 or scheme.closure != 'none' or scheme.materials is not None
+        if (scheme.order not in (1, 2) or scheme.closure != 'none' or scheme.materials is not None
                 or resolve_temporal_scheme(scheme) != AUTO_TEMPORAL_SCHEME[scheme.mode]):
-            raise NotImplementedError('Reflected walls require single-gas order 1, closure none and the '
+            raise NotImplementedError('Reflected walls require single-gas order 1 or 2, closure none and the '
                                       'standard time scheme (MFM SSPRK or MFV Hancock)')
     elif (scheme.materials is not None or scheme.backgroundPressure != 0 or scheme.boundaryConditions
             or not scheme.wallRiemannState or scheme.wallSlip != 'freeSlip' or scheme.wallLatticeSupport is not None):

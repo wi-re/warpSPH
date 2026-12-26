@@ -94,10 +94,6 @@ def configureCompressible(ctx: RunContext) -> None:
         # sampled (that h is the map's fixed point) -- n_h under-connects 2D / 3D graphs
         # and the supports collapse (E2 Gresho: the dt ran away to minDt).
         ctx.schemeConfig.nngb = ctx.config.targetNeighbors
-        if ctx.param('wallRepresentation', None) == 'reflected':
-            # The reflected closure currently uses particle states on faces.
-            # An explicit solver override is validated before wall geometry.
-            ctx.schemeConfig.order = 1
         return
     schemeConfig = ctx.schemeConfig
     schemeConfig.gamma = ctx.param('gamma')

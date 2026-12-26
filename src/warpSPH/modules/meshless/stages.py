@@ -57,4 +57,5 @@ def prepareStage(system, dt, config, schemeConfig, stageIndex):
         domain=system.domain, pos=state.positions, supports=state.supports, Q=state.Q,
         rho=rho, vel=vel, P=pressure, u=energy, geom=geom,
         materials=state.materials if getattr(schemeConfig, 'materials', None) is not None else None,
-        reservoir=system.inflowReservoir)
+        reservoir=system.inflowReservoir, wallContinuation=system.meshlessWallContinuation,
+        bodyVelocity=state.bodyVelocities)

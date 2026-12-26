@@ -10,14 +10,14 @@ from warpSPHBoundaries.fluxbridge.types.geometry import vec2
 from warpSPHBoundaries.fluxbridge.types.interactions import ElementInteraction, ElementInteraction1D
 from warpSPHCore.dataTypes.adjacency_t import adjacencyData, gridData
 from warpSPHCore.kernels.kernel import sphKernel_
-from warpSPHCore.math import zero_like_warp
+from warpSPHCore.math import matmul, zero_like_warp
 from warpSPHCore.radiusSearch.grid_util import getIndexRange
 from warpSPHCore.wp_type_config import offset_t, scalar_t
 
 from ...rigidBody.elements import hasElementBodies
 from ..compressibleWall.crkIncident import prepareCRKWalls
 from ..compressibleWall.crkTraction import _face_normal, evaluateWallTraction
-from ..crk.reflected import gasAdjacency, reflectedImageCount, reflectedImageGeometry, reflectedPair
+from ..crk.reflected import _imageVelocity, gasAdjacency, reflectedImageCount, reflectedImageGeometry, reflectedPair
 
 
 def prepareMeshlessWalls(system, config):
@@ -76,6 +76,79 @@ def completeMeshlessMoments(state, config, continuation, omega, Ehat, cnt, adjac
         state, config.domain, dict.fromkeys(continuation.adjacencies, _complete_moments),
         (config.kernel.value, continuation.depth, *gasAdjacency(adjacency, config.domain)),
         (omega, wp.from_torch(Ehat, dtype=matrix_type), cnt),
+    )
+
+
+@wp.kernel(enable_backward=False)
+def _complete_gradients(
+    rows: Any, kernel: int, depth: wp.array(dtype=scalar_t),
+    use_adjacency: bool, adjacency: adjacencyData, grid: gridData, num_offsets: int,
+    density: wp.array(dtype=scalar_t), pressure: wp.array(dtype=scalar_t),
+    velocity: wp.array2d(dtype=scalar_t), body_velocity: wp.array2d(dtype=scalar_t),
+    inverse: wp.array3d(dtype=scalar_t), deficient: wp.array(dtype=wp.bool),
+    density_gradient: wp.array(dtype=Any), velocity_gradient: wp.array(dtype=Any),
+    pressure_gradient: wp.array(dtype=Any),
+):
+    i = wp.tid()
+    if rows.status[0] != 0 or deficient[i]:
+        return
+    h = rows.supports[i]
+    position = rows.positions[i]
+    penetration = scalar_t(0)
+    if wp.static(len(position) == 2):
+        penetration = depth[0]
+    delta_density = zero_like_warp(density_gradient[i])
+    delta_pressure = zero_like_warp(pressure_gradient[i])
+    delta_velocity = zero_like_warp(velocity_gradient[i])
+    query_velocity = zero_like_warp(position)
+    for component in range(wp.static(len(position))):
+        query_velocity[component] = velocity[i, component]
+    for slot in range(reflectedImageCount(rows, i)):
+        visit, geometry = reflectedImageGeometry(rows, i, slot, h, penetration)
+        if not visit:
+            continue
+        for offset in range(num_offsets):
+            begin, size = getIndexRange(i, offset, use_adjacency, adjacency, grid, rows, rows.domain)
+            if begin < offset_t(0):
+                continue
+            for k in range(size):
+                edge = begin + offset_t(k)
+                j = int(adjacency.neighborList[edge] if use_adjacency else grid.sortIndex[edge])
+                active, r, measure, image = reflectedPair(rows, i, j, geometry, h, penetration)
+                if active:
+                    displacement = -r
+                    weight = measure * sphKernel_(displacement, h, kernel)
+                    if weight <= scalar_t(0):
+                        continue
+                    image_velocity = _imageVelocity(rows, geometry, image, j, velocity, body_velocity)
+                    delta_density += weight * (density[j] - density[i]) * displacement
+                    delta_pressure += weight * (pressure[j] - pressure[i]) * displacement
+                    delta_velocity += weight * wp.outer(image_velocity - query_velocity, displacement)
+    # Core can store the inverse with column-major inner strides.
+    Ei = zero_like_warp(delta_velocity)
+    for row in range(wp.static(len(position))):
+        for column in range(wp.static(len(position))):
+            Ei[row, column] = inverse[i, row, column]
+    density_gradient[i] += matmul(Ei, delta_density)
+    pressure_gradient[i] += matmul(Ei, delta_pressure)
+    # Core stores the velocity component along the first axis, the derivative
+    # direction along the second.
+    velocity_gradient[i] += delta_velocity * Ei
+
+
+def completeMeshlessGradients(geometry, continuation, density, velocity, pressure, bodyVelocity,
+                              densityGradient, velocityGradient, pressureGradient):
+    """Add reflected least-squares contributions to Core's existing gradients."""
+    dim = geometry.dim
+    vector_type = wp.types.vector(length=dim, dtype=scalar_t)
+    matrix_type = wp.types.matrix(shape=(dim, dim), dtype=scalar_t)
+    continuation.evaluate(
+        geometry.particles, geometry.domain, dict.fromkeys(continuation.adjacencies, _complete_gradients),
+        (geometry.kernel.value, continuation.depth, *gasAdjacency(geometry.adjacency, geometry.domain),
+         density, pressure, velocity, bodyVelocity,
+         geometry.Einv, wp.from_torch(geometry.deficient, dtype=wp.bool)),
+        (wp.from_torch(densityGradient, dtype=vector_type), wp.from_torch(velocityGradient, dtype=matrix_type),
+         wp.from_torch(pressureGradient, dtype=vector_type)),
     )
 
 
