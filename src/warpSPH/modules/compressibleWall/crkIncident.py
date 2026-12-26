@@ -17,6 +17,7 @@ def requireCRKWalls(state, config, scheme):
     from ...configurations.crkSPH import CRKSPHConfig
     from ...configurations.compSPHConfig import CompSPHConfig
     from ...configurations.pesph import PESPHConfig
+    from ...configurations.meshless import MeshlessConfig, resolve_temporal_scheme
     from ...enumTypes import PESPHVariant
     dim = config.domain.dim
     crk = isinstance(scheme, CRKSPHConfig)
@@ -25,13 +26,18 @@ def requireCRKWalls(state, config, scheme):
     if (config.kernel != KernelFunctions.B7 or config.calibrateNormalization
             or config.densityCorrection.enabled or bool(config.domain.periodic.any())):
         raise NotImplementedError('Element walls require nonperiodic B7 without lattice corrections')
-    if (scheme.materials is not None or scheme.backgroundPressure != 0 or scheme.boundaryConditions
+    meshless = isinstance(scheme, MeshlessConfig)
+    if meshless:
+        if (scheme.mode != 'MFM' or scheme.order != 1 or scheme.closure != 'none'
+                or scheme.materials is not None or resolve_temporal_scheme(scheme) != 'ssprk'):
+            raise NotImplementedError('Reflected meshless walls require single-gas MFM, order 1, closure none and SSPRK')
+    elif (scheme.materials is not None or scheme.backgroundPressure != 0 or scheme.boundaryConditions
             or not scheme.wallRiemannState or scheme.wallSlip != 'freeSlip' or scheme.wallLatticeSupport is not None):
         raise NotImplementedError('Element walls require free-slip Riemann traction and a single ideal gas')
     if isinstance(scheme, PESPHConfig):
         if scheme.variant != PESPHVariant.PressureEnergy:
             raise NotImplementedError('Element PESPH walls require the pressure-energy variant')
-    else:
+    elif not meshless:
         if (scheme.adaptiveSupportScheme != AdaptiveSupportScheme.Owen or scheme.adaptiveSupportIterations != 1
                 or scheme.owenTable != 'lattice' or scheme.owenMaterialWeights or scheme.adaptiveSupportCorrections):
             raise NotImplementedError('Element walls require one unweighted lattice Owen iteration without grad-h')
@@ -174,6 +180,7 @@ def prepareCRKWalls(system, config, *, reflected, searchSupports=None):
     fields.extend([None] * 3 if reflected else [state.supports.new_zeros(size) for _ in range(3)])
     fb.evaluate(boundary.lists, state.positions, state.supports, config.domain,
                 operation={'intervals': _incident}, status=boundary.status, by_element=True,
-                inputs=[wp.from_torch(state.masses), wp.from_torch(state.velocities), config.kernel.value],
+                inputs=[None if reflected else wp.from_torch(state.masses),
+                        None if reflected else wp.from_torch(state.velocities), config.kernel.value],
                 outputs=[wp.from_torch(field) if field is not None else None for field in fields])
     return CRKContinuation(boundary.lists, boundary.status, *fields)

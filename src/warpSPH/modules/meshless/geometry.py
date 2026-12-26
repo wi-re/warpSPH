@@ -7,6 +7,8 @@ reuse without reading GPU values. External callers retain the legacy one-slot AP
 from dataclasses import dataclass
 import torch
 from warpSPHCore.mfm import MeshlessWarp
+from warpSPHCore.enumTypes import SupportScheme
+from warpSPHCore.radiusSearch import buildVerletList
 from ...native import backend as frontend_backend
 from ...configurations.compute import neighborSearchOptions, neighborSearchBackend
 
@@ -88,9 +90,10 @@ class GeometryTicket:
     settings: tuple
     geometry: object
     targetVersions: tuple
+    bodyPoses: torch.Tensor | None = None
 
     def validSource(self):
-        return self.sourceVersions == _versions(self.positions, self.supports)
+        return self.sourceVersions == _versions(self.positions, self.supports, self.bodyPoses)
 
 
 _pendingGeometry = None   # compatibility for direct timestep/step callers
@@ -99,8 +102,10 @@ _pendingGeometry = None   # compatibility for direct timestep/step callers
 def stashGeometry(positions, supports, domain, kernel, schemeConfig, geometry, *, owner=None):
     if owner is not None and not hasattr(owner, '_meshlessNeighbors'):
         owner._meshlessNeighbors = NeighborCache()
-    versions = _versions(positions, supports)
-    ticket = GeometryTicket(positions, supports, versions, _settings(domain, kernel, schemeConfig), geometry, versions)
+    poses = getattr(owner, "bodyPoses", None)
+    versions = _versions(positions, supports, poses)
+    ticket = GeometryTicket(positions, supports, versions, _settings(domain, kernel, schemeConfig),
+                            geometry, versions, poses)
     if owner is not None:
         owner._meshlessGeometry = ticket
     else:
@@ -115,9 +120,11 @@ def inheritGeometry(source, target):
     if hasattr(source, '_meshlessNeighbors'):
         target._meshlessNeighbors = source._meshlessNeighbors
     ticket = getattr(source, '_meshlessGeometry', None)
-    if ticket is not None and ticket.validSource() and ticket.targetVersions == _versions(source.positions, source.supports):
+    sourceVersions = _versions(source.positions, source.supports, getattr(source, "bodyPoses", None))
+    if ticket is not None and ticket.validSource() and ticket.targetVersions == sourceVersions:
+        targetVersions = _versions(target.positions, target.supports, getattr(target, "bodyPoses", None))
         target._meshlessGeometry = GeometryTicket(ticket.positions, ticket.supports, ticket.sourceVersions,
-            ticket.settings, ticket.geometry, _versions(target.positions, target.supports))
+            ticket.settings, ticket.geometry, targetVersions, ticket.bodyPoses)
 
 
 def takeGeometry(positions, supports, domain, kernel, schemeConfig, *, owner=None):
@@ -130,7 +137,7 @@ def takeGeometry(positions, supports, domain, kernel, schemeConfig, *, owner=Non
         ticket, _pendingGeometry = _pendingGeometry, None
     if ticket is None or not ticket.validSource() or ticket.settings != _settings(domain, kernel, schemeConfig):
         return None
-    if ticket.targetVersions == _versions(positions, supports):
+    if ticket.targetVersions == _versions(positions, supports, getattr(owner, "bodyPoses", None)):
         return ticket.geometry
     if legacy and ticket.positions.shape == positions.shape and ticket.supports.shape == supports.shape:
         if torch.equal(ticket.positions, positions) and torch.equal(ticket.supports, supports):
@@ -138,19 +145,55 @@ def takeGeometry(positions, supports, domain, kernel, schemeConfig, *, owner=Non
     return None
 
 
-def buildGeometry(positions, supports, lam0, config, schemeConfig, domain, *, owner=None):
+def buildGeometry(positions, supports, lam0, config, schemeConfig, domain, *, owner=None,
+                  adjacency=None, complete_moments=None):
+    storeI = neighborSearchOptions(config)['storeI']
+    if adjacency is None:
+        adjacency = cachedAdjacency(positions, supports, domain, schemeConfig, owner=owner,
+                                    storeI=storeI, config=config)
+    options = {} if complete_moments is None else dict(complete_moments=complete_moments)
     return MeshlessWarp.build(
         positions, supports, domain, config.kernel, backend=geometry_backend(),
-        adjacency=cachedAdjacency(positions, supports, domain, schemeConfig, owner=owner,
-                                  storeI=neighborSearchOptions(config)['storeI'], config=config),
-        storeI=neighborSearchOptions(config)['storeI'],
+        adjacency=adjacency, storeI=storeI,
         cond_max=schemeConfig.condMax, closure=schemeConfig.closure,
         closure_power=schemeConfig.closurePower, rtol=None, cg_tol=schemeConfig.cgTol,
         cg_iters=schemeConfig.cgIters, lam0=lam0, guards=True,
         face_cond_max=schemeConfig.faceCondMax, centred_weights=True, area_cap=False,
         closure_solver=schemeConfig.closureSolver,
         mg_min_particles=schemeConfig.mgMinParticles, mg_max_coarse=schemeConfig.mgMaxCoarse,
-        closure_cap=schemeConfig.closureCap)
+        closure_cap=schemeConfig.closureCap, **options)
+
+
+def buildStageGeometry(system, config, schemeConfig):
+    """Build reflected wall geometry at the current poses and physical gas supports."""
+    from .walls import completeMeshlessMoments, prepareMeshlessWalls
+
+    state, domain = system.state, system.domain
+    ticket = takeGeometry(state.positions, state.supports, domain, config.kernel, schemeConfig, owner=state)
+    if ticket is None:
+        continuation = prepareMeshlessWalls(system, config)
+        adjacency = None
+        if domain.dim == 2:
+            from ..adaptiveSupport.optimalSupportOwen import imageSearchState
+            search = imageSearchState(state, domain, continuation)
+            adjacency = buildVerletList(search, domain, supportMode=SupportScheme.SuperSymmetric,
+                                       **neighborSearchOptions(config))
+
+        def complete(omega, Ehat, cnt, candidates):
+            completeMeshlessMoments(state, config, continuation, omega, Ehat, cnt, candidates)
+
+        geom = buildGeometry(state.positions, state.supports, state.lam, config, schemeConfig, domain,
+                             owner=state, adjacency=adjacency, complete_moments=complete)
+        ticket = geom, continuation
+    else:
+        from ...rigidBody.elements import _needsRebuild
+        from ...utils.stepDecisions import StepDecision, pendingStepDecisions
+        pending = pendingStepDecisions()
+        if pending is not None:
+            # A reused endpoint can acquire a status during this stage's flux.
+            pending.append(StepDecision(system.boundaryAdjacency.status, redo=_needsRebuild))
+    stashGeometry(state.positions, state.supports, domain, config.kernel, schemeConfig, ticket, owner=state)
+    return ticket
 
 
 def startOfStepGeometry(state, domain, config, schemeConfig):

@@ -44,7 +44,20 @@ def runMeshlessStep(system, dt, config, schemeConfig, *, mode,
                 source_energy = torch.stack((communication.sumOwned(work, system.adjacency, tag='source:work'),
                     communication.sumOwned(heat, system.adjacency, tag='source:heat')))
             rate = rate+source
+    continuation = system.meshlessWallContinuation
+    if continuation is not None:
+        from ....modules.meshless.walls import meshlessWallRates, meshlessWallUnitForce
+        with record_function(f"[warpSPH] - [{mode.lower()} - 03b] element traction"):
+            wallMomentum, wallEnergy, boundary, loads = meshlessWallRates(
+                system, config, schemeConfig, continuation, meshlessWallUnitForce(ctx),
+                density=ctx.rho, pressure=ctx.P, velocity=ctx.vel, internalEnergy=ctx.u,
+                supports=ctx.geom.particles.supports)
+            rate[:, 1:-1].add_(wallMomentum)
+            rate[:, -1].add_(wallEnergy)
     with record_function(f"[warpSPH] - [{mode.lower()} - 04] stage derivative"):
         update = MeshlessSystemUpdate(dxdt=ctx.vel, dQdt=rate, sourceEnergyRates=source_energy)
     from warpSPHCore.radiusSearch import ChunkedAdjacency
-    return update, (ctx.geom.adjacency if isinstance(ctx.geom.adjacency, ChunkedAdjacency) else None), system.state
+    adjacency = ctx.geom.adjacency if isinstance(ctx.geom.adjacency, ChunkedAdjacency) else None
+    if continuation is not None:
+        return update, adjacency, system.state, boundary, loads
+    return update, adjacency, system.state

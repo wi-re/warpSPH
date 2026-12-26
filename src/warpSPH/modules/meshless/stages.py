@@ -5,7 +5,8 @@ pair-work lifecycle, spatial state is shared explicitly and finalized once.
 """
 from dataclasses import dataclass
 from .context import StepContext
-from .geometry import startOfStepGeometry
+from .geometry import buildStageGeometry, startOfStepGeometry
+from ...rigidBody.elements import hasElementBodies
 from .primitives import primitives, refreshPrimitives, particleGamma
 from warpSPHCore.profiling import record_function
 
@@ -15,6 +16,14 @@ class MeshlessStages:
     startState: object = None
 
 
+def initializeMeshlessWalls(system, config, schemeConfig):
+    """Refresh initial primitives from completed wall volumes at the initial poses."""
+    state = system.state
+    geom, _ = buildStageGeometry(system, config, schemeConfig)
+    refreshPrimitives(state, geom, particleGamma(state, schemeConfig), schemeConfig.nngb,
+                      config.dim, updateSupports=False)
+
+
 def prepareStage(system, dt, config, schemeConfig, stageIndex):
     from .chunked import checkMeshlessChunks
     checkMeshlessChunks(system, config, schemeConfig)
@@ -22,9 +31,13 @@ def prepareStage(system, dt, config, schemeConfig, stageIndex):
     if system.drivenParticles is not None:
         system.drivenParticles.position(state, system.t)
     with record_function('[warpSPH] - [meshless stage - 01] geometry'):
-        geom = (system.inflowReservoir.build(state, config, schemeConfig, system.t)
-                if system.inflowReservoir is not None else
-                startOfStepGeometry(state, system.domain, config, schemeConfig))
+        system.meshlessWallContinuation = None
+        if hasElementBodies(state):
+            geom, system.meshlessWallContinuation = buildStageGeometry(system, config, schemeConfig)
+        elif system.inflowReservoir is not None:
+            geom = system.inflowReservoir.build(state, config, schemeConfig, system.t)
+        else:
+            geom = startOfStepGeometry(state, system.domain, config, schemeConfig)
     if system.drivenParticles is not None:
         system.drivenParticles.conserved(state, geom, system.t, float(schemeConfig.gamma))
     gamma = particleGamma(state, schemeConfig)

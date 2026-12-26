@@ -83,7 +83,18 @@ def toMeshlessSystem(compSystem, config, schemeConfig, *, inflowReservoir=None):
         st.densities, st.velocities, st.pressures,
         gamma,
         st.kinds, st.materials, st.UIDs, emitters=st.emitters, bodyIDs=st.bodyIDs)
+    from ..rigidBody.elements import hasElementBodies
+    elementWalls = hasElementBodies(st)
+    if elementWalls:
+        from ..rigidBody import withRoster
+        from ..modules.compressibleWall.crkIncident import requireCRKWalls
+        state = withRoster(state, st.rigidBodies, bodyPoses=st.bodyPoses,
+                           bodyVelocities=st.bodyVelocities, bodyAccelerations=st.bodyAccelerations)
+        requireCRKWalls(state, config, schemeConfig)
     system = MeshlessSystem(state=state, domain=config.domain, inflowReservoir=inflowReservoir)
+    if elementWalls:
+        from ..modules.meshless.stages import initializeMeshlessWalls
+        initializeMeshlessWalls(system, config, schemeConfig)
     config.dt = computeTimestep(system, config, schemeConfig, dt=None if config.adaptiveDt else config.dt)
     return system
 
