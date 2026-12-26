@@ -66,7 +66,7 @@ def _initializeRates(system, config):
 
 def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, initialPressure=None,
                     boundedCandidates=False):
-    """Convert primitive input B and evaluate the initial release rates."""
+    """Convert primitive B and evaluate rates, optionally seeding scalar or particle pressures."""
     if state.fixedParent is None:
         state.fixedParent = torch.full_like(state.kinds, -1)
     if config.iavlimu and state.conductivity is None:
@@ -101,7 +101,8 @@ def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, init
             rho = state.densities
             if config.imhd == 1:
                 state.field.mul_(rho[:, None])
-            _, energy, _, _ = idealGasEOS(None, None, torch.full_like(rho, initialPressure), rho, config.gamma)
+            pressure = initialPressure if torch.is_tensor(initialPressure) else torch.full_like(rho, initialPressure)
+            _, energy, _, _ = idealGasEOS(None, None, pressure, rho, config.gamma)
             state.internalEnergies.copy_(energy)
             state.smoothingLengths.copy_(config.hfact * (state.masses/rho)**(1./config.dim))
             state.supports.copy_(config.radius * state.smoothingLengths)

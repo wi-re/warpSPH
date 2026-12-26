@@ -554,6 +554,77 @@ transverse induction and momentum balances. A separate linear fit to
 the half-density contour in the last five dumps tests mass independently.
 
 
+## Periodic magnetic blast
+
+The [Tricco & Price (2012) §5.4.1 setup](https://www.cs.mun.ca/~tstricco/papers/TriccoPrice2012.pdf#page=14)
+puts stationary gas of density one in a periodic unit square. Use γ = 1.4,
+B = (10, 0, 0) in μ = 1 units and pressure 100 for r < 0.125, one
+outside. Center the square at the origin. The ambient plasma β is 0.02.
+The paper uses 512 × 590 particles and plots t = 0.03. These controls
+stop earlier at t = 0.02 and compare a specified uncleaned executable.
+
+* The [setup adapter](../examples/spmhd/nd21_blast_setup.py) replaces
+  just the rotor initialization in NDSPMHD v2.1. The rotor input supplies
+  the cubic kernel, h factor 1.2, h tolerance 0.001, induction of B/ρ,
+  force 6, fixed artificial resistivity and conductivity coefficients of
+  one, and viscosity switch 2. The deck changes γ, spacing, output and
+  end times, and the Courant factor for the half-step control.
+* The [Warp sampler](../src/warpSPH/sample/spmhd_blast.py) positions the
+  particles independently using the common close-packed lattice. The
+  [initializer](../src/warpSPH/initializers/spmhd.py) accepts a particle
+  pressure tensor in the existing rotor startup path. Each solver resets
+  u = P/[(γ − 1)ρ] after its first density sum. The next density iteration
+  can shift the absolute pressure slightly. The discontinuity remains
+  a 100-fold jump. The production solver roster and defaults are unchanged.
+* [Athena++](https://github.com/PrincetonUniversity/athena/blob/5756e631ad52016aa6b8a27995c7cd955963a145/src/pgen/blast.cpp)
+  uses the stock sharp blast, Cartesian periodic mesh, second-order VL2,
+  HLLD, constrained transport and Courant factor 0.3. The reader reconstructs
+  divergence as the sum of the forward differences of the two lower face
+  fields over the cell width. This differs from SPH divergence on particles.
+
+Use the FP64 environment, pinned ND archives and viewer setup above.
+For the grid comparison build the pinned Athena++ revision in its own
+tree with `python3 configure.py --prob=blast -b --flux=hlld` and
+`make`, then set `athena` to the resulting absolute executable path.
+
+```bash
+set -eu
+ex=examples/spmhd
+out=reports/spmhd/blast-local
+reuse=()
+for c in blast32 blast64 blast64-half blast128; do
+    xvfb-run -a python -u "$ex/nd21_2d_reference.py" --archives "$archives" \
+        --case "$c" --exportRoot "$out/reference/$c" "${reuse[@]}"
+    reuse=(--reuseBuild "$out/reference/blast32")
+done
+for nx in 256 512; do
+    xvfb-run -a python -u "$ex/nd21_2d_athena.py" --case blast --nx "$nx" \
+        --executable "$athena" --exportRoot "$out/grid/$nx"
+done
+xvfb-run -a python -u "$ex/blast_matrix.py" --references "$out/reference" \
+    --exportRoot "$out/cuda" --replayFailures \
+    --athena "$out/grid/256/reference.npz" "$out/grid/512/reference.npz"
+```
+
+Omit `--athena` for an executable-only comparison, or add `--scoreOnly`
+to rescore saved histories. The [matrix driver](../examples/spmhd/blast_matrix.py)
+uses the independent planar history checks. It also measures the starting
+thermal energy above the ambient baseline and compares primitive fields
+at the final time with the existing periodic grid diagnostics. Each
+`comparison.json` keeps the two comparisons separate.
+
+[Directional radii](../examples/spmhd/blast_metrics.py) use the outer
+P = 1.1 contour within 12° of each signed field axis and its normals.
+Radial bins start at the edge of the initial hot region and have the
+nominal particle spacing, also used for the paired grid. Average by
+volume, linearly interpolate between supported bin centers, and divide
+the mean parallel radius by the mean perpendicular radius. The contour
+can track a weak leading disturbance ahead of dense gas. Its anisotropy
+need not describe the hot interior. Half and double pressure excess and
+double bin width give a sensitivity interval at this aperture. Missing
+or censored fronts remain explicit. The grid endpoint is sampled directly,
+with no time interpolation or shock registration.
+
 ## NDSPMHD artificial resistivity
 
 The [Warp rate operator](../src/warpSPH/modules/spmhd/rates.py) supports

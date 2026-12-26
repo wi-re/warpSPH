@@ -20,6 +20,7 @@ from warpSPH.runner.runner import STALL_WINDOW_STEPS, _stallWatchdog
 from warpSPH.runner.velocityAlarm import VelocityAlarm
 from warpSPH.sample.spmhd import sampleSPMHD
 from warpSPH.initializers.spmhd import initializeSPMHD
+from warpSPH.modules.eos.idealGas import idealGasPressure
 from stepper import SPMHDGraph
 
 
@@ -29,14 +30,16 @@ def build(config, *, boundedCandidates=True):
     if config.phantom:
         return initializeSPMHD(state, config, maxSupport=3.25*config.psep, neighborsPerParticle=256,
                                boundedCandidates=boundedCandidates)
-    width = {'mstable': 4.5, 'morstang': 6., 'mrotor': 4., 'jadvect': 4.5,
+    width = {'mstable': 4.5, 'morstang': 6., 'mrotor': 4., 'mblast': 6., 'jadvect': 4.5,
              'mshk1': 26., 'mshk3': 5., 'mshk7': 5., 'mshk1-2d': 8.}
     # The archived unstable wave expands beyond 6.26 spacings in the
     # reference. Reserve room for rarefaction without clipping physical h.
     if config.case == 'mstable' and config.imagforce == 3 and config.equilibriumBeta is None:
         width['mstable'] = 9.
-    return initializeSPMHD(state, config, maxSupport=width[config.case]*config.psep,
-                           initialPressure=1. if config.case == 'mrotor' else None)
+    pressure = 1. if config.case == 'mrotor' else None
+    if config.case == 'mblast':
+        pressure = idealGasPressure(state.densities, state.internalEnergies, config.gamma)
+    return initializeSPMHD(state, config, maxSupport=width[config.case]*config.psep, initialPressure=pressure)
 
 
 def save(root, history, outputs, kinds, timing):

@@ -213,6 +213,9 @@ def sampleSPMHD(config, device='cuda'):
         if c.case == 'mrotor':
             from .spmhd_rotor import sampleRotor
             return sampleRotor(c, device)
+        if c.case == 'mblast':
+            from .spmhd_blast import sampleBlast
+            return sampleBlast(c, device)
         if c.case == 'jadvect':
             from .spmhd_loop import sampleLoop
             return sampleLoop(c, device)

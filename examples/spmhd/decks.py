@@ -43,6 +43,7 @@ def configuration(case, cleanSigma=None):
                             imagforce=d.imagforce, equilibriumBeta=d.equilibrium, perturbed=d.perturbed),
             'morstang': dict(tolh=.001),
             'mrotor': dict(imhd=1, tolh=.001, alphaBMin=1.),
+            'mblast': dict(imhd=1, tolh=.001, alphaBMin=1.),
             'jadvect': dict(tolh=.001, imagforce=2, iavlimu=1, alphaUMin=0., alphaBMin=0.),
         }
         active = options[d.key]

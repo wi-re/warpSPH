@@ -179,7 +179,8 @@ def checkPublic(reference, deck):
             if (folder/'equilibrium.in').read_text() != equilibriumOptions(deck.equilibrium, deck.perturbed):
                 raise ValueError('Incorrect equilibrium setup parameters')
         name = deck.name+'.in'
-        if (folder/name).read_text() != inputs((folder/deck.path/name).read_text(), deck):
+        template = deck.template+'.in'
+        if (folder/name).read_text() != inputs((folder/deck.path/template).read_text(), deck):
             raise ValueError('Incorrect reference deck or control settings')
     for i, t in enumerate(deck.times):
         name = f'{deck.name}_{i:05d}.dat'
@@ -244,7 +245,7 @@ def compare(reference, candidate):
     physical = [k for k in (*STATE, 'alphaU', 'p', 'divB') if k in outputs]
     snapshots = compareRows(outputs, public, physical, slice(None))
     diagnostic = {}
-    if not active and (deck in (WAVE, UNSTABLE) or deck.equilibrium is not None):
+    if not active and (deck in (WAVE, UNSTABLE) or deck.blast or deck.equilibrium is not None):
         diagnostic['prefix'] = trajectoryPrefix(a, b, lengths, fields)
     return dict(**diagnostic, case=case, cleanSigma=settings['cleanSigma'], gates=gates, startup=startup,
                 trajectory=trajectory, outputErrors=snapshots, warpSPH=budget(a, outputs, deck, active),

@@ -26,6 +26,27 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Magnetized blast, 26 December 2026
+
+The [matched blast](reports/spmhd/blast/README.md) uses the periodic
+[Tricco & Price (2012) initial state](https://www.cs.mun.ca/~tstricco/papers/TriccoPrice2012.pdf#page=14)
+with the uncleaned NDSPMHD v2.1 rotor controls. The four CUDA comparisons
+passed all [predeclared gates](reports/spmhd/blast/criteria.md) across
+425 steps through t = 0.02. All 44 public dumps were identical between
+ordinary and diagnostic reference builds. The largest scaled history
+error was 7.38e−11. [Costs, budgets and viewer receipts](reports/spmhd/blast/tables.md)
+include both CUDA passes and both Athena++ grids.
+
+The P = 1.1 contour on 128 × 148 particles lay 0.0152 farther along
+the field and 0.0091 farther across it than on the 512² constrained-
+transport grid. The differences decreased with refinement. At 64
+columns, halving Courant moved both mean radii by less than 0.00006.
+The fine SPH runs lost 0.54% of total energy and reached peak
+h|div B|/|B| = 0.0404. Keep the [controls](docs/mhd_scaffolding.md#periodic-magnetic-blast)
+for implementation and resolution checks. The paper's full-resolution
+cleaning study remains open. Next match a pressure-balanced magnetic
+discontinuity.
+
 ## Artificial resistivity, 26 December 2026
 
 The [matched comparison](reports/spmhd/resistivity/README.md) covers
@@ -236,7 +257,7 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 | Seeded magnetic divergence | [All 12 weak-mode comparisons passed](#seeded-divergence-26-december-2026). Separate off, wave-only and damped controls cover both force operators and energy transfer. Strongly varying cleaning speeds remain open. |
 | Perturbed low-β equilibrium and tensile instability | [Ordered and alternating-column controls](#tensile-stability-26-december-2026) at β = 0.1, 1 and 10 passed state and rate checks. Retain inactive clock failures. Random disorder remains open. |
 | Artificial dissipation | Matched fixed and switched NDSPMHD artificial resistivity on waves, loops and shocks. Separate gradient switches, signal speeds, viscosity and conductivity remain open where specified. |
-| Magnetized blast wave | Pending. Compare directional shock radii, anisotropy, positivity and divergence against a matched run and a refined independent solution. |
+| Magnetized blast wave | [Four NDSPMHD controls passed](#magnetized-blast-26-december-2026). Compared directional pressure contours and profiles with 256² and 512² Athena++ grids. Full-resolution cleaning remains open. |
 | Pressure-balanced magnetic discontinuity | Pending. Check preservation of total pressure, spurious interface forces and contact broadening. |
 | Magnetized Kelvin–Helmholtz instability | Pending. Compare mode growth and magnetic suppression for the specified shear layer and field. |
 

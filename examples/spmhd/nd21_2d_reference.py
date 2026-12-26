@@ -13,6 +13,7 @@ import numpy as np
 
 from nd21_reference import (COLUMNS, EXTRA, RESISTIVITY_CONTROLS, TRACE, instrument, record, resistivityInputs,
                             resistivityLabel, reuseBinary, run, unpack)
+from nd21_blast_setup import BLAST_PAPER, blastSetup
 from nd21_tensile_setup import equilibriumOptions, equilibriumSetup
 
 
@@ -37,11 +38,17 @@ class Deck:
 
     @property
     def gamma(self):
+        if self.blast:
+            return 1.4
         return 2. if self.name == 'mshk1' else GAMMA
 
     @property
     def wave(self):
         return self.name in ('mstable', 'munstable')
+
+    @property
+    def blast(self):
+        return self.name == 'mblast'
 
     @property
     def loop(self):
@@ -50,7 +57,11 @@ class Deck:
     @property
     def imagforce(self):
         return {'mshk1': 2, 'mstable': 6, 'munstable': 3,
-                'morstang': 6, 'mrotor': 6, 'jadvect': 2}[self.name]
+                'morstang': 6, 'mrotor': 6, 'mblast': 6, 'jadvect': 2}[self.name]
+
+    @property
+    def template(self):
+        return 'mrotor' if self.blast else self.name
 
     @property
     def path(self):
@@ -58,7 +69,7 @@ class Deck:
             'mshk1': 'test1.1-2Dbriowu-shock', 'mstable': 'test4-2.5Dalfvenwave',
             'morstang': 'test6-2Dorszag-tang-vortex', 'mrotor': 'test5-2Dmhdrotor',
             'jadvect': 'test7-2Dcurrent-loop-advection',
-        }['mstable' if self.wave else self.name]
+        }['mstable' if self.wave else self.template]
         return Path('ndspmhd-examples/MHD') / directory
 
     @property
@@ -67,7 +78,7 @@ class Deck:
 
     @property
     def evolvesRatio(self):
-        return self.wave or self.name == 'mrotor'
+        return self.wave or self.blast or self.name == 'mrotor'
 
     @property
     def bounds(self):
@@ -98,6 +109,8 @@ def equilibriumDeck(beta, perturbed, force, *, courant=.3):
 CASES = {
     'mshk1-2d': BRIO2D,
     'mrotor': ROTOR,
+    **{f'blast{nx}': Deck('mblast', 1./nx, .02, .002) for nx in (32, 64, 128)},
+    'blast64-half': Deck('mblast', 1./64, .02, .002, courant=.15),
     'jadvect': LOOP,
     'mstable': WAVE,
     'munstable': UNSTABLE,
@@ -143,14 +156,20 @@ def deckMetadata(deck):
         del metadata['equilibrium'], metadata['perturbed']
     if deck.alphaBMin is None:
         del metadata['alphaBMin'], metadata['iavlimB']
+    if deck.blast:
+        metadata.update(initialConditions=BLAST_PAPER, numericalDeck='NDSPMHD v2.1 mrotor',
+                        pressureDensity='Reimpose prescribed pressure after summing startup density')
     return metadata
 
 
 def inputs(text, deck):
     """Only change declared controls, checking the unmodified deck first."""
-    original = CASES[deck.name if deck.wave else deck.key]
-    for key, attr in (('psep', 'psep'), ('C_cour', 'courant'), ('tmax', 'end'),
-                      ('tout', 'interval'), ('idivbzero', 'cleaning'), ('imagforce', 'imagforce')):
+    original = CASES[deck.key if deck.name == 'mshk1' else deck.template]
+    controls = (('psep', 'psep'), ('C_cour', 'courant'), ('tmax', 'end'),
+                ('tout', 'interval'), ('idivbzero', 'cleaning'), ('imagforce', 'imagforce'))
+    if deck.blast:
+        controls += (('gamma', 'gamma'),)
+    for key, attr in controls:
         pattern = rf'(?m)^( *{key} *= *)(\S+)'
         tokens = re.findall(pattern, text)
         if len(tokens) != 1 or float(tokens[0][1]) != getattr(original, attr):
@@ -217,6 +236,9 @@ def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False,
     if reuseEquilibrium is not None and (deck.equilibrium is None or perturb or diagnosticHook is not None):
         raise ValueError('Reusable binaries are available for standard equilibrium captures')
     unpack(root, archives)
+    if deck.blast:
+        path = root / 'ndspmhd/src/setup_rotor2D_mhd.f90'
+        path.write_text(blastSetup(path.read_text()))
     if deck.equilibrium is not None:
         path = root / 'ndspmhd/src/setup_alfvenwaveND.f90'
         path.write_text(equilibriumSetup(path.read_text()))
@@ -243,8 +265,8 @@ def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False,
         shutil.copy2(root / deck.path / '2DSPMHD', root / '2DSPMHD')
     if deck == BRIO2D:
         shutil.copy2(root / deck.path / 'mshk1.shk', root / 'mshk1.shk')
-    file = deck.name + '.in'
-    (root / file).write_text(inputs((root / deck.path / file).read_text(), deck))
+    template = deck.template + '.in'
+    (root / (deck.name + '.in')).write_text(inputs((root / deck.path / template).read_text(), deck))
 
 
 def readDump(path, deck):
