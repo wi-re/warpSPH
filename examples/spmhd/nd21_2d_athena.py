@@ -17,11 +17,14 @@ from nd21_athena import COLUMNS, runAthena
 
 _FIELDS = dict(COLUMNS, y='x2v')
 _FACE_FIELDS = dict(BxFace='B1', ByFace='B2', BzFace='B3')
+_SHEETS = ('sheet64', 'sheet64-long')
 _LAYERS = ('kh64', 'kh64-weak', 'kh64-strong')
 _DECKS = {'vortex': replace(VORTEX, end=.5, courant=.4), 'blast': CASES['blast64'],
-          **{k: CASES[k] for k in _LAYERS}}
-_GENERATORS = {'vortex': 'orszag_tang', 'blast': 'blast', **dict.fromkeys(_LAYERS, 'kh')}
-_RESOLUTIONS = {'vortex': (128, 256), 'blast': (256, 512), **dict.fromkeys(_LAYERS, (128, 256))}
+          **{k: CASES[k] for k in (*_LAYERS, *_SHEETS)}}
+_GENERATORS = {'vortex': 'orszag_tang', 'blast': 'blast',
+               **dict.fromkeys(_LAYERS, 'kh'), **dict.fromkeys(_SHEETS, 'warpsph_sheet')}
+_RESOLUTIONS = {'vortex': (128, 256), 'blast': (256, 512),
+                **dict.fromkeys((*_LAYERS, *_SHEETS), (128, 256))}
 _KH_SHA = 'dd6422a9edf3234a7d157990679bd8ce08a6328a0a81d088b57a8b7a5c0b5cef'
 _BLAST_INPUT = dict(radius=.125, ramp=0., pamb=1., prat=100., damb=1., drat=1.,
                     b0=10., angle=0., x1_0=0., x2_0=0., x3_0=0.)
@@ -30,13 +33,14 @@ _BLAST_INPUT = dict(radius=.125, ramp=0., pamb=1., prat=100., damb=1., drat=1.,
 def athenaInput(nx, case='vortex'):
     """Single periodic FP64 table block for a pinned Athena++ generator."""
     deck = _DECKS[case]
-    variable = 'prim,b' if deck.blast or deck.layer else 'prim'
+    variable = 'prim,b' if deck.blast or deck.layer or deck.sheet else 'prim'
+    lo, hi = deck.bounds
     sections = {
         'job': dict(problem_id=deck.name),
         'output1': dict(file_type='tab', variable=variable, data_format='%24.16e', dt=deck.interval),
         'time': dict(cfl_number=deck.courant, nlim=-1, tlim=deck.end, integrator='vl2', xorder=2, ncycle_out=1),
-        'mesh': dict(nx1=nx, x1min=-0.5, x1max=0.5, ix1_bc='periodic', ox1_bc='periodic',
-                     nx2=nx, x2min=-0.5, x2max=0.5, ix2_bc='periodic', ox2_bc='periodic',
+        'mesh': dict(nx1=nx, x1min=lo[0], x1max=hi[0], ix1_bc='periodic', ox1_bc='periodic',
+                     nx2=nx, x2min=lo[1], x2max=hi[1], ix2_bc='periodic', ox2_bc='periodic',
                      nx3=1, x3min=-0.5, x3max=0.5, ix3_bc='periodic', ox3_bc='periodic', num_threads=1),
         'meshblock': dict(nx1=nx, nx2=nx, nx3=1),
         'hydro': dict(gamma=deck.gamma),
@@ -50,7 +54,7 @@ def athenaInput(nx, case='vortex'):
         for section, entries in sections.items()) + '\n'
 
 
-def readGrid(path, nx, *, gamma=VORTEX.gamma, faceFields=False):
+def readGrid(path, nx, *, gamma=VORTEX.gamma, faceFields=False, extent=(-.5, .5)):
     with path.open() as source:
         match = re.search(r'time=(\S+)\s+cycle=(\d+)', source.readline())
         columns = source.readline().split()[1:]
@@ -63,7 +67,8 @@ def readGrid(path, nx, *, gamma=VORTEX.gamma, faceFields=False):
     if not set(fields.values()).issubset(columns):
         raise ValueError(f'Missing Athena++ grid fields in {path}')
     data = {key: columns[label].reshape(nx, nx) for key, label in fields.items()}
-    grid = -0.5 + (np.arange(nx) + 0.5) / nx
+    dx = (extent[1] - extent[0]) / nx
+    grid = extent[0] + (np.arange(nx) + 0.5) * dx
     if (not np.array_equal(data['x'], np.broadcast_to(grid[None, :], (nx, nx)))
             or not np.array_equal(data['y'], np.broadcast_to(grid[:, None], (nx, nx)))
             or data['rho'].min() <= 0. or data['p'].min() <= 0.):
@@ -73,12 +78,22 @@ def readGrid(path, nx, *, gamma=VORTEX.gamma, faceFields=False):
         # The table stores the lower face of each cell. The next cell supplies
         # the upper face, including through the single block's periodic seam.
         bx, by = data['BxFace'], data['ByFace']
-        data['divB'] = nx * ((np.roll(bx, -1, axis=1)-bx) + (np.roll(by, -1, axis=0)-by))
+        data['divB'] = (1. / dx) * ((np.roll(bx, -1, axis=1)-bx) + (np.roll(by, -1, axis=0)-by))
     else:
         # Preserve the cell-centred visual diagnostic for the vortex dataset.
-        data['divB'] = (0.5 * nx) * (np.roll(data['Bx'], -1, axis=1) - np.roll(data['Bx'], 1, axis=1)
+        data['divB'] = (0.5 / dx) * (np.roll(data['Bx'], -1, axis=1) - np.roll(data['Bx'], 1, axis=1)
                                     + np.roll(data['By'], -1, axis=0) - np.roll(data['By'], 1, axis=0))
     return int(match[2]), float(match[1]), data
+
+
+def checkSheetInitial(row):
+    x, y = row['x'], row['y']
+    by = np.where((x >= .5) & (x <= 1.5), -1., 1.)
+    if (np.any(row['rho'] != 1.) or not np.allclose(row['p'], .1, rtol=0., atol=2.e-15)
+            or not np.allclose(row['vx'], .1*np.sin(np.pi*y), rtol=0., atol=2.e-15)
+            or any(np.any(row[k] != 0.) for k in ('vy', 'vz', 'Bx', 'Bz', 'BxFace', 'BzFace'))
+            or any(not np.array_equal(row[k], by) for k in ('By', 'ByFace'))):
+        raise ValueError('Athena++ initial state differs from the prescribed current sheet')
 
 
 def checkBlastInitial(row):
@@ -128,13 +143,15 @@ def capture(root, nx, clocks, case='vortex'):
     from warpSPH.runner.media import encodeFrames
 
     deck = _DECKS[case]
-    useFaces = deck.blast or deck.layer
+    useFaces = deck.blast or deck.layer or deck.sheet
+    extent = deck.bounds[:, 0]
     title = f'Athena++ CT {nx}²' if useFaces else f'Athena++ HLLD / CT   {nx}×{nx}'
     view = Frames(root, deck, title)
     steps, times, snapshots = [], [], []
     try:
         for path in sorted(root.glob('*.block0.*.tab')):
-            step, headerTime, frame = readGrid(path, nx, gamma=deck.gamma, faceFields=useFaces)
+            step, headerTime, frame = readGrid(path, nx, gamma=deck.gamma, faceFields=useFaces,
+                                                 extent=extent)
             if not ((step == 0 if not steps else steps[-1] < step) and step < len(clocks)):
                 raise ValueError(f'Unexpected Athena++ output cycle {step}')
             t = clocks[step]
@@ -147,6 +164,8 @@ def capture(root, nx, clocks, case='vortex'):
                     checkBlastInitial(frame)
                     expectedSpeed = np.sqrt((deck.gamma*_BLAST_INPUT['pamb'] + _BLAST_INPUT['b0']**2)
                                             / _BLAST_INPUT['damb'])
+                if deck.sheet:
+                    checkSheetInitial(frame)
                 if deck.layer:
                     checkLayerInitial(frame, deck)
                 alarm = 100 * max(expectedSpeed, speed)
@@ -157,7 +176,7 @@ def capture(root, nx, clocks, case='vortex'):
             times.append(t)
             snapshots.append({k: v for k, v in frame.items() if k not in ('x', 'y')})
             row = {k: v.ravel() for k, v in frame.items()}
-            view.draw(dict(row, time=t, h=1. / nx), step)
+            view.draw(dict(row, time=t, h=(extent[1]-extent[0]) / nx), step)
     finally:
         view.close()
     if not steps or steps[-1] != len(clocks) - 1:
@@ -177,7 +196,7 @@ def capture(root, nx, clocks, case='vortex'):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', choices=_DECKS, default='vortex')
-    parser.add_argument('--nx', type=int, help='128 or 256 for vortex and shear, 256 or 512 for blast')
+    parser.add_argument('--nx', type=int, help='128 or 256 for vortex, shear and sheet, 256 or 512 for blast')
     parser.add_argument('--exportRoot', type=Path, required=True)
     parser.add_argument('--executable', type=Path, required=True)
     args = parser.parse_args()
@@ -198,6 +217,9 @@ def main():
     (root / 'configure.log').write_text(configuration)
     (root / 'athinput').write_text(athenaInput(nx, args.case))
     tree = executable.parent.parent
+    if deck.sheet and (tree/'src/pgen/warpsph_sheet.cpp').read_bytes() != Path(__file__).with_name(
+            'athena_sheet.cpp').read_bytes():
+        raise ValueError('Build Athena++ at 5756e631 with examples/spmhd/athena_sheet.cpp')
     if deck.layer and hashlib.sha256((tree/'src/pgen/kh.cpp').read_bytes()).hexdigest() != _KH_SHA:
         raise ValueError('Build Athena++ at 5756e631 with examples/spmhd/athena_kh.patch')
     sourceInput = 'orszag-tang' if args.case == 'vortex' else generator

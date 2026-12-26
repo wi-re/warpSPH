@@ -3,7 +3,7 @@
 import warp as wp
 from warpSPHCore.type_config import scalar_t as Real
 
-from .spmhd import Vec, _allocate, latticeShape, translatedPosition
+from .spmhd import Vec, _uniformPlane, translatedPosition
 
 wp.set_module_options({'enable_backward': False, 'fuse_fp': False})
 
@@ -26,14 +26,9 @@ def _blast(nx: int, dx: Real, dy: Real, xmin: Real, ymin: Real,
 
 def sampleBlast(config, device):
     """Sample a uniform periodic lattice with a central thermal overpressure."""
-    lx, ly = (hi-lo for lo, hi in zip(config.xmin, config.xmax, strict=True))
-    nx, ny = latticeShape(lx, ly, config.psep)
-    if min(nx, ny) < 2:
-        raise ValueError('Insufficient periodic resolution for the magnetized blast')
-    count = nx*ny
-    state = _allocate(config, count, device, lx*ly/count)
-    wp.launch(_blast, dim=count, device=str(device), inputs=[
-        nx, lx/nx, ly/ny, *config.xmin, wp.from_torch(state.positions),
+    state, lattice = _uniformPlane(config, device)
+    wp.launch(_blast, dim=state.UIDcounter, device=str(device), inputs=[
+        *lattice, *config.xmin, wp.from_torch(state.positions),
         wp.from_torch(state.velocities, dtype=Vec), wp.from_torch(state.field, dtype=Vec),
         wp.from_torch(state.internalEnergies)])
     return state

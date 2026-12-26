@@ -554,6 +554,108 @@ transverse induction and momentum balances. A separate linear fit to
 the half-density contour in the last five dumps tests mass independently.
 
 
+## Double current sheet
+
+[Gardiner & Stone (2005), §5.5 and Eq. 82](https://arxiv.org/pdf/astro-ph/0501557#page=36)
+place two reversals in a periodic square [0,2]². Take ρ = 1, P = 0.1
+and μ = 1. Set By = −1 on 0.5 ≤ x ≤ 1.5 and +1 elsewhere, and
+vx = 0.1 sin(πy). All other components vanish. The initial total
+pressure is 0.6 and the upstream plasma β is 0.2. The paper uses
+256² cells and reports the evolution to t = 4. This is an ideal MHD
+test of numerical dissipation. There is no prescribed physical η.
+
+The [release adapter](../examples/spmhd/nd21_sheet_setup.py) changes
+the rotor setup routine and preserves its solver. Use the periodic
+hexagonal fill, equal masses, the second startup pressure assignment,
+γ = 1.66666667, cubic kernel, h factor 1.2, h tolerance 0.001, direct
+summation density, variable h mode 2, force 6 and B/ρ. The viscosity
+switch is 2 with floor 0.1, β viscosity is 2, and fixed artificial
+conductivity and resistivity are both 1. Cleaning is off. The
+[Warp sampler](../src/warpSPH/sample/spmhd_sheet.py) shares the uniform
+lattice and allocation with the blast, then sets the field and velocity
+on the device. These are the original paper's initial conditions with
+NDSPMHD numerical settings. Neither the published finite-volume solver
+nor NDSPMHD ships this particular combined deck.
+
+| Particle case | Controlled change |
+|---|---|
+| `sheet32`, `sheet64`, `sheet128`, `sheet256` | N columns with spacing 2/N. Measure every 0.1 through t = 0.5. |
+| `sheet64-half` | Halve Courant from 0.3 to 0.15. |
+| `sheet64-noar` | Set the fixed artificial resistivity to zero. |
+| `sheet32-long`, `sheet64-long`, `sheet128-long` | Output every 0.5 through t = 4 at the nominal settings. |
+| `sheet64-long-noar`, `sheet128-long-noar` | Repeat the long 64- and 128-column controls without artificial resistivity. |
+| `sheet64-long-noar-half` | Halve Courant for the long 64-column run without artificial resistivity. |
+
+The [Athena++ initializer](../examples/spmhd/athena_sheet.cpp) assigns
+the staggered fields and conserved state on the same domain. The
+independent 128² and 256² grids use VL2, second-order reconstruction,
+HLLD and constrained transport. The paper used a CTU scheme. Check
+the actual initial primitives and lower faces, and measure divergence
+from the CT flux difference with physical spacing 2/N. Retain actual
+output times and interpolation brackets. The final output in each run
+lands directly at its requested endpoint.
+
+The [sheet diagnostics](../examples/spmhd/sheet_metrics.py) integrate
+positive and negative parts of By over area divided by the box height.
+Use particle area m/ρ, or cell area for the grid. Opposite polarity
+on an initially tagged particle can also arise from rotation. Compare
+the measured field with a kinematic control obtained by prescribing
+the initial velocity for all time. It advects x by 0.1 t sin(πy)
+and induces Bx = 0.1 π t cos(πy) By. The actual MHD velocity evolves.
+
+Deposit both fields on a common periodic 32² mesh with the existing
+volume-weighted cloud-in-cell operator. Reconstruct the zero-mean
+potential Az from the least-squares projection onto
+(Bx, By) = (∂y Az, −∂x Az) with periodic Fourier derivatives. On
+native CT faces use corner-to-face difference symbols instead. Check
+the residual, the removed mean field and the sampled kinematic control.
+For each y, take the minimum on the left half and the maximum on the
+right. Their ranges over y indicate variation along each sheet. Missing
+cells or extrema at the search boundary leave the corresponding
+measurement undefined. Neither this range nor the lost unsigned flux
+by itself establishes a reconnection rate.
+
+A reversal can make |B| very small. Alongside the ordinary normalized
+divergence, `sheetDivergence` reports h |div B| divided by the upstream
+field of one, both at the peak local ratio and at its own maximum.
+The plots use this upstream scale. The accepted-state energy and signed
+momentum checks use corrected velocities, thermal energy and B/ρ.
+Between public dumps, v2.1's evolution log can still hold predictor
+values for the latter two quantities. Its relative momentum change
+also divides by a nearly vanishing initial net momentum.
+
+### Reproducing the sheet comparisons
+
+Build the [pinned Athena++ tree](https://github.com/PrincetonUniversity/athena/tree/5756e631ad52016aa6b8a27995c7cd955963a145)
+in a clean directory named by `tree`. In the FP64 environment, set
+`archives` to the pinned NDSPMHD archives as above.
+
+```bash
+ex=examples/spmhd
+out=reports/spmhd/sheet-repeat
+cp "$ex/athena_sheet.cpp" "$tree/src/pgen/warpsph_sheet.cpp"
+(cd "$tree" && python configure.py --prob=warpsph_sheet -b --flux=hlld && make -j8)
+reuse=()
+for c in sheet{32,64,128,256} sheet64-{half,noar} sheet{32,64,128}-long sheet{64,128}-long-noar sheet64-long-noar-half; do
+    xvfb-run -a python -u "$ex/nd21_2d_reference.py" --case "$c" --archives "$archives" \
+        --exportRoot "$out/reference/$c" "${reuse[@]}"
+    reuse=(--reuseBuild "$out/reference/sheet32")
+done
+for n in 128 256; do
+    for c in sheet64 sheet64-long; do
+        xvfb-run -a python -u "$ex/nd21_2d_athena.py" --case "$c" --nx "$n" \
+            --executable "$tree/bin/athena" --exportRoot "$out/grid/$n/$c"
+    done
+done
+xvfb-run -a python -u "$ex/sheet_matrix.py" --references "$out/reference" \
+    --exportRoot "$out/cuda" --athena "$out/grid/128" "$out/grid/256" --replayFailures
+```
+
+The [matrix driver](../examples/spmhd/sheet_matrix.py) accepts
+`--cases` for subsets, `--scoreOnly` for saved histories and
+`--analysis-nx` to change only the common potential reconstruction.
+Retain the original comparisons before rescoring with another mesh.
+
 ## Explicit Ohmic diffusion
 
 The [force-free controls](../examples/spmhd/nd21_ohmic_setup.py) start

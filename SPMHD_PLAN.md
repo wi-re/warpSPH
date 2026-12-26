@@ -26,6 +26,36 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Double current sheet, 26 December 2026
+
+The [matched sheet](reports/spmhd/sheet/README.md) uses
+[Gardiner & Stone (2005), §5.5](https://arxiv.org/pdf/astro-ph/0501557#page=36)
+initial conditions with the [NDSPMHD v2.1 rotor controls](docs/mhd_scaffolding.md#double-current-sheet).
+Nine of twelve CUDA runs passed every gate. All 90 public dump pairs
+were identical. At 128 columns through t = 4 the nominal case missed
+the rate and clock gates. Removing artificial resistivity also missed
+the state gate. The half-Courant 64-column off control missed only the
+clock gate. All 2,856 [restored steps](reports/spmhd/sheet/tables.md)
+passed. Keep the independent failures.
+
+At t = 4 nominal unsigned flux retention at 32, 64 and 128 columns
+was 20.0%, 40.5% and 56.8%. The 256² Athena++ grid retained 89.5%.
+The [field contours](reports/spmhd/sheet/field-lines.png) show islands
+on the grid that the particle cases do not reproduce. At 64 columns
+disabling artificial resistivity retained 99.7% but produced an
+impulse of 0.02808. The [force audit](reports/spmhd/sheet/impulse.md)
+accounts for this in both codes through the nonconservative force-6
+correction. Halving Courant reduced the impulse to 0.01380. Refining
+to 128 columns at nominal Courant increased it to 0.03671 on CUDA
+and 0.03710 in the reference. Keep the benchmark as a dissipation
+and momentum test. Neither setting establishes a reconnection rate.
+
+Use the [corrected-state budgets](reports/spmhd/sheet/reference_budget.md)
+and [upstream divergence scale](reports/spmhd/sheet/divergence.md) near
+a reversal. A subsequent force comparison should use the reference's
+conservative stress option as a separate control and check pairing,
+positivity, impulse and flux together.
+
 ## Ohmic diffusion, 26 December 2026
 
 The [constant-η comparison](reports/spmhd/ohmic/README.md) matches
@@ -304,6 +334,7 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 | Pressure-balanced magnetic discontinuity | [Seven matches](#magnetic-interfaces-and-shear-26-december-2026). Conductivity reduces pressure errors while broadening the density jump. |
 | Magnetized Kelvin–Helmholtz instability | [Fourteen strict matches in fifteen comparisons](#magnetic-interfaces-and-shear-26-december-2026). The original spacing passes isolated replay. Growth is resolution sensitive. |
 | Ohmic resistivity and magnetic diffusion | [Eight positive-η matches](#ohmic-diffusion-26-december-2026) and three zero controls with unused clock failures. |
+| Current sheet and reconnection | [Nine of twelve strict matches](#double-current-sheet-26-december-2026) with a force-6 momentum audit. Four CT comparisons show resolution-sensitive numerical reconnection. |
 
 ### Longer-term applications and non-ideal physics
 
@@ -312,7 +343,6 @@ it enters the matched suite.
 
 | Candidate | Physical checks |
 | --- | --- |
-| Current sheet and reconnection | Match the [Gardiner–Stone double current sheet](reports/spmhd/sheet/criteria.md) with the v2.1 rotor controls and Athena++ CT. Measure numerical diffusion before interpreting reconnection rates. |
 | Anisotropic thermal conduction | Check parallel and perpendicular heat transport and thermal energy balance. |
 | Ambipolar diffusion | Check magnetic drift, damping and heating in partially ionized gas. |
 | Hall MHD | Check dispersive wave propagation and timestep restrictions. |

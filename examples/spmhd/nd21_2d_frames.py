@@ -23,18 +23,21 @@ class Frames:
         self.ohmic = deck.ohmicEta is not None
         self.wave = deck.wave and not self.equilibrium and not self.ohmic
         self.layer = deck.layer
-        fourPanels = self.rotor or self.blast or self.layer
+        self.sheet = deck.sheet
+        fourPanels = self.rotor or self.blast or self.layer or self.sheet
         self.offsets = [(0, 0), (363, 0), (0, 435), (363, 435)] if fourPanels else [
             (0, 0), (363, 0), (726, 0)]
         self.canvas = scene.SceneCanvas(size=(746, 946) if fourPanels else (1110, 510),
                                         bgcolor='#102036', show=False)
         parent = self.canvas.scene
-        self.heading = self.label('', 32, 31, font_size=14 if self.layer else 17, anchor_x='left')
+        self.heading = self.label('', 32, 31, font_size=14 if self.layer or self.sheet else 17, anchor_x='left')
         self.colors = Colormap(['#293a6d', '#256e99', '#1aa99d', '#a2d58d', '#ffe596'])
         self.diverging = Colormap(['#55bbdd', '#172a41', '#ffb153'])
         self.arrays = [scene.visuals.Markers(parent=parent) for _ in self.offsets]
         captions = ('Vertical field  Bz', 'Transverse field vs. exact wave', 'Divergence error') if self.wave else (
             'Density', 'Magnetic pressure', 'Divergence error')
+        if self.sheet:
+            captions = ('Transverse field  By', 'Horizontal field  Bx', 'Gas pressure', 'h |div B| / initial field scale')
         if self.ohmic:
             captions = ('Vertical field  Bz', 'Magnetic amplitude', 'Divergence error')
         if self.equilibrium:
@@ -69,6 +72,8 @@ class Frames:
     def draw(self, row, step):
         deck = self.deck
         case = f'Ohmic η={deck.ohmicEta:g}' if self.ohmic else deck.name
+        if self.sheet:
+            case = 'Sheet' if deck.alphaBMin else 'Sheet, no AR'
         if self.equilibrium:
             lattice = 'perturbed' if deck.perturbed else 'ordered'
             case = f'force {deck.imagforce}   /   beta {deck.equilibrium:g}   /   {lattice}'
@@ -84,7 +89,10 @@ class Frames:
         size = 1.1 * np.sqrt(height*width / len(xy))
         if self.rotor:
             size = max(2.5, size)
-        if self.layer:
+        if self.sheet:
+            fields = [(0, row['By'], -1.25, 1.25, self.diverging), (1, row['Bx'], -.2, .2, self.diverging),
+                      (2, row['p'], .05, .6, self.colors)]
+        elif self.layer:
             third = row['By']
             limit = .15*deck.layerBx
             low, high, cmap = -limit, limit, self.diverging
@@ -129,6 +137,8 @@ class Frames:
         if not self.rotor:
             divergencePanel = len(self.arrays)-1
             err = row['h'] * np.abs(row['divB']) / 1.e-3 if self.loop else divergence(row)
+            if self.sheet:
+                err = row['h'] * np.abs(row['divB'])
             fields.append((divergencePanel, np.log10(np.maximum(err, 1.e-12)), -6., -1., self.colors))
         for i, data, low, high, cmap in fields:
             color = cmap.map(np.clip((data-low)/(high-low), 0., 1.))

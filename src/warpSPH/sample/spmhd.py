@@ -128,6 +128,16 @@ def _allocate(c, n, device, mass, density=1., pressure=1.):
         smoothingLengths=scalar(h), omega=scalar(1.), fixedParent=torch.full_like(ids, -1))
 
 
+def _uniformPlane(config, device, pressure=1.):
+    lx, ly = (hi-lo for lo, hi in zip(config.xmin, config.xmax, strict=True))
+    nx, ny = latticeShape(lx, ly, config.psep)
+    if min(nx, ny) < 2:
+        raise ValueError(f'Insufficient periodic resolution for {config.case}')
+    count = nx*ny
+    state = _allocate(config, count, device, lx*ly/count, pressure=pressure)
+    return state, (nx, lx/nx, ly/ny)
+
+
 # rho, pressure, transverse field, transverse velocity and z velocity.
 _SHOCKS = {
     'mshk1': ((1., 1., 1., 0., 0.), (.125, .1, -1., 0., 0.), 0.),
@@ -224,6 +234,9 @@ def sampleSPMHD(config, device='cuda'):
         if c.case == 'mblast':
             from .spmhd_blast import sampleBlast
             return sampleBlast(c, device)
+        if c.case == 'msheet':
+            from .spmhd_sheet import sampleSheet
+            return sampleSheet(c, device)
         if c.case == 'jadvect':
             from .spmhd_loop import sampleLoop
             return sampleLoop(c, device)

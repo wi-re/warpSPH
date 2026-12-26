@@ -16,6 +16,7 @@ from nd21_reference import (COLUMNS, EXTRA, RESISTIVITY_CONTROLS, TRACE, instrum
 from nd21_blast_setup import BLAST_PAPER, blastSetup
 from nd21_layer_setup import KH_BX, LAYER_INPUT, LAYER_SETUP, layerMetadata, layerSetup
 from nd21_ohmic_setup import OHMIC_SETUP, ohmicInputControls, ohmicMetadata, ohmicSetup
+from nd21_sheet_setup import SHEET_SETUP, sheetMetadata, sheetSetup
 from nd21_tensile_setup import equilibriumOptions, equilibriumSetup
 
 
@@ -59,6 +60,10 @@ class Deck:
         return self.name == 'mblast'
 
     @property
+    def sheet(self):
+        return self.name == 'msheet'
+
+    @property
     def loop(self):
         return self.name == 'jadvect'
 
@@ -69,11 +74,11 @@ class Deck:
     @property
     def imagforce(self):
         return {'mshk1': 2, 'mstable': 6, 'munstable': 3,
-                'morstang': 6, 'mrotor': 6, 'mblast': 6, 'jadvect': 2, 'kh': 2}[self.name]
+                'morstang': 6, 'mrotor': 6, 'mblast': 6, 'msheet': 6, 'jadvect': 2, 'kh': 2}[self.name]
 
     @property
     def template(self):
-        return 'mrotor' if self.blast else self.name
+        return 'mrotor' if self.blast or self.sheet else self.name
 
     @property
     def path(self):
@@ -92,10 +97,12 @@ class Deck:
 
     @property
     def evolvesRatio(self):
-        return self.wave or self.blast or self.layer or self.name == 'mrotor'
+        return self.wave or self.blast or self.sheet or self.layer or self.name == 'mrotor'
 
     @property
     def bounds(self):
+        if self.sheet:
+            return np.array([[0., 0.], [2., 2.]])
         if self.name == 'mshk1':
             return np.array([[-.5-6*self.psep, 0.], [.5+6*self.psep, 24*self.psep]])
         if self.loop:
@@ -110,6 +117,7 @@ WAVE = Deck('mstable', .036084375, 5., .1)
 UNSTABLE = Deck('munstable', WAVE.psep, 3., .1)
 VORTEX = Deck('morstang', 1./128, 1., .01)
 ROTOR = Deck('mrotor', .005, .15, .01)
+SHEET = replace(ROTOR, name='msheet', end=.5, interval=.1, alphaBMin=1., iavlim=2)
 LOOP = Deck('jadvect', .02, 10., .1)
 BRIO2D = Deck('mshk1', .000705, .08, .01)
 KH = Deck('kh', 1./256, 3.5, .035, courant=.4)
@@ -137,6 +145,13 @@ CASES = {
        for tag, minimum in (('', 1.), ('-nocond', 0.)) for nx in LAYER_RESOLUTIONS},
     'contact64-half': replace(KH, psep=1./64, end=LAYER_END, courant=.2, contact=True),
     'mrotor': ROTOR,
+    **{f'sheet{nx}': replace(SHEET, psep=2./nx) for nx in (32, 64, 128, 256)},
+    'sheet64-half': replace(SHEET, psep=2./64, courant=.15),
+    **{f'sheet{nx}-long': replace(SHEET, psep=2./nx, end=4., interval=.5) for nx in (32, 64, 128)},
+    **{f'sheet{nx}-long-noar': replace(SHEET, psep=2./nx, end=4., interval=.5, alphaBMin=0.)
+       for nx in (64, 128)},
+    'sheet64-long-noar-half': replace(SHEET, psep=2./64, end=4., interval=.5, alphaBMin=0., courant=.15),
+    'sheet64-noar': replace(SHEET, psep=2./64, alphaBMin=0.),
     **{f'blast{nx}': Deck('mblast', 1./nx, .02, .002) for nx in (32, 64, 128)},
     'blast64-half': Deck('mblast', 1./64, .02, .002, courant=.15),
     'jadvect': LOOP,
@@ -198,6 +213,8 @@ def deckMetadata(deck):
         metadata.update(layerMetadata(contact=deck.contact, bx=deck.layerBx, unseeded=deck.unseeded))
     else:
         del metadata['contact'], metadata['layerBx'], metadata['iavlim'], metadata['alphaUMin']
+    if deck.sheet:
+        metadata.update(sheetMetadata(), iavlim=deck.iavlim, alphaUMin=deck.alphaUMin)
     if deck.blast:
         metadata.update(initialConditions=BLAST_PAPER, numericalDeck='NDSPMHD v2.1 mrotor',
                         pressureDensity='Reimpose prescribed pressure after summing startup density')
@@ -209,7 +226,7 @@ def inputs(text, deck):
     original = KH if deck.layer else CASES[deck.key if deck.name == 'mshk1' else deck.template]
     controls = (('psep', 'psep'), ('C_cour', 'courant'), ('tmax', 'end'),
                 ('tout', 'interval'), ('idivbzero', 'cleaning'), ('imagforce', 'imagforce'))
-    if deck.blast:
+    if deck.blast or deck.sheet:
         controls += (('gamma', 'gamma'),)
     if deck.layer:
         controls += (('iavlim', 'iavlim'), ('alphaumin', 'alphaUMin'))
@@ -218,6 +235,8 @@ def inputs(text, deck):
         values.append(('imhd', 0, 1))
     if deck.ohmicEta is not None:
         values.extend(ohmicInputControls(deck.ohmicEta))
+    if deck.sheet:
+        values.extend((('alphaBmin', 1., deck.alphaBMin), ('iavlimB', 0, deck.iavlimB)))
     for key, old, new in values:
         pattern = rf'(?m)^( *{key} *= *)(\S+)'
         tokens = re.findall(pattern, text)
@@ -225,7 +244,7 @@ def inputs(text, deck):
             raise ValueError(f'Unexpected original {key}')
         if new != old:
             text = re.sub(pattern, rf'\g<1>{new}', text)
-    if deck.alphaBMin is not None:
+    if deck.alphaBMin is not None and not deck.sheet:
         text = resistivityInputs(text, (deck.alphaBMin, deck.iavlimB), originalSwitch=0)
     return text
 
@@ -294,6 +313,9 @@ def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False,
     if deck.blast:
         path = root / 'ndspmhd/src/setup_rotor2D_mhd.f90'
         path.write_text(blastSetup(path.read_text()))
+    if deck.sheet:
+        path = root / 'ndspmhd/src' / SHEET_SETUP
+        path.write_text(sheetSetup(path.read_text()))
     if deck.ohmicEta is not None:
         path = root / 'ndspmhd/src' / OHMIC_SETUP
         path.write_text(ohmicSetup(path.read_text()))

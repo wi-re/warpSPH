@@ -127,6 +127,9 @@ class SPMHDConfig:
             raise ValueError('The periodic planar equilibrium requires a positive plasma beta')
         if self.perturbed and self.equilibriumBeta is None:
             raise ValueError('The alternating column perturbation requires an equilibrium')
+        if self.case == 'msheet' and (self.dim != 2 or self.fixedX
+                                      or self.xmin != (0., 0.) or self.xmax != (2., 2.)):
+            raise ValueError('The double current sheet requires the periodic square [0, 2]²')
         if self.case == 'kh':
             if (self.dim != 2 or self.xmin != (-.5, -.5) or self.xmax != (.5, .5) or self.fixedX
                     or self.layerBx is None or not math.isfinite(self.layerBx) or self.layerBx < 0.):

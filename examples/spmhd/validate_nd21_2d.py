@@ -127,6 +127,9 @@ def budget(trace, dumps, deck, active):
                    divTimeMean=float(np.trapezoid(mean, t)/t[-1]), divFinalMean=float(mean[-1]),
                    divFinalP99=float(np.quantile(div[-1], .99)), divPeak=float(div.max()),
                    peakPsi=None if active else float(abs(trace['psi']).max()))
+    if deck.sheet:
+        from sheet_metrics import sheetDivergence
+        results['sheetDivergence'] = sheetDivergence(trace, div, b2)
     if active:
         cleaning = (.5*m*trace['phi']**2/rho).sum(axis=1)
         loss = np.trapezoid(trace['cleaningDamping'], t)
@@ -249,7 +252,7 @@ def compare(reference, candidate):
     physical = [k for k in (*STATE, 'alphaU', 'p', 'divB') if k in outputs]
     snapshots = compareRows(outputs, public, physical, slice(None))
     diagnostic = {}
-    if not active and (deck in (WAVE, UNSTABLE) or deck.blast or deck.layer
+    if not active and (deck in (WAVE, UNSTABLE) or deck.blast or deck.layer or deck.sheet
                        or deck.equilibrium is not None or deck.ohmicEta is not None):
         diagnostic['prefix'] = trajectoryPrefix(a, b, lengths, fields)
     return dict(**diagnostic, case=case, cleanSigma=settings['cleanSigma'], gates=gates, startup=startup,

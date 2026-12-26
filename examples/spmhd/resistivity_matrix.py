@@ -9,7 +9,7 @@ from validate_nd21 import compare as compareShock, load
 from validate_nd21_2d import compare as comparePlane
 
 
-CASES_TO_RUN = (*[name for name, deck in PLANE.items() if deck.alphaBMin is not None], *SHOCK_RESISTIVITY)
+CASES_TO_RUN = (*[name for name in PLANE if '-ar-' in name], *SHOCK_RESISTIVITY)
 
 
 def clockDiagnostics(reference, candidate, config):
