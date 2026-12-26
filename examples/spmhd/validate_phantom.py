@@ -10,14 +10,16 @@ from decks import VOLUME, configuration, settings
 from nd21_reference import record
 from phantom_alfven import archivedAlfvenNorms, scoreAlfvenWave, waveDirection
 from phantom_reference import comparePhantomWave, readPhantomDump, readRuntimeOptions, scorePhantomWave
+from seed_controls import scoreSeed, seedDecay, withCourant
 from phantom_trace import CLOCK, COLUMNS, readTrace
-from warpSPH.sample.spmhd_phantom import phantomWaveGeometry, phantomWaveResolution
+from warpSPH.sample.spmhd_phantom import SEED_AMPLITUDE, phantomWaveGeometry, phantomWaveResolution
 from validate_nd21 import load
 
 
 FIELD_LIMIT = 1.e-7
 CLOCK_LIMIT = 1.e-10
 BY_MAE_LIMIT = 1.e-7
+SEED_LIMIT = FIELD_LIMIT*SEED_AMPLITUDE
 # Companion archive mhd/linwaves/{,slow/}errors.txt at 586e55d.
 ARCHIVED_BY = {
     'fast16': (1.35993e-4, 1.78779e-4, 6.20880e-4),
@@ -56,6 +58,8 @@ def _checkReferenceRuntime(path, config, prefix):
                     avdecayconst=config.avdecayconst, etamhd=0., damp=0., ieos=2, ipdv_heating=1,
                     ishock_heating=1, iresistive_heating=1, icooling=0, iexternalforce=0,
                     irealvisc=0, nmax=-1, nmaxdumps=-1, nfulldump=10)
+    if config.case.startswith('seed'):
+        expected.update(nfulldump=1, psidecayfac=seedDecay(config.cleanSigma))
     if 'maxdensits' in options:
         expected['maxdensits'] = config.maxdensits
     for key, want in expected.items():
@@ -99,7 +103,7 @@ def _readReference(path, config, stock=None):
         # Small dumps save their times and position data in FP32.
         if abs(snapshot['time']-expectedTime) > 1.e-7 or len(snapshot['x']) != count:
             raise ValueError(f'Invalid time or particle count in Phantom dump: {dump}')
-        if index in (0, outputCount-1) and snapshot['small']:
+        if (config.phantomSeed or index in (0, outputCount-1)) and snapshot['small']:
             raise ValueError(f'Missing full Phantom data at t={expectedTime:g}: {dump}')
         step = int(np.argmin(abs(trace['time']-snapshot['time'])))
         if abs(trace['time'][step]-expectedTime) > CLOCK_LIMIT or (steps and step <= steps[-1]):
@@ -180,6 +184,23 @@ def _metric(candidate, reference, length=None, *, offset=0):
     if candidate.ndim == 2:
         result['particle'] = int(index[1])
     return result
+
+
+def _forceLimits(candidate, native, forceFactor):
+    """Compare inactive flags separately from actual force estimates.
+
+    The release assigns bignumber after scaling, while the device marks
+    an unbounded particle before scaling. Keep the original arrays intact.
+    """
+    warp, phantom = candidate['dtForce'], native['dtForce']
+    offWarp = warp == forceFactor*1.e6
+    offPhantom = phantom == 1.e29
+    joint = ~(offWarp | offPhantom)
+    relative = np.abs(warp[joint]/phantom[joint]-1.)
+    return dict(warpUnbounded=int(offWarp.sum()), phantomUnbounded=int(offPhantom.sum()),
+                flagDisagreements=int(np.count_nonzero(offWarp != offPhantom)),
+                finitePairs=int(joint.sum()),
+                peakFiniteRelativeError=float(relative.max()) if relative.size else None)
 
 
 def _budgets(trace, gamma, steps):
@@ -265,11 +286,14 @@ def _magneticErrors(actual, cached):
     return results
 
 
-def compare(cuda, reference, case, stock=None):
-    config = configuration(case)
+def compare(cuda, reference, case, stock=None, *, cleanSigma=None, courant=None):
+    config = withCourant(configuration(case, cleanSigma), courant)
+    seed = case.startswith('seed')
     oblique = case.startswith('alfven')
 
     def score(snapshot):
+        if seed:
+            return scoreSeed(snapshot)
         return scoreAlfvenWave(snapshot) if oblique else scorePhantomWave(snapshot, case)
 
     native, public, refSteps, payloads, agreed, stockSource = _readReference(reference, config, stock)
@@ -349,7 +373,16 @@ def compare(cuda, reference, case, stock=None):
                 report['warpSPHPredictedVsPhantomCached'] = _magneticErrors(predicted, release['B'])
         outputs.append(report)
     endpoint = {}
-    if oblique:
+    if seed:
+        from seed_metrics import seedMetrics
+        # Absolute agreement alone can hide errors on a weak prescribed mode.
+        gates['seedFields'] = bool(sameRows and sameParticles and max(
+            trajectory[key]['peak'] for key in ('Bx', 'phi')) < SEED_LIMIT)
+        physical = dict(seed=dict(sigma=cleanSigma, referenceDecay=seedDecay(cleanSigma),
+                                  courant=config.courantFactor, absoluteLimit=SEED_LIMIT,
+                                  warpSPH=seedMetrics(candidate, cleanSigma),
+                                  phantom=seedMetrics(native, cleanSigma)))
+    elif oblique:
         endpoint['archive2015'] = archivedAlfvenNorms(case)
         expectedSamples = (1., config.endTime)
         for target in expectedSamples:
@@ -389,8 +422,14 @@ def compare(cuda, reference, case, stock=None):
             differences = {}
         gates['endpointByMAE'] = bool(differences and max(differences.values()) < BY_MAE_LIMIT)
         physical = dict(endpointBy=endpoint)
-    return dict(case=case, gates=gates, limits=dict(fields=FIELD_LIMIT, clock=CLOCK_LIMIT, byMAE=BY_MAE_LIMIT),
+    limits = dict(fields=FIELD_LIMIT, clock=CLOCK_LIMIT)
+    if seed:
+        limits['seedFields'] = SEED_LIMIT
+    else:
+        limits['byMAE'] = BY_MAE_LIMIT
+    return dict(case=case, gates=gates, limits=limits,
                 startup=startup, firstStep=first, trajectory=trajectory, clocks=clocks,
+                forceLimitDiagnostics=_forceLimits(candidate, native, config.forceFactor) if sameRows else None,
                 comparedRows=rowCount, rates=list(RATES), densityDivergence=densityDivergence,
                 forceBoundBelowCourantRows=int(forceActive.sum()),
                 nextProposedDt=dict(warpSPH=float(candidate['dt'][-1]), phantom=float(native['dt'][-1])),
@@ -406,9 +445,12 @@ def main():
     parser.add_argument('--stock', type=Path, help='Directory with the uninstrumented Phantom public dumps')
     parser.add_argument('--case', choices=VOLUME, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--cleanSigma', type=float, help='For seed cases omit for off, 0 for waves, 1 for damping')
+    parser.add_argument('--courant', type=float, choices=(.3, .15))
     args = parser.parse_args()
     try:
-        result = compare(args.cuda, args.reference, args.case, args.stock)
+        result = compare(args.cuda, args.reference, args.case, args.stock,
+                         cleanSigma=args.cleanSigma, courant=args.courant)
     except (OSError, EOFError, ValueError, KeyError, IndexError) as error:
         result = dict(case=args.case, gates={'validEvidence': False}, error=str(error))
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')

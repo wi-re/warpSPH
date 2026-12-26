@@ -239,6 +239,102 @@ Each transition starts from the corresponding external state, time,
 retained rates and switch coefficients. Replay cannot qualify an
 independent trajectory that missed a gate.
 
+### Seeded magnetic divergence
+
+The `seed16` and `seed32` cases isolate the cleaning pair on the uniform
+periodic lattice used by the Alfvén examples. They use a **local initial
+condition** and the unchanged Phantom v1.0 evolution executable. This is a
+test of [Tricco, Price & Bate (2016), equations 14–21](https://arxiv.org/abs/1607.02394)
+with a small longitudinal perturbation. It has no archived error table.
+
+Start with ρ = 1, p = 0.6, γ = 5/3, v = (0, 0, 0.1) and φ = ψ/cₕ = 0.
+The uniform transverse drift keeps the velocity correction criterion
+well defined without advecting the wave in x. Set Bₓ = A sin(k(x+1.5))
+with A = 10⁻⁴, k = 2π/3 and By = Bz = 0. Disable artificial viscosity,
+conductivity and resistivity, including the quadratic viscosity term.
+Use the release M6 kernel, hfact = 1, tolh = 10⁻⁴ and overcleanfac = 1.
+The nominal density fixes the particle mass. The setup stores h = Δx
+in FP32 and the first density solve determines the initial evolved ρ.
+
+| Mode | Warp control | Phantom psidecayfac | Action |
+| --- | --- | --- | --- |
+| off | Omit `--cleanSigma` | 0 | Leave φ at zero, omit the cleaning clock |
+| wave | `--cleanSigma 0` | 10⁻³⁰ | Keep the hyperbolic pair active |
+| damped | `--cleanSigma 1` | 1 | Propagate and dissipate |
+
+The [pinned force loop](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/force.F90#L2308-L2322)
+requires a positive psidecayfac to compute both the scalar rate and the
+cleaning timestep. The wave-only reference uses a positive value whose
+decay exponent is below 4 × 10⁻²⁹ over this interval. Warp uses exactly
+zero damping in that case. With cleaning active, apply the release bound
+0.5 C_cour h/(cₕ+ε). The trace records the difference divergence outside
+the switch, including when φ is disabled. The stored force limits also
+include two inactive markers. Phantom assigns 10²⁹ after scaling and
+Warp assigns 10⁶ before multiplying by C_force. The comparison preserves
+both raw limits and reports the inactive flags and finite pairs separately.
+
+For this weak field cₕ ≈ 1. Linearizing about the uniform background gives
+Bₓ = b(t) sin(k(x+1.5)) and φ = f(t) cos(k(x+1.5)), with
+b′ = k f and f′ = −k b − (σ/h) f. At zero damping the amplitudes are
+A cos(kt) and −A sin(kt). The [mode diagnostics](../examples/spmhd/seed_metrics.py)
+use the initial volume-weighted h for each analytic solution and fit the
+signed coefficients from every accepted state. The two damped decks
+are overdamped. Their slow decay rate approaches k²h/σ as h decreases.
+A fixed dimensionless σ therefore changes the physical decay rate when
+resolution changes.
+
+For the undamped case, freeze the initial positions, volume weights and
+cleaning speed. Let L = cₕD where D is the difference divergence. The
+conjugate pair gives B″ = −L*L B. Estimate the phase speed of this mode
+from ‖L B₀‖/(k √(2 E_B₀)), using the m/ρ inner product. This Rayleigh
+estimate is exact for a single eigenmode of the frozen operator. Compare
+it to the speed from the unwrapped phase of (b, −f) at each timestep.
+Particle deformation and other MHD terms are outside this estimate.
+
+Normalize magnetic energy, scalar energy and integrated damping by the
+initial magnetic energy. The accepted-state loss uses trapezoidal
+quadrature of Σᵢ(mᵢ/ρᵢ) σ cₕᵢ φᵢ²/hᵢ. Include the change in kinetic
+and thermal energy in the balance. The transfer estimate from the retained
+force divergence combines predictor rates and accepted fields, so it is
+reported separately. Near a field node, use RMS divergence normalized
+by kA/√2 to avoid dividing by a nearly zero local field.
+
+Use the same `STOCK`, `TRACE`, `ARCHIVE` and Python environment as above.
+Rebuild the recorder from a fresh tree using the current
+`phantom_trace.py` so it also records the disabled case. Set `SEED` to a
+fourth fresh copy of the release. The [setup patch](../examples/spmhd/patch_phantom_seed.py)
+checks the source hash and changes only the initial condition generator.
+Run in Bash with a display or Xvfb. Each reference and CUDA trajectory
+writes a video and a timed record. Use a fresh output root.
+
+```sh
+set -e
+python examples/spmhd/patch_phantom_seed.py "$SEED"
+make -C "$SEED" SYSTEM=gfortran SETUP=alfven setup
+root=reports/spmhd/new-seed-comparison
+for n in 16 32; do
+    for c in 3 15; do
+        for mode in off wave damped; do
+            row="${n}_${mode}_${c}"
+            python -u examples/spmhd/run_phantom_reference.py --evolve \
+                --archive "$ARCHIVE" --phantom-source "$STOCK" \
+                --instrumented "$TRACE/bin/phantom" --seed-setup "$SEED/bin/phantomsetup" \
+                --case "seed$n" --seed-mode "$mode" --courant ".$c" \
+                --exportRoot "$root/ref/$row"
+        done
+    done
+done
+python -u examples/spmhd/seed_matrix.py --references "$root/ref" --exportRoot "$root/warp"
+```
+
+The [matrix driver](../examples/spmhd/seed_matrix.py) accepts `--nx 16`,
+`--mode wave` and `--courant .15` to restrict the selection. Use
+`--score-only` to check an existing CUDA export. Each row keeps the
+original wave gates and requires peak absolute Bₓ and φ discrepancies
+below 10⁻¹¹. Every stock and instrumented run must agree on all 21 full
+public payloads. The analytic solution diagnoses numerical dispersion and
+damping independently of these executable comparisons.
+
 ## Matching NDSPMHD v2.1 on Brio–Wu
 
 This CUDA FP64 benchmark targets the May 2015 release and

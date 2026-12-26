@@ -1,0 +1,35 @@
+--- a/src/setup/setup_alfvenwave.f90
++++ b/src/setup/setup_alfvenwave.f90
+@@ -43 +43 @@
+- integer, parameter :: maxwaves = 5
++ integer, parameter :: maxwaves = 6
+@@ -49 +49,2 @@
+-        'linear entropy wave                        '/)
++        'linear entropy wave                        ', &
++        'seeded longitudinal magnetic perturbation  '/)
+@@ -111,0 +113 @@
++ if (iselect == 5) rotated = .false.
+@@ -146,0 +149,8 @@
++ case(5)
++    ! Local divergence-cleaning test on the unperturbed periodic lattice.
++    ampl = 1.e-4
++    przero = 0.6
++    Bzero = 0.
++    vzero = (/0.,0.,0.1/)
++    uuzero = przero/(gam1*rhozero)
++    vwave = sqrt(gamma*przero/rhozero)
+@@ -178,0 +189 @@
++ if (iselect == 5) wavelength = dxbound
+@@ -218,0 +230,4 @@
++    case(5)
++       vvec = vzero
++       Bvec = (/ampl*sinx1,0.,0./)
++       uui = uuzero
+@@ -235,0 +251,4 @@
++ if (iselect == 5) then
++    tmax = 3.
++    dtmax = 0.15
++ endif
+@@ -449 +468 @@
+- print "(5(/,i2,' : ',a))",(i,trim(wavetype(i)),i=0,maxwaves-1)
++ print "(*( /,i2,' : ',a))",(i,trim(wavetype(i)),i=0,maxwaves-1)

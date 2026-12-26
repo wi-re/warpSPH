@@ -7,6 +7,9 @@ from dataclasses import dataclass
 import math
 
 
+PHANTOM_SEED_CASES = ("seed16", "seed32")
+
+
 @dataclass(frozen=True)
 class SPMHDConfig:
     dim: int
@@ -47,8 +50,11 @@ class SPMHDConfig:
 
     @property
     def phantom(self):
-        # The only implemented volume prescription is the v1.0 wave preset.
         return self.dim == 3
+
+    @property
+    def phantomSeed(self):
+        return self.phantom and self.case in PHANTOM_SEED_CASES
 
     @property
     def hasFixed(self):
@@ -74,8 +80,12 @@ class SPMHDConfig:
         if not all(math.isfinite(b-a) and b > a for a, b in zip(self.xmin, self.xmax)):
             raise ValueError('SPMHD requires finite, ordered domain bounds')
         positive = (self.psep, self.gamma-1., self.hfact, self.tolh, self.endTime,
-                    self.outputInterval, self.courantFactor, self.forceFactor, self.psidecayfact)
+                    self.outputInterval, self.courantFactor, self.forceFactor)
         switches = (self.alphaMin, self.alphaMax, self.alphaBMin, self.alphaUMin, self.beta, self.avdecayconst)
+        if self.phantomSeed:
+            switches += (self.psidecayfact,)
+        else:
+            positive += (self.psidecayfact,)
         if (any(not math.isfinite(x) or x <= 0. for x in positive)
                 or any(not math.isfinite(x) or x < 0. for x in switches)
                 or self.maxSteps < 1 or self.maxdensits < 1):
@@ -92,9 +102,11 @@ class SPMHDConfig:
         if self.phantom:
             if self.alphaMin > self.alphaMax:
                 raise ValueError('Phantom requires an ordered viscosity range')
-            if (self.ikernel, self.ihvar, self.imhd, self.imagforce, self.idivbzero, self.cleanSigma,
-                    self.iavlimB, self.hfact) != (3, 3, 1, 6, 0, 1., 0, 1.):
+            if (self.ikernel, self.ihvar, self.imhd, self.imagforce, self.idivbzero,
+                    self.iavlimB, self.hfact) != (3, 3, 1, 6, 0, 0, 1.):
                 raise ValueError('3D SPMHD requires the pinned Phantom wave prescription')
+            if not self.phantomSeed and self.cleanSigma != 1.:
+                raise ValueError('Archived Phantom wave decks require sigma = 1')
         elif self.dim == 1:
             if self.imagforce not in (2, 5) or self.ikernel or self.idivbzero or self.cleanSigma is not None:
                 raise ValueError('Shock tubes require a cubic kernel, force 2 or 5 and no cleaning')

@@ -27,7 +27,7 @@ def fields(system, config):
         data.update(y=s.positions[:, 1], divB=r.divergence)
         for i, axis in enumerate('XYZ'):
             data['gradPsi'+axis] = r.cleaningGradient[:, i]
-        if config.cleanSigma is None:
+        if config.cleanSigma is None and not config.phantom:
             data.update(psi=s.cleaning, dpsi=r.dphidt)
         else:
             data.update(phi=s.cleaning, dphi=r.dphidt, cleaningDivB=r.cleaningDivergence,
@@ -75,7 +75,7 @@ class History:
                 for key in ('Bx', 'By', 'Bz'):
                     data[key+'OverRho'] = data[key]
                     data[key] = data[key]*data['rho']
-            if self.config.cleanSigma is not None:
+            if self.config.phantom or self.config.cleanSigma is not None:
                 for key in ('cleaningEnergy', 'cleaningDamping'):
                     data[key] = data[key].sum()
                 data['dtClean'] = clock['dtClean']

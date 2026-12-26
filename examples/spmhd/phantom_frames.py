@@ -10,10 +10,17 @@ from warpSPH.sample.spmhd_phantom import (
 
 
 class WaveFrames:
-    def __init__(self, root, case, label):
+    def __init__(self, root, case, label, *, cleanSigma=None):
         self.root = Path(root)
         self.oblique = case.startswith('alfven')
-        if self.oblique:
+        self.seed = case.startswith('seed')
+        if self.seed:
+            self.sigma = cleanSigma
+            self.initialH = None
+            self.speed = 0.
+            self.caseTitle = 'Longitudinal divergence mode'
+            titles = ('Longitudinal field Bx  /  3e-5', 'Cleaning scalar psi / ch  /  3e-5')
+        elif self.oblique:
             self.speed = -1.
             self.caseTitle = 'Oblique circularly polarized Alfven wave'
             titles = ('Density perturbation  /  1e-3', 'Transverse field B2  /  0.05')
@@ -37,7 +44,8 @@ class WaveFrames:
             for x in (-1.5, -.5, .5, 1.5):
                 xy = self._coords(origin, [x], [-4.])
                 self._label(f'{x:g}', xy[0, 0], 432, 10)
-            self._label('x along propagation  /  wavelengths', origin+245, 462, 11)
+            axis = 'x in periodic box' if self.seed else 'x along propagation  /  wavelengths'
+            self._label(axis, origin+245, 462, 11)
             footer = self._label('', origin+245, 508, 11)
             line = scene.visuals.Line(color='#ffb96e', width=2., parent=self.canvas.scene)
             dots = scene.visuals.Markers(parent=self.canvas.scene)
@@ -56,7 +64,14 @@ class WaveFrames:
 
     def draw(self, row, step):
         t = float(row['time'])
-        if self.oblique:
+        if self.seed:
+            from seed_metrics import seedSolution
+            if self.initialH is None:
+                self.initialH = float(np.average(row['h'], weights=1./row['rho']))
+            b, phi = seedSolution(t, self.sigma, self.initialH)
+            x = row['x']
+            panels = ((row['Bx'], b, np.sin, 3.e-5), (row['phi'], phi, np.cos, 3.e-5))
+        elif self.oblique:
             from phantom_alfven import waveCoordinates
             x, b2, _ = waveCoordinates(row)
             panels = ((row['rho']-1., 0., np.cos, 1.e-3), (b2, .1, np.sin, .05))
@@ -70,6 +85,13 @@ class WaveFrames:
                               f'   •   {len(x):,} particles in 3D   •   exact in gold')
         phase = WAVE_NUMBER*(x-XMIN[0]-self.speed*t)
         exactPhase = WAVE_NUMBER*(self.mesh-XMIN[0]-self.speed*t)
+        if self.seed:
+            k = 2.*np.pi/(XMAX[0]-XMIN[0])
+            phase = k*(x-XMIN[0])
+            exactPhase = k*(self.mesh-XMIN[0])
+            mode = 'off' if self.sigma is None else f'sigma = {self.sigma:g}'
+            self.subtitle.text = (f't = {t:.3f}   •   step {step}   •   {len(x):,} particles'
+                                  f'   •   cleaning {mode}   •   linear solution in gold')
         for (origin, footer, line, dots), (perturbed, amplitude, mode, scale) in zip(
                 self.panels, panels, strict=True):
             if perturbed is not None:

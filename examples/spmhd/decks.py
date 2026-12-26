@@ -2,7 +2,7 @@
 from dataclasses import asdict
 from nd21_reference import BRIO, RYU, TOTH, CASES as LINE, SHOCKS, evolvesRatio
 from nd21_2d_reference import CASES as PLANE
-from warpSPH.configurations.spmhd import SPMHDConfig
+from warpSPH.configurations.spmhd import PHANTOM_SEED_CASES, SPMHDConfig
 from warpSPH.sample.spmhd_phantom import phantomWaveResolution
 
 
@@ -10,19 +10,29 @@ from warpSPH.sample.spmhd_phantom import phantomWaveResolution
 # disables the linear viscosity switch, conductivity and resistivity.
 VOLUME = {'fast16': (.5, 1.e-8, 1.), 'fast22': (.5, 1.e-8, 0.), 'fast32': (.5, 1.e-4, 1.),
           'slow16': (2., 1.e-4, 1.), 'slow22': (2., 1.e-4, 1.), 'slow32': (2., 1.e-4, 1.),
-          **{f'alfven{nx}': (5., 1.e-4, 1.) for nx in (16, 22, 32)}}
+          **{f'alfven{nx}': (5., 1.e-4, 1.) for nx in (16, 22, 32)},
+          **{case: (3., 1.e-4, 0.) for case in PHANTOM_SEED_CASES}}
 
 
 def configuration(case, cleanSigma=None):
     if case in VOLUME:
-        if cleanSigma is not None:
-            raise ValueError('The Phantom release fixes psidecayfac to unity in these inputs')
         end, tolerance, alpha = VOLUME[case]
+        if case in PHANTOM_SEED_CASES:
+            interval = .15
+            # Phantom v1.0 disables both the scalar source and its timestep bound
+            # at psidecayfac=0. Only the undamped experimental mode bypasses this.
+            decay = 0. if cleanSigma is None else cleanSigma
+            beta = 0.
+        else:
+            if cleanSigma is not None:
+                raise ValueError('The Phantom release fixes psidecayfac to unity in these inputs')
+            interval = 1. if case.startswith('alfven') else end/10.
+            cleanSigma = decay = 1.
+            beta = 2.
         return SPMHDConfig(case=case, dim=3, xmin=(-1.5, -.75, -.75), xmax=(1.5, .75, .75),
-            psep=3./phantomWaveResolution(case), gamma=5./3., endTime=end,
-            outputInterval=1. if case.startswith('alfven') else end/10.,
+            psep=3./phantomWaveResolution(case), gamma=5./3., endTime=end, outputInterval=interval,
             hfact=1., tolh=tolerance, maxdensits=50, ikernel=3, ihvar=3, imhd=1,
-            cleanSigma=1., psidecayfact=1., alphaMin=0.,
+            cleanSigma=cleanSigma, psidecayfact=decay, alphaMin=0., beta=beta,
             alphaMax=alpha, alphaUMin=alpha, alphaBMin=alpha)
     if case in PLANE:
         d = PLANE[case]

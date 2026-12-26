@@ -16,11 +16,12 @@ def instrument(src):
     force = src/'src/main/force.F90'
     body = force.read_text()
     declaration = ' public :: force\n'
-    source = '             dBevol(4,i) = -vcleani*fsum(idivBdiffi)*rho1i'
+    # Record the difference operator even when the release disables cleaning.
+    source = '          if (maxBevol >= 4 .and. psidecayfac > 0.) then'
     if body.count(declaration) != 1 or body.count(source) != 1 or 'capture_divb' in body:
         raise ValueError('Expected a fresh copy of the pinned MHD force module')
     body = body.replace(declaration, declaration+' real, public, save :: capture_divb(maxp)\n')
-    body = body.replace(source, '             capture_divb(i) = fsum(idivBdiffi)*rho1i\n'+source)
+    body = body.replace(source, '          capture_divb(i) = fsum(idivBdiffi)*rho1i\n'+source)
     path = src/'src/main/evolve.F90'
     text = path.read_text()
     markers = [' timestepping: do while', '    dt = min(dtforce,dtcourant,dterr,dtmax+epsilon(dtmax),dtprint)',

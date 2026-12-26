@@ -1,4 +1,4 @@
-"""Device-side initial conditions for Phantom v1.0-20180313 linear and circularly polarized waves."""
+"""Device-side initial conditions on the Phantom v1.0-20180313 close-packed lattice."""
 import math
 import re
 import sys
@@ -6,6 +6,7 @@ import sys
 import warp as wp
 from warpSPHCore.type_config import scalar_t as Real
 
+from ..configurations.spmhd import PHANTOM_SEED_CASES
 from ..modules.spmhd.neighbors import PHANTOM_PI
 from .spmhd import Vec, _allocate
 
@@ -19,6 +20,9 @@ PRESSURE = 3./5.
 BACKGROUND_BY = 1.5
 ALFVEN_AMPLITUDE = .1
 ALFVEN_PRESSURE = .1
+SEED_AMPLITUDE = 1.e-4
+SEED_VZ = .1
+SEED_WAVE_NUMBER = WAVE_NUMBER / (XMAX[0] - XMIN[0])
 
 # Columns of transform_vec in Phantom's setup_alfvenwave.f90.
 _SIN_A, _COS_A = 2./3., math.sqrt(5.)/3.
@@ -31,7 +35,9 @@ _QUADRATURE_CELLS = 1024
 
 
 def phantomWaveResolution(case):
-    """Extract nx from a fastN or slowN release deck name."""
+    """Extract the longitudinal resolution from a Phantom volume deck name."""
+    if case in PHANTOM_SEED_CASES:
+        return int(case.removeprefix('seed'))
     match = re.fullmatch(r'(?:fast|slow|alfven)([1-9][0-9]*)', case)
     if match is None or int(match[1]) < 8:
         raise ValueError(f'Unknown Phantom v1.0 wave deck {case}')
@@ -43,6 +49,8 @@ def phantomWaveMode(case):
     phantomWaveResolution(case)
     if case.startswith('alfven'):
         raise ValueError('Use ALFVEN_BASIS for the circularly polarized wave')
+    if case in PHANTOM_SEED_CASES:
+        raise ValueError('The seeded divergence experiment has no release wave mode')
     speed = 2. if case.startswith('fast') else .5
     # setup_alfvenwave.get_amplitudes, with rho0 = Bx0 = cs = 1.
     term = speed*speed - 1.
@@ -143,13 +151,19 @@ def _latticePosition(i: int, nx: int, ny: int, lo: Vec, spacing: Vec):
 
 
 @wp.func
-def _seedSupport(i: int, seed: Real, hfact: Real, radius: Real, mass: Real,
-                 h: wp.array(dtype=Real), supports: wp.array(dtype=Real), density: wp.array(dtype=Real)):
+def _storeSupport(i: int, seed: Real, radius: Real,
+                  h: wp.array(dtype=Real), supports: wp.array(dtype=Real)):
     # The setup dump carries h in FP32. Phantom starts from that stored seed.
     stored = Real(wp.float32(seed))
     h[i] = stored
     supports[i] = radius*stored
-    length = stored/hfact
+    return stored
+
+
+@wp.func
+def _seedSupport(i: int, seed: Real, hfact: Real, radius: Real, mass: Real,
+                 h: wp.array(dtype=Real), supports: wp.array(dtype=Real), density: wp.array(dtype=Real)):
+    length = _storeSupport(i, seed, radius, h, supports)/hfact
     density[i] = mass/(length*length*length)
 
 
@@ -197,8 +211,23 @@ def _alfven(nx: int, ny: int, lo: Vec, spacing: Vec, hfact: Real, radius: Real, 
     _seedSupport(i, hfact*spacing[0], hfact, radius, mass, h, supports, density)
 
 
+@wp.kernel
+def _divergenceSeed(nx: int, ny: int, lo: Vec, spacing: Vec, hfact: Real, radius: Real,
+                    waveNumber: Real, amplitude: Real, vz: Real, positions: wp.array2d(dtype=Real),
+                    velocities: wp.array(dtype=Vec), field: wp.array(dtype=Vec),
+                    h: wp.array(dtype=Real), supports: wp.array(dtype=Real)):
+    i = wp.tid()
+    position = _latticePosition(i, nx, ny, lo, spacing)
+    positions[i, 0] = position[0]
+    positions[i, 1] = position[1]
+    positions[i, 2] = position[2]
+    velocities[i] = Vec(Real(0.), Real(0.), vz)
+    field[i] = Vec(amplitude*wp.sin(waveNumber*(position[0]-lo[0])), Real(0.), Real(0.))
+    _storeSupport(i, hfact*spacing[0], radius, h, supports)
+
+
 def samplePhantomWave(config, device):
-    """Sample the release's primitive state before its first density solve."""
+    """Sample primitive variables on the release lattice before the density solve."""
     c = config
     if c.xmin != XMIN or c.xmax != XMAX:
         raise ValueError('The Phantom wave uses the fixed [-1.5,1.5] × [-.75,.75]² box')
@@ -213,12 +242,17 @@ def samplePhantomWave(config, device):
     oblique = c.case.startswith('alfven')
     pressure = ALFVEN_PRESSURE if oblique else PRESSURE
     s = _allocate(c, count, device, mass, pressure=pressure)
-    outputs = [wp.from_torch(s.positions), wp.from_torch(s.velocities, dtype=Vec),
-               wp.from_torch(s.field, dtype=Vec), wp.from_torch(s.densities),
-               wp.from_torch(s.internalEnergies), wp.from_torch(s.smoothingLengths),
-               wp.from_torch(s.supports)]
+    primitive = [wp.from_torch(s.positions), wp.from_torch(s.velocities, dtype=Vec),
+                 wp.from_torch(s.field, dtype=Vec)]
+    support = [wp.from_torch(s.smoothingLengths), wp.from_torch(s.supports)]
     nx, ny = shape[:2]
     lo, intervals = Vec(*XMIN), Vec(*spacing)
+    if c.case in PHANTOM_SEED_CASES:
+        wp.launch(_divergenceSeed, dim=count, device=str(device), inputs=[
+            nx, ny, lo, intervals, c.hfact, c.radius, SEED_WAVE_NUMBER, SEED_AMPLITUDE,
+            SEED_VZ, *primitive, *support])
+        return s
+    outputs = [*primitive, wp.from_torch(s.densities), wp.from_torch(s.internalEnergies), *support]
     energy = pressure/(c.gamma-1.)
     if oblique:
         wp.launch(_alfven, dim=count, device=str(device), inputs=[

@@ -26,6 +26,30 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Seeded divergence, 26 December 2026
+
+The [seeded comparison](reports/spmhd/seed3d/README.md) passed all
+12 independent trajectories, 2,700 steps and 252 public output checks.
+The [protocol](reports/spmhd/seed3d/criteria.md) uses a local longitudinal
+mode on the uniform Phantom lattice with the unchanged v1.0 executable.
+The [guide](docs/mhd_scaffolding.md#seeded-magnetic-divergence) records
+the setup-only patch, release switch and score. Wave-only uses a positive
+10⁻³⁰ reference decay to retain propagation and exact zero damping in Warp.
+With cleaning off, both solvers retain the initial field.
+
+Keep these controls. Halving the Courant factor reduced the phase-speed
+difference from the initial discrete operator estimate by factors of
+3.99 and 3.90 at nx = 16 and 32. At C_cour = 0.30, σ = 1 removed 98.34%
+and 89.04% of the initial magnetic energy. Both modes are overdamped.
+The strongest Bₓ or φ discrepancy was below 7.68e−18. Raw inactive force
+markers differ but agree in classification on every proposal. All 204
+saved arrays of the two archived regression cases remained identical.
+
+Next, match the perturbed low-β equilibrium and tensile-instability
+controls against a specified reference. Measure spurious acceleration,
+pairing, clumping and momentum change on ordered and perturbed particles.
+Keep the weak-mode results separate from strongly varying cleaning speeds.
+
 ## Three-dimensional implementation, 26 December 2026
 
 The [3D guide](docs/mhd_scaffolding.md#matching-phantom-v10-on-periodic-3d-waves)
@@ -67,10 +91,9 @@ both concrete overloads before graph capture to avoid a missing kernel
 when switching dimensions. The focused CUDA suite passed 183 tests in
 FP64 and 176 in FP32, with six FP64-only setup checks skipped in FP32.
 
-Next, use a dedicated seeded-divergence reference to measure propagation,
-damping, energy transfer and timestep sensitivity. Preserve the above
-wave controls and the failed strict score. This does not select production
-defaults or clear the branch for merging.
+The [seeded benchmark](#seeded-divergence-26-december-2026) follows
+up these wave controls. Preserve the failed strict score. No production
+defaults or merge decision follow from these results.
 
 ## Matched benchmark procedure and next cases
 
@@ -161,7 +184,7 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 | Candidate | Status and comparison to establish |
 | --- | --- |
 | True 3D oblique Alfvén and linear fast and slow magnetosonic waves | The [paper-era Phantom executable](reports/spmhd/matched26/phantom/README.md) completed the 1,440-particle fast and slow reference cases. The [reconstructed SPLASH field norms](reports/spmhd/matched26/phantom/norms.md) differ from the archived tables. Keep this runnable release separate from the historical targets. The [3D implementation](#three-dimensional-implementation-26-december-2026) covers fast and slow modes at three resolutions. Only the slow series holds its numerical controls fixed. The oblique series also covers three resolutions. Rotation and temporal convergence controls remain open. |
-| Seeded magnetic divergence | Four vortex controls exist. Reproduce [variable-speed constrained cleaning](docs/mhd_scaffolding.md#magnetic-divergence-and-cleaning) on a dedicated reference case. Compare off, undamped and damped propagation, both cleaning and force divergence, stored energy and integrated damping. |
+| Seeded magnetic divergence | [All 12 weak-mode comparisons passed](#seeded-divergence-26-december-2026). Separate off, wave-only and damped controls cover both force operators and energy transfer. Strongly varying cleaning speeds remain open. |
 | Perturbed low-β equilibrium and tensile instability | Pending. Compare ordered and disordered particles across plasma β, using the reference force subtraction choices. Measure pairing, clumping, spurious acceleration and momentum change. |
 | Artificial dissipation | Some deck options exercised. Match published constant and switched artificial resistivity, signal speeds, viscosity and conductivity where specified. Check wave and loop decay against shock width, heating and entropy. |
 | Magnetized blast wave | Pending. Compare directional shock radii, anisotropy, positivity and divergence against a matched run and a refined independent solution. |

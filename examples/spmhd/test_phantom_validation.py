@@ -51,6 +51,16 @@ def _compare(candidate, steps, cuda, reference):
     return validator.compare(cuda, reference, 'fast16')
 
 
+def test_phantom_inactive_force_markers_are_not_physical_steps():
+    candidate = dict(dtForce=np.array([2.5e5, 2., 2.5e5]))
+    native = dict(dtForce=np.array([1.e29, 2.5, 4.]))
+    check = validator._forceLimits(candidate, native, .25)
+    assert check['flagDisagreements'] == 1
+    assert check['finitePairs'] == 1
+    assert check['peakFiniteRelativeError'] == pytest.approx(.2)
+    assert candidate['dtForce'][0] == 2.5e5 and native['dtForce'][0] == 1.e29
+
+
 def test_phantom_force_divergence_passes_with_naive_density_divergence_failure(wave):
     candidate, steps, cuda, reference = wave
     candidate['divB'][4, 0] = 2.e-7

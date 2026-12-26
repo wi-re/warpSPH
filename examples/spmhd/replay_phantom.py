@@ -10,20 +10,21 @@ from warpSPHCore import get_torch_precision
 
 from cuda_history import History
 from decks import VOLUME, configuration
+from seed_controls import withCourant
 from phantom_frames import WaveFrames
 from replay_cuda import Restore
 from run_cuda import build
 from stepper import SPMHDGraph
 from validate_phantom import (
-    CLOCK_LIMIT, FIELD_LIMIT, FIELDS, FORCE_DIVERGENCE, POSITIONS, _metric, _readReference,
+    CLOCK_LIMIT, FIELD_LIMIT, SEED_LIMIT, FIELDS, FORCE_DIVERGENCE, POSITIONS, _metric, _readReference,
 )
 from warpSPH.runner.media import encodeFrames
 
 
-def replay(case, reference, stock, root):
+def replay(case, reference, stock, root, *, cleanSigma=None, courant=None):
     if not torch.cuda.is_available() or get_torch_precision() != torch.float64:
         raise RuntimeError('The Phantom comparison requires CUDA FP64')
-    config = configuration(case)
+    config = withCourant(configuration(case, cleanSigma), courant)
     ref, _, outputs, _, verified, _ = _readReference(reference, config, stock)
     if not verified:
         raise ValueError('The instrumented and pristine public outputs must agree')
@@ -42,7 +43,7 @@ def replay(case, reference, stock, root):
         inputs[key] = ref[key+'OverRho']
     lengths = dict(zip(POSITIONS, np.subtract(config.xmax, config.xmin), strict=True))
     indices = np.searchsorted(outputs, np.arange(len(ref['time'])), side='right')-1
-    frames = WaveFrames(root, case, 'CUDA   /   restored Phantom input')
+    frames = WaveFrames(root, case, 'CUDA   /   restored Phantom input', cleanSigma=cleanSigma)
     errors, timings, failed = {}, [], []
     start = last = time.perf_counter()
     try:
@@ -66,6 +67,8 @@ def replay(case, reference, stock, root):
                     errors[key] = delta
                 if key in ('time', 'dt'):
                     outside = delta['peak'] >= CLOCK_LIMIT and (key != 'dt' or j < len(indices)-1)
+                elif config.phantomSeed and key in ('Bx', 'phi'):
+                    outside = delta['peak'] >= SEED_LIMIT
                 else:
                     outside = delta['scaled'] >= FIELD_LIMIT
                 if outside or not np.isfinite(delta['peak']):
@@ -97,5 +100,8 @@ if __name__ == '__main__':
     parser.add_argument('--reference', type=Path, required=True)
     parser.add_argument('--stock', type=Path, required=True)
     parser.add_argument('--exportRoot', type=Path, required=True)
+    parser.add_argument('--cleanSigma', type=float)
+    parser.add_argument('--courant', type=float, choices=(.3, .15))
     args = parser.parse_args()
-    raise SystemExit(replay(args.case, args.reference, args.stock, args.exportRoot))
+    raise SystemExit(replay(args.case, args.reference, args.stock, args.exportRoot,
+                            cleanSigma=args.cleanSigma, courant=args.courant))

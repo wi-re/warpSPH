@@ -12,6 +12,7 @@ import warp as wp
 from warpSPHCore import get_torch_precision
 
 from cuda_history import History
+from seed_controls import withCourant
 from decks import LINE, PLANE, VOLUME, SHOCKS, configuration, settings
 from warpSPH.runner.media import encodeFrames
 from warpSPH.runner.caseSpec import CaseSpec
@@ -45,13 +46,13 @@ def save(root, history, outputs, kinds, timing):
     np.savez(root/'dumps.npz', step=outputs, **public)
 
 
-def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, progress=True,
+def run(exportRoot, case, *, cleanSigma=None, courant=None, block=16, video=True, plot=True, progress=True,
         velocityAlarmPlotInterval=1, stallProgress=1.e-3):
     if not torch.cuda.is_available() or get_torch_precision() != torch.float64:
         raise RuntimeError('The matched validation driver requires CUDA and warpSPHCore_PRECISION=float64')
     if not 1 <= block <= 128:
         raise ValueError('Validation block size must be between 1 and 128')
-    config = configuration(case, cleanSigma)
+    config = withCourant(configuration(case, cleanSigma), courant)
     if config.phantom:
         count = round(config.endTime/config.outputInterval)
         deck = SimpleNamespace(times=np.arange(count+1)*config.outputInterval)
@@ -73,7 +74,7 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
     if plot:
         if config.phantom:
             from phantom_frames import WaveFrames
-            frames = WaveFrames(root, case, label)
+            frames = WaveFrames(root, case, label, cleanSigma=cleanSigma)
         elif config.dim == 2:
             from nd21_2d_reference import makeFrames
             frames = makeFrames(root, deck, label)
@@ -87,7 +88,7 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
     # The release writes at nonuniform step numbers. Use the runner's
     # watchdogs on accepted snapshots without polling a later queued step.
     scale = .00025 if config.phantom else max(config.vxLeft, -config.vxRight, .1 if config.case == 'mstable' else 1.5)
-    if case.startswith('alfven'):
+    if case.startswith(('alfven', 'seed')):
         scale = .1
     spec = CaseSpec(caseName=case, velocityScale=scale, tLimit=config.endTime, plot=plot,
                     velocityAlarmPlotInterval=velocityAlarmPlotInterval, stallProgress=stallProgress)
@@ -165,7 +166,8 @@ if __name__ == '__main__':
     parser.add_argument('--exportRoot', type=Path, required=True)
     parser.add_argument('--case', choices=[*LINE, *PLANE, *VOLUME], required=True)
     parser.add_argument('--cleanSigma', type=float)
+    parser.add_argument('--courant', type=float, choices=(.3, .15), help='Seeded wave timestep control')
     parser.add_argument('--block', type=int, default=16, help='Steps between validation exports')
     args = parser.parse_args()
-    run(args.exportRoot, args.case, cleanSigma=args.cleanSigma, block=args.block,
+    run(args.exportRoot, args.case, cleanSigma=args.cleanSigma, courant=args.courant, block=args.block,
         plot=True, video=True, progress=True, velocityAlarmPlotInterval=1, stallProgress=1.e-3)
