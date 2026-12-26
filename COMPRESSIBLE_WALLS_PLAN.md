@@ -19,6 +19,13 @@ rows described the pre-implementation survey and are obsolete.
 
 ## Analytic wall extensions
 
+**Matched volume trial, 26 December.** The user approved using the existing
+apparent CRK area for all 2D reflected force, reaction and work. Preserve
+incident density, pressure, support, gas laws and sampled defaults.
+Compare the first transverse impulse, containment, pressure, conservation,
+moving-wall work and cost with the density-area baseline at a466f109.
+Check time-step sensitivity. Keep qualification open for any regression.
+
 **Merge criterion, 26 December.** The user selected 2D polygon obstacles
 and deferred 3D. The [Sod case](docs/crk-analytic-wall-model.md#polygon-obstacles)
 accepts one strictly convex obstacle. All seven reflected schemes finished
