@@ -31,6 +31,13 @@ through contact. Preserve the real gas motion, physical support and
 traction. Measure penetration independently of numerical validity.
 Leave a possible analogue of noPenShift for later evaluation.
 
+**Applications, 26 December.** The user requested broader applications
+including a compressing cylinder. Check axial piston compression against
+uniform isentropic flow, a Sod shock incident on a fixed cylinder, and
+a translating cylinder approaching an end wall with lateral escape.
+Use the existing sampled and reflected models. Track energy, wall work,
+clearance and resolved flow separately. A rigid disc cannot shrink.
+
 **Current result.** The reflected disc shows less pressure cooling at
 the rear. Changing only the image velocity in recorded force evaluations
 changes inferred compression much more than viscous work. In the flat

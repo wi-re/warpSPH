@@ -46,7 +46,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [ACSPH_REFACTOR_PLAN.md](ACSPH_REFACTOR_PLAN.md) | Native primal integrated; analytic/AD work next | practical | Preserve arithmetic, convergence, histories and restart while integrating analytic walls. Captured-solve speed is not full-case throughput. | 2026-11-11 | 2026-12-03 |
 | [SCHEME_CLEANUP_PLAN.md](SCHEME_CLEANUP_PLAN.md) | Four projection entries retained; boundary work deferred | practical | [Exposed projection classification](SCHEME_CLEANUP_PLAN.md#open-research-on-exposed-projection-flows) is open research. IISPH TGV instability and pressure-boundary, load and moving-wall limits remain. | 2026-12-18 | 2026-12-03 |
 | [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) | Open | practical | Issue inventory owns remaining numerical defects and deferred investigations. Do not infer current status from the former duplicated plan-index worklogs. | 2026-10-27 | 2026-12-03 |
-| [COMPRESSIBLE_WALLS_PLAN.md](COMPRESSIBLE_WALLS_PLAN.md) | Experimental 1D and 2D CRKSPH walls | ambitious | Disc image motion affects inferred compression more than viscosity. Flat shock pressure differs before crossing. Containment remains open. | 2026-12-26 | 2026-12-26 |
+| [COMPRESSIBLE_WALLS_PLAN.md](COMPRESSIBLE_WALLS_PLAN.md) | Experimental 1D and 2D CRKSPH walls | ambitious | Compare piston compression, shock diffraction and disc squeeze flow with unchanged CRKSPH. | 2026-12-26 | 2026-12-26 |
 | [PST_ALE_PLAN.md](PST_ALE_PLAN.md) | Parked by user | ambitious | Michel PST stage A qualified. ALE/Riemann/Parshikov/Vila stages remain on hold pending ACSPH validation. | 2026-09-06 | 2026-11-11 |
 | [COMPRESSIBLE_SPH_PLAN.md](COMPRESSIBLE_SPH_PLAN.md) | Current matrix and historical bake-off protocols distinguished | ambitious | Retain dissipation, meshless and PESPH work. Shock/shear accuracy, remaining Godunov cases and guarded PESPH policies stay open. | 2026-12-19 | 2026-12-03 |
 | [PESPH_PLAN.md](PESPH_PLAN.md) | Integrated; guarded numerical scope | ambitious | E/A support, energy and selected timestepper checks retained. Cold positivity/CFL, thermal transport, cost and automatic AD/split lifecycle limits remain. | 2026-10-23 | 2026-12-03 |
@@ -64,6 +64,8 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- 26 December 2026. Exercise the reflected CRK walls in additional applications including cylinder compression before assessing their limits.
 
 - 26 December 2026. Investigate the wake sensitivity to curvature. A triangular wedge is a possible comparison.
 
