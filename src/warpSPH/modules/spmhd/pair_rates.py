@@ -1,4 +1,4 @@
-"""Pair laws shared by the 1.5D and 2.5D NDSPMHD v2.1 rate gathers."""
+"""Particle pair laws for the NDSPMHD and Phantom rate gathers."""
 
 from typing import Any
 
@@ -113,3 +113,45 @@ def pairDissipation(
         resistiveField = (alphaB * magneticWeight) * (jumpB * inverseDensityMean)
         induction = (rhoI * massJ) * resistiveField
     return acceleration, induction, massJ * heat
+
+
+@wp.func
+def phantomDissipation(
+    jumpV: vec3, jumpB: vec3, normal: vec3, massJ: scalar_t,
+    approach: scalar_t, jumpPressure: scalar_t, jumpThermal: scalar_t,
+    waveI: scalar_t, waveJ: scalar_t, inverseRhoI: scalar_t, inverseRhoJ: scalar_t,
+    rhoSum: scalar_t, gradientI: scalar_t, gradientJ: scalar_t,
+    alphaI: scalar_t, alphaJ: scalar_t, alphaU: scalar_t, alphaB: scalar_t, beta: scalar_t,
+):
+    """Per-side viscosity, conductivity, and transverse-signal resistivity."""
+    zero = scalar_t(0.)
+    halfMassJ = scalar_t(0.5) * massJ
+    scaledGradI = halfMassJ * inverseRhoI * gradientI
+    scaledGradJ = halfMassJ * inverseRhoJ * gradientJ
+    acceleration = vec3()
+    heat = zero
+    if approach < zero:
+        viscousI = scaledGradI * wp.max(alphaI * waveI - beta * approach, zero)
+        viscousJ = scaledGradJ * wp.max(alphaJ * waveJ - beta * approach, zero)
+        acceleration = ((viscousI + viscousJ) * approach) * normal
+        heat = -viscousI * (approach * approach)
+
+    # The non-self-gravitating decks use the pressure jump for conductivity.
+    thermalSpeed = safe_sqrt(wp.abs(jumpPressure) * (scalar_t(2.) / rhoSum))
+    heat += (alphaU * (scaledGradI + scaledGradJ)) * thermalSpeed * jumpThermal
+
+    # v_sig,B = |v_ij × n|; the release evaluates the transverse projection.
+    transverse = jumpV - approach * normal
+    resistiveSpeed = safe_sqrt(wp.dot(transverse, transverse))
+    resistiveWeight = (alphaB * (scaledGradI * inverseRhoI + scaledGradJ * inverseRhoJ)) * resistiveSpeed
+    heat -= (scalar_t(0.5) * wp.dot(jumpB, jumpB)) * resistiveWeight
+    return acceleration, resistiveWeight * jumpB, heat
+
+
+@wp.func
+def phantomTensileFraction(pressure: scalar_t, bSquared: scalar_t):
+    fraction = scalar_t(0.)
+    if bSquared > scalar_t(0.):
+        plasmaBeta = (scalar_t(2.) * pressure) / bSquared
+        fraction = wp.clamp((scalar_t(10.) - plasmaBeta) * scalar_t(0.125), scalar_t(0.), scalar_t(1.))
+    return fraction

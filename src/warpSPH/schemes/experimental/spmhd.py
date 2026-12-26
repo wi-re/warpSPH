@@ -4,7 +4,7 @@ from warpSPHCore.profiling import record_function
 
 from ...modules.adaptiveSupport import solveStageSupport
 from ...modules.spmhd.boundaries import launchFixed
-from ...modules.spmhd.rates import launchRates
+from ...modules.spmhd.rates import launchPhantomViscosityTarget, launchRates
 
 
 def prepareSPMHD(system, schemeConfig, rates, config=None):
@@ -21,6 +21,10 @@ def evaluateSPMHD(system, schemeConfig, rates, config=None):
         if schemeConfig.hasFixed:
             launchFixed(state)
     with record_function('[warpSPH] - [SPMHD] particle rates'):
+        if schemeConfig.phantom:
+            # The switch uses the retained acceleration, before it is overwritten.
+            launchPhantomViscosityTarget(state, schemeConfig, density.neighbors, system.rates.dvdt,
+                                         rates.drhodt, rates.viscosityTarget, evaluatedH=density.phantomEvaluatedH)
         launchRates(state, schemeConfig, density.neighbors, rates,
                     ghostViscosity=system.ghostViscosity)
     return rates, system.adjacency, state

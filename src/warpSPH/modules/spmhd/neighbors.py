@@ -1,6 +1,8 @@
 """Fixed-capacity Warp MHD neighborhoods over Core's resident compact hash."""
 
+from itertools import product
 from math import isfinite
+from typing import Any
 
 import warp as wp
 
@@ -22,6 +24,8 @@ INVALID_GRID = 4
 
 _TABLE_BINS = 4000
 _KERNEL_PI = 3.141592653589
+PHANTOM_PI = 3.1415926536  # Phantom v1.0 physcon.f90.
+_M6_NORM = 1. / (120. * PHANTOM_PI)
 _vec2 = wp.types.vector(length=2, dtype=scalar_t)
 _int64x3 = wp.types.vector(length=3, dtype=wp.int64)
 
@@ -35,6 +39,8 @@ class KernelTable:
     step: scalar_t
     inverseStep: scalar_t
     w0: scalar_t
+    analyticM6: bool
+    analyticNorm: scalar_t
 
 
 @wp.kernel
@@ -55,10 +61,20 @@ def _fillTable(table: KernelTable, dim: int, quintic: bool, norm: scalar_t):
 
 
 def makeKernelTable(dim, ikernel, device):
-    """Allocate and fill independently tabulated W and W' in v2.1 q² units."""
-    if dim not in (1, 2) or ikernel not in (0, 3):
-        raise ValueError('SPMHD kernel tables support cubic and quintic in one or two dimensions')
+    """Build the planar table or select the analytic Phantom M6 kernel."""
+    if dim not in (1, 2, 3) or ikernel not in (0, 3) or (dim == 3 and ikernel != 3):
+        raise ValueError('SPMHD supports cubic and quintic on lines and planes, and M6 quintic in 3D')
     table = KernelTable()
+    table.analyticM6 = dim == 3
+    if table.analyticM6:
+        table.radius = 3.
+        table.radiusSquared = 9.
+        table.analyticNorm = _M6_NORM
+        table.w0 = 66. * _M6_NORM
+        table.w = wp.empty(0, dtype=scalar_t, device=device)
+        table.gradient = wp.empty_like(table.w)
+        return table
+
     table.w = wp.empty(_TABLE_BINS + 1, dtype=scalar_t, device=device)
     table.gradient = wp.empty_like(table.w)
     quintic = ikernel == 3
@@ -80,6 +96,15 @@ def kernelValueGradient(q2: scalar_t, table: KernelTable):
     """Return dimensionless (W, radial dW/dq) including both compact cutoffs."""
     if q2 >= table.radiusSquared:
         return scalar_t(0.), scalar_t(0.)
+    if table.analyticM6:
+        if q2 == scalar_t(0.):
+            return table.w0, scalar_t(0.)
+        # Core's quintic acts on r / support. Phantom M6 uses r / h,
+        # including its normalization 1/(120 pi); support = 3h.
+        normalizedRadius = wp.sqrt(q2) / scalar_t(3.)
+        norm = table.analyticNorm
+        return (norm * scalar_t(243.) * quinticSpline_k(normalizedRadius, 3),
+                norm * scalar_t(81.) * quinticSpline_dkdq(normalizedRadius, 3))
     index = wp.min(int(q2 * table.inverseStep), wp.static(_TABLE_BINS - 1))
     delta = q2 - scalar_t(index) * table.step
     w = table.w[index]
@@ -159,16 +184,24 @@ def _needsExtraCell(x: scalar_t, lo: scalar_t, hi: scalar_t, width: scalar_t, ce
     return lastWidth < radius and wp.min(x - lo, hi - x) < radius
 
 
+@wp.struct
+class _VolumeSeams:
+    z: wp.array(dtype=wp.vec3i)
+    xz: wp.array(dtype=wp.vec3i)
+    yz: wp.array(dtype=wp.vec3i)
+    xyz: wp.array(dtype=wp.vec3i)
+
+
 @wp.kernel
 def _collect(
-    positions: wp.array(dtype=_vec2), sortedPositions: wp.array(dtype=_vec2),
+    positions: vecArray_t, sortedPositions: vecArray_t,
     sortedIds: wp.array(dtype=int), offsets: wp.array(dtype=wp.vec3i), cells: wp.array(dtype=int),
     xSeam: wp.array(dtype=wp.vec3i), ySeam: wp.array(dtype=wp.vec3i), xySeam: wp.array(dtype=wp.vec3i),
     hashTable: wp.array(dtype=wp.vec2i), cellTable: wp.array(dtype=_int64x3),
     cellWidth: wp.array(dtype=scalar_t), gridDomain: domainData,
     gridStatus: wp.array(dtype=int), supports: wp.array(dtype=scalar_t), maxSupport: scalar_t,
-    reflectedLeft: wp.array(dtype=_vec2), reflectedRight: wp.array(dtype=_vec2),
-    reflecting: bool, capacity: int, csr: adjacencyData, status: wp.array(dtype=int),
+    reflectedLeft: vecArray_t, reflectedRight: vecArray_t,
+    reflecting: bool, capacity: int, csr: adjacencyData, status: wp.array(dtype=int), volumeSeams: Any,
 ):
     i = wp.tid()
     csr.numNeighbors[i] = 0
@@ -204,8 +237,20 @@ def _collect(
             stencil = xSeam
         elif extendY:
             stencil = ySeam
+        if wp.static(len(xi) == 3):
+            extendZ = gridDomain.periodicity[2] and _needsExtraCell(
+                xi[2], gridDomain.domainMin[2], gridDomain.domainMax[2], cellWidth[0], cells[2], maxSupport)
+            if extendZ:
+                if extendX and extendY:
+                    stencil = volumeSeams.xyz
+                elif extendX:
+                    stencil = volumeSeams.xz
+                elif extendY:
+                    stencil = volumeSeams.yz
+                else:
+                    stencil = volumeSeams.z
         for o in range(stencil.shape[0]):
-            begin, countInCell = checkOffset(i, query, cells, 2, o, stencil, hashTable, cellTable,
+            begin, countInCell = checkOffset(i, query, cells, wp.static(len(xi)), o, stencil, hashTable, cellTable,
                                              gridDomain.periodicity, gridDomain.domainMin, gridDomain.domainMax,
                                              cellWidth[0])
             for k in range(countInCell):
@@ -231,10 +276,26 @@ def _collect(
     csr.numNeighbors[i] = wp.min(count, capacity)
 
 
+def _collectorOverload(vectorType, volumeSeamsType):
+    positions = wp.array(dtype=vectorType)
+    return wp.overload(_collect, {
+        'positions': positions,
+        'sortedPositions': positions,
+        'reflectedLeft': positions,
+        'reflectedRight': positions,
+        'volumeSeams': volumeSeamsType,
+    })
+
+
+# Register both variants before Warp loads the module for a graph capture.
+_collect2D = _collectorOverload(_vec2, int)
+_collect3D = _collectorOverload(wp.types.vector(length=3, dtype=scalar_t), _VolumeSeams)
+
+
 class SPMHDNeighbors:
     """Core typed hash and fixed-stride CSR, all backed by persistent Warp arrays."""
 
-    def __init__(self, state, config, *, maxSupport, neighborsPerParticle=128):
+    def __init__(self, state, config, *, maxSupport, neighborsPerParticle=128, boundedCandidates=False):
         wp.init()
         positions = warpView(state.positions)
         self.n, self.dim = positions.shape
@@ -242,8 +303,10 @@ class SPMHDNeighbors:
         self.capacity = int(neighborsPerParticle)
         self.maxSupport = float(maxSupport)
         self.reflecting = config.dim == 1 and config.reflecting
-        if self.dim != config.dim or self.dim not in (1, 2) or self.n == 0:
-            raise ValueError('SPMHD neighborhoods require a nonempty one- or two-dimensional particle state')
+        if self.dim != config.dim or self.dim not in (1, 2, 3) or self.n == 0:
+            raise ValueError('SPMHD neighborhoods require a nonempty line, plane or volume state')
+        if boundedCandidates and self.dim != 3:
+            raise ValueError('Fixed-bound SPMHD candidates require the periodic 3D wave model')
         validateParticleCounts(self.n, self.n * (3 if self.reflecting else 1))
         validateEdgeCapacity(0, self.n * self.capacity)
         if self.capacity <= 0:
@@ -263,22 +326,37 @@ class SPMHDNeighbors:
             gridDomain = _domain((*config.xmin, -0.5 * self.maxSupport),
                                  (*config.xmax, 0.5 * self.maxSupport), (False, False), self.device)
         self.gridDomain = gridDomain
-        typedDomain = DomainDescription(gridDomain.domainMin, gridDomain.domainMax, gridDomain.periodicity, 2)
+        gridDim = gridDomain.dim
+        typedDomain = DomainDescription(gridDomain.domainMin, gridDomain.domainMax, gridDomain.periodicity, gridDim)
         radius = wp.array([self.maxSupport], dtype=scalar_t, device=self.device)
         self.slots = makeHashMapSlots(self.n, typedDomain, radius, device=self.device, dtype=scalar_t,
                                      mode=SupportScheme.SuperSymmetric)
         self.table = makeKernelTable(self.dim, config.ikernel, self.device)
-        self._positions = warpView(self.slots.positions, _vec2)
-        self._sortedPositions = warpView(self.slots.sortedPositions, _vec2)
+        vector = wp.types.vector(length=gridDim, dtype=scalar_t)
+        self._positions = warpView(self.slots.positions, vector)
+        self._sortedPositions = warpView(self.slots.sortedPositions, vector)
         self._offsets = warpView(self.slots.cellOffsets, wp.vec3i)
-        self._seams = tuple(
-            wp.array([(i, j, 0) for i in range(-rx, rx + 1) for j in range(-ry, ry + 1)]
-                     if self.dim == 2 else [], dtype=wp.vec3i, device=self.device)
-            for rx, ry in ((2, 1), (1, 2), (2, 2))
-        )
+        def seamStencil(axes):
+            offsets = []
+            if self.dim > 1:
+                widths = tuple(2 if axis in axes else 1 for axis in 'xyz'[:gridDim])
+                offsets = [(*cell, *((0,) * (3 - gridDim)))
+                           for cell in product(*(range(-r, r + 1) for r in widths))]
+            return wp.array(offsets, dtype=wp.vec3i, device=self.device)
+
+        self._seams = tuple(seamStencil(axes) for axes in ('x', 'y', 'xy'))
+        # NDSPMHD's 2D grid uses only the three direct stencil arguments.
+        # Its specialization never reads the extra volume argument.
+        self._collector = _collect2D
+        self._volumeSeams = 0
+        if gridDim == 3:
+            self._collector = _collect3D
+            self._volumeSeams = _VolumeSeams()
+            for axes in ('z', 'xz', 'yz', 'xyz'):
+                setattr(self._volumeSeams, axes, seamStencil(axes))
         self._hashTable = warpView(self.slots.hashTableBuffer, wp.vec2i)
         self._cellTable = warpView(self.slots.sortedCellTable, _int64x3)
-        self._left = wp.empty(self.n if self.reflecting else 0, dtype=_vec2, device=self.device)
+        self._left = wp.empty(self.n if self.reflecting else 0, dtype=vector, device=self.device)
         self._right = wp.empty_like(self._left)
 
         self.adjacency = adjacencyData()
@@ -286,6 +364,9 @@ class SPMHDNeighbors:
         self.adjacency.neighborList = wp.empty(self.n * self.capacity, dtype=index_t, device=self.device)
         self.adjacency.numNeighbors = wp.zeros(self.n, dtype=int, device=self.device)
         self.status = wp.zeros(1, dtype=int, device=self.device)
+        self._candidateSupports = (
+            wp.full(self.n, self.maxSupport, dtype=scalar_t, device=self.device) if boundedCandidates else None
+        )
         wp.launch(_initializeOffsets, self.n, inputs=[self.adjacency.neighborOffsets, self.capacity], device=self.device)
 
     def buildGrid(self, positions, supports):
@@ -295,18 +376,24 @@ class SPMHDNeighbors:
             wp.launch(_pack1D, self.n, inputs=[positions, self.slots.positions, self._left, self._right,
                                                self.domain, self.reflecting], device=self.device)
         else:
-            wp.launch(_packPeriodic, (self.n, 2), inputs=[positions, self.slots.positions, self.domain],
+            wp.launch(_packPeriodic, (self.n, self.dim), inputs=[positions, self.slots.positions, self.domain],
                       device=self.device)
         wp.copy(self.slots.supports, supports)
         buildFixed(self.slots, backend='warp')
 
+    def collectBounded(self):
+        """Collect an ordered superset for all valid supports at this stage."""
+        if self._candidateSupports is None:
+            raise ValueError('Fixed-bound SPMHD candidates are disabled')
+        return self.collect(self._candidateSupports)
+
     def collect(self, supports):
         """Refresh directed row counts using current supports without reallocating."""
         slots = self.slots
-        wp.launch(_collect, self.n,
+        wp.launch(self._collector, self.n,
                   inputs=[self._positions, self._sortedPositions, slots.sortIndex, self._offsets, slots.numCellsT,
                           *self._seams, self._hashTable, self._cellTable, slots.hCell, self.gridDomain, slots.status,
                           supports, scalar_t(self.maxSupport), self._left, self._right, self.reflecting,
-                          self.capacity, self.adjacency, self.status],
+                          self.capacity, self.adjacency, self.status, self._volumeSeams],
                   device=self.device)
         return self.adjacency

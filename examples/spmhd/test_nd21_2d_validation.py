@@ -119,7 +119,7 @@ def test_vortex_spectra_use_shells_and_remove_the_mean():
 
 @pytest.mark.parametrize('case,field,wrong', [
     ('jadvect', 'iavlimu', 0), ('mrotor', 'imhd', 11), ('mshk1-2d', 'fixedX', False),
-    ('mshk1-2d', 'gamma', 5./3.), ('mrotor', 'alphaBMin', .1),
+    ('mshk1-2d', 'gamma', 5./3.), ('mrotor', 'alphaBMin', .1), ('mrotor', 'alphaMax', 0.),
 ])
 def test_planar_comparison_checks_complete_deck(case, field, wrong):
     import json

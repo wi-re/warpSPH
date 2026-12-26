@@ -61,12 +61,13 @@ def referenceRow(record, n, deck=VORTEX):
 class Restore:
     """Refill stable graph inputs with one pinned copy and one clock update."""
 
-    def __init__(self, system, config):
+    def __init__(self, system, config, *, columns=None):
         self.system = system
         self.size = len(system.state.positions)
         views = fields(system, config)
         self.radius = config.radius
-        columns = traceColumns(CASES[config.case])
+        if columns is None:
+            columns = traceColumns(CASES[config.case])
         self.gradh = columns.index('gradh')
         self.h = columns.index('h')
         block = (len(columns) + 1) * self.size
@@ -79,11 +80,14 @@ class Restore:
         self.sources += list(self.device[block:].view(-1, 1).unbind(0))
 
     def row(self, record, i, previousDt, outputIndex, outputDue):
+        self.restore(record[len(CLOCKS):], record[0], record[1], i, previousDt, outputIndex, outputDue)
+
+    def restore(self, values, t, dt, i, previousDt, outputIndex, outputDue):
         block = self.numpy[:-3].reshape(-1, self.size)
-        np.copyto(block[:-1].reshape(-1), record[len(CLOCKS):])
+        np.copyto(block[:-1].reshape(-1), values)
         np.reciprocal(block[self.gradh], out=block[self.gradh])
         np.multiply(block[self.h], self.radius, out=block[-1])
-        self.numpy[-3:] = record[0], record[1], previousDt
+        self.numpy[-3:] = t, dt, previousDt
         self.device.copy_(self.host, non_blocking=True)
         torch._foreach_copy_(self.destinations, self.sources)
         system = self.system

@@ -1,4 +1,4 @@
-"""Publish completed NDSPMHD states through warpSPHRemote's native adapter."""
+"""Publish completed multidimensional SPMHD states through warpSPHRemote's native adapter."""
 
 from dataclasses import dataclass
 import json
@@ -39,7 +39,7 @@ class Viewer:
         kernel = 'QuinticSpline' if config.ikernel == 3 else 'CubicSpline'
         self.context = SimpleNamespace(
             spec=_ViewerSpec(config.endTime), case=SimpleNamespace(name=config.case),
-            scheme='NDSPMHD v2.1', schemeConfig=config, scratch={},
+            scheme='Phantom v1.0' if config.phantom else 'NDSPMHD v2.1', schemeConfig=config, scratch={},
             config=SimpleNamespace(dt=0., domain=domain, kernel=kernel, integrationScheme='Leapfrog'),
         )
         identity = dict(remoteRunID=self.publisher.id, remoteEndpoint=self.publisher.info['endpoint'],
@@ -61,7 +61,7 @@ class Viewer:
         def columns(*keys):
             return torch.stack([torch.from_numpy(row[k]) for k in keys], dim=1)
         self.context.config.dt = float(row['dt'])
-        state = SimpleNamespace(positions=columns('x', 'y'), velocities=columns('vx', 'vy', 'vz'),
+        state = SimpleNamespace(positions=columns(*'xyz'[:self.config.dim]), velocities=columns('vx', 'vy', 'vz'),
             masses=torch.from_numpy(row['m']), densities=torch.from_numpy(row['rho']),
             internalEnergies=torch.from_numpy(row['u']), pressures=torch.from_numpy(row['p']),
             supports=torch.from_numpy(row['h']*self.config.radius), UIDs=self.labels, kinds=self.kinds)
@@ -79,7 +79,7 @@ class Viewer:
         try:
             if self.labels is not None:
                 publisher.update(step=self.lastStep, time=self.frame.t, dt=self.context.config.dt,
-                                 particles=len(self.labels), dimension=2)
+                                 particles=len(self.labels), dimension=self.config.dim)
                 if status == 'completed':
                     publisher.finish(self.context, self.frame, self.lastStep)
         except self.stoppedError:

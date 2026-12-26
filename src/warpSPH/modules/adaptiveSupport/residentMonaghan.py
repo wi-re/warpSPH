@@ -171,15 +171,21 @@ class ResidentMonaghan(ABC):
     def sweep(self, positions, fields, adjacency, *auxiliary):
         """Evaluate active rows, store moments and call acceptDensitySupport."""
 
+    def _prepareSweepNeighbors(self, positions, fields):
+        """Build the stage grid and return the adjacency provider for each sweep."""
+        grid = self.neighbors
+        grid.buildGrid(positions, fields.support)
+        return lambda: grid.collect(fields.support)
+
     def _enqueue(self, positions, fields, parents, auxiliary):
         work, grid = self.work, self.neighbors
         wp.launch(_startRows, self.n, inputs=[fields, work, self.radius, parents], device=self.device)
         wp.launch(_startControl, 1, inputs=[work, self.n], device=self.device)
-        grid.buildGrid(positions, fields.support)
+        sweepNeighbors = self._prepareSweepNeighbors(positions, fields)
 
         def iteration():
             wp.launch(_startSweep, 1, inputs=[work], device=self.device)
-            self.sweep(positions, fields, grid.collect(fields.support), *auxiliary)
+            self.sweep(positions, fields, sweepNeighbors(), *auxiliary)
             if self.fixed:
                 wp.launch(_copyFixedDensity, self.n, inputs=[fields, parents], device=self.device)
             wp.launch(_finishSweep, 1, inputs=[work, grid.status, self.maxIterations], device=self.device)

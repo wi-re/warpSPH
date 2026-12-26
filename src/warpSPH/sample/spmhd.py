@@ -165,6 +165,9 @@ def sampleSPMHD(config, device='cuda'):
         raise ValueError('The SPMHD examples require a CUDA device')
     wp.init()
     with forkedStream({}, "SPMHD sampling", device=device):
+        if c.phantom:
+            from .spmhd_phantom import samplePhantomWave
+            return samplePhantomWave(c, device)
         if c.dim == 1:
             return _sampleTube(c, device)
         if c.case == 'mrotor':

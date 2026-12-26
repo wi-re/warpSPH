@@ -1,10 +1,11 @@
-"""Graph-safe particle rates for the selected NDSPMHD v2.1 decks."""
+"""Graph-safe particle rates for the NDSPMHD v2.1 and Phantom v1.0 decks."""
 
 import math
 from typing import Any
 
 import torch
 import warp as wp
+from warp.types import matrix
 
 from warpSPHCore import adjacencyData, castTorchToWarpAsBuiltins, domainData, offset_t, safe_sqrt, scalar_t
 from warpSPHCore.type_config import get_torch_precision
@@ -16,15 +17,19 @@ from ..reconstruction import rawPairVelocity
 from .neighbors import KernelTable, kernelValueGradient, pairGeometry
 from .pair_rates import (
     fastWaveSpeed, negativeCleaningGradient, pairDissipation, pairSignalSpeeds,
-    physicalNormal, pressureAndMagneticForce, vec3,
+    phantomDissipation, phantomTensileFraction, physicalNormal, pressureAndMagneticForce, vec3,
 )
 
 
 wp.set_module_options({'fuse_fp': False})
 
 
+_mat33 = matrix(shape=(3, 3), dtype=scalar_t)
+
+
 @wp.struct
 class RateParameters:
+    phantom: wp.bool
     gamma: scalar_t
     beta: scalar_t
     alphaMin: scalar_t
@@ -62,6 +67,8 @@ def _physicalGradient(
         inverseVolume = inverseH
         if dim == 2:
             inverseVolume = inverseH * inverseH
+        elif dim == 3:
+            inverseVolume = (inverseH * inverseH) * inverseH
         gradient = (radial * (inverseVolume * inverseH)) * inverseOmega
     return gradient
 
@@ -116,6 +123,7 @@ def _pairSums(
     courant = scalar_t(1.e6)
     av = params.unconstrainedAV
     signalMax = zero
+    continuity = zero
 
     periodicAxis = domain.dim - 1
     halfPeriod = zero
@@ -152,9 +160,6 @@ def _pairSums(
             approach = wp.dot(jumpV, normal)
             projectedJumpV = wp.dot(vi, normal) - wp.dot(vj, normal)
             projectedJumpB = wp.dot(jumpB, normal)
-            fastSum = fastWaveSpeed(soundI, wave2I, projectionI, inverseRhoI) + fastWaveSpeed(
-                soundJ, wave2J, projectionJ, inverseRhoJ)
-            viscousSpeed, magneticSpeed, courantSpeed = pairSignalSpeeds(fastSum, approach, params.beta)
             gradI = _physicalGradient(q2i, inverseHi, inverseOmegaI, domain.dim, table)
             gradJ = _physicalGradient(q2j, inverseHj, one / omega[j], domain.dim, table)
             gradMean = half * (gradI + gradJ)
@@ -172,17 +177,48 @@ def _pairSums(
             if params.conductivitySwitch:
                 alphaU = half * (alphaUI + conductivity[j])
                 thermalLaplacian += (massJ * inverseRhoJ) * (uiMinusUj / d) * gradI
-            viscousForce, dissipativeInduction, heat = pairDissipation(
-                jumpB, normal, massJ, rhoi, approach, projectedJumpV, pressureI - pressureJ, uiMinusUj,
-                viscousSpeed, magneticSpeed, inverseDensityMean, gradMean, alpha, alphaU, alphaB, resistivityEnabled)
+            dissipativeInduction = vec3()
+            viscousForce = vec3()
+            heat = zero
+            courantSpeed = zero
+            if params.phantom:
+                waveI, waveJ = wp.sqrt(wave2I), wp.sqrt(wave2J)
+                viscousForce, dissipativeInduction, heat = phantomDissipation(
+                    jumpV, jumpB, normal, massJ, approach, pressureI - pressureJ, uiMinusUj,
+                    waveI, waveJ, inverseRhoI, inverseRhoJ, rhoi + rhoj, gradI, gradJ,
+                    alphaI, alphaJ, alphaU, alphaB, params.beta)
+                # The j signal is only visited where the j support contributes.
+                courantSpeed = wp.max(waveI - params.beta * approach, zero)
+                if q2j < table.radiusSquared:
+                    courantSpeed = wp.max(courantSpeed, waveJ - params.beta * approach)
+                continuity += approach * gradI
+            else:
+                fastSum = fastWaveSpeed(soundI, wave2I, projectionI, inverseRhoI) + fastWaveSpeed(
+                    soundJ, wave2J, projectionJ, inverseRhoJ)
+                viscousSpeed, magneticSpeed, courantSpeed = pairSignalSpeeds(fastSum, approach, params.beta)
+                viscousForce, dissipativeInduction, heat = pairDissipation(
+                    jumpB, normal, massJ, rhoi, approach, projectedJumpV, pressureI - pressureJ, uiMinusUj,
+                    viscousSpeed, magneticSpeed, inverseDensityMean, gradMean, alpha, alphaU, alphaB,
+                    resistivityEnabled)
+                if courantSpeed > scalar_t(1.e-10):
+                    inverseSignal = one / courantSpeed
+                    courant = wp.min(courant, wp.min(hi * inverseSignal, hj * inverseSignal))
+                avSignal = wp.max(wp.max(alpha, alphaU), alphaB) * viscousSpeed
+                if avSignal > scalar_t(1.e-10):
+                    av = wp.min(av, wp.min(hi / avSignal, hj / avSignal))
             tensile = weightedPerSideGradient(
                 projectionI * inverseSquareI, projectionJ * inverseSquareJ, gradI, gradJ)
+            tensileForce = tensile
+            if params.phantom:
+                tensileForce = zero
             gasForce, magneticForce = pressureAndMagneticForce(
                 bi, bj, normal, massJ, biOverRho, bjOverRho, projectionI, projectionJ,
                 gasOverRho2I, pressureJ * inverseSquareJ, fieldOverRho2I, field2J * inverseSquareJ,
-                inverseRhoI, inverseRhoJ, gradI, gradJ, gradMean, tensile, params.force, stressOffset)
+                inverseRhoI, inverseRhoJ, gradI, gradJ, gradMean, tensileForce, params.force, stressOffset)
             acceleration += (viscousForce + gasForce) + magneticForce
             idealInduction = -(massJ * (jumpV * wp.dot(biOverRho, normal))) * gradI
+            if params.phantom:
+                idealInduction = -(massJ * inverseSquareI * gradI * projectionI) * jumpV
             induction += dissipativeInduction + idealInduction
             heating += heat
             divergence -= (massJ * projectedJumpB) * gradMean
@@ -196,16 +232,16 @@ def _pairSums(
                     psiJ = wp.sqrt(wave2J) * psiJ
                 cleaningGradient += negativeCleaningGradient(
                     psiI, psiJ, massJ, normal, inverseSquareI, inverseSquareJ, gradI, gradJ)
-            if courantSpeed > scalar_t(1.e-10):
-                inverseSignal = one / courantSpeed
-                courant = wp.min(courant, wp.min(hi * inverseSignal, hj * inverseSignal))
-            avSignal = wp.max(wp.max(alpha, alphaU), alphaB) * viscousSpeed
-            if avSignal > scalar_t(1.e-10):
-                av = wp.min(av, wp.min(hi / avSignal, hj / avSignal))
             signalMax = wp.max(signalMax, courantSpeed)
 
+    if params.phantom:
+        acceleration -= (phantomTensileFraction(pressureI, field2I) * symmetric) * bi
+        signal = wp.max(signalMax, wp.sqrt(wave2I)) * wp.max(params.alphaMin, one)
+        if signal > zero:
+            courant = hi / signal
+        continuity = mass[i] * continuity
     return (acceleration, induction, heating, thermalLaplacian, divergence, difference, symmetric, curl, cleaningGradient,
-            courant, av, signalMax, biOverRho, wave2I, gasOverRho2I)
+            courant, av, signalMax, biOverRho, wave2I, gasOverRho2I, continuity)
 
 
 @wp.kernel
@@ -235,7 +271,8 @@ def _gatherRates(
     ghostViscosity: wp.array(dtype=scalar_t), conductivity: wp.array(dtype=scalar_t), resistivity: wp.array(dtype=scalar_t),
     cleaning: wp.array(dtype=scalar_t),
     neighbors: adjacencyData, domain: domainData, table: KernelTable, params: RateParameters,
-    densityRate: wp.array(dtype=scalar_t), reduction: wp.array(dtype=scalar_t),
+    densityRate: wp.array(dtype=scalar_t), smoothingRate: wp.array(dtype=scalar_t),
+    reduction: wp.array(dtype=scalar_t),
     positionRate: Any, velocityRate: wp.array(dtype=vec3), fieldRate: wp.array(dtype=vec3),
     thermalRate: wp.array(dtype=scalar_t), viscosityRate: wp.array(dtype=scalar_t),
     conductivityRate: wp.array(dtype=scalar_t),
@@ -255,7 +292,7 @@ def _gatherRates(
     if params.force == 2:
         stressOffset = reduction[1]
     (dv, db, heating, thermalLaplacian, divergence, difference, symmetric, curl, gradPsi,
-     dtCourant, dtAV, signalMax, biOverRho, wave2, gasOverRho2) = _pairSums(
+     dtCourant, dtAV, signalMax, biOverRho, wave2, gasOverRho2, continuity) = _pairSums(
         i, positions, kinds, velocity, field, mass, density, smoothingLength, omega, thermal, viscosity,
         ghostViscosity, conductivity, resistivity, cleaning, neighbors, domain, table, params, stressOffset)
     if params.legacyCleaning:
@@ -265,7 +302,14 @@ def _gatherRates(
     inverseRho = one / rho
     h = smoothingLength[i]
     drho = densityRate[i]
-    if params.nativeRatio:
+    if params.phantom:
+        drho = continuity
+        densityRate[i] = drho
+        # Phantom stores div v in a single-precision diagnostic array and
+        # reads that value back when predicting the next smoothing length.
+        storedDivV = scalar_t(wp.float32(-drho * inverseRho))
+        smoothingRate[i] = (h / scalar_t(3.)) * storedDivV
+    elif params.nativeRatio:
         db = db * inverseRho
     else:
         db = db + biOverRho * drho
@@ -303,6 +347,8 @@ def _gatherRates(
             gradPsi = gradPsi * rho
         db = db + gradPsi
         dtClean = h / (cleanSpeed * wp.max(one, params.sigma))
+        if params.phantom:
+            dtClean = half * h / (cleanSpeed + params.thermalFloor)
         twiceCleaningEnergy = (mass[i] * inverseRho) * (phi * phi)
         cleaningEnergy = half * twiceCleaningEnergy
         cleaningDamping = twiceCleaningEnergy * damping
@@ -312,14 +358,24 @@ def _gatherRates(
             psiScale = inverseRho * inverseRho
         gradPsi = gradPsi * psiScale
 
+    if params.phantom:
+        # The release relaxes alpha discretely during the predictor.
+        dalpha = zero
+        divB = scalar_t(wp.float32(diffDivB))
+
     dx = positions[i] * zero
     dtForce = unbounded
     if kinds[i] == 0:
         for axis in range(domain.dim):
             dx[axis] = velocity[i][axis]
-        forceOverH = safe_sqrt(wp.dot(dv, dv)) / h
-        if forceOverH > zero:
-            dtForce = wp.sqrt(one / forceOverH)
+        force2 = wp.dot(dv, dv)
+        if params.phantom:
+            if force2 > params.thermalFloor:
+                dtForce = wp.sqrt(h / wp.sqrt(force2))
+        else:
+            forceOverH = safe_sqrt(force2) / h
+            if forceOverH > zero:
+                dtForce = wp.sqrt(one / forceOverH)
     else:
         dv = vec3()
         db = vec3()
@@ -344,7 +400,10 @@ def _gatherRates(
     cleaningLimit[i] = dtClean
     releaseDivergence[i] = divB
     differenceDivergence[i] = diffDivB
-    symmetricDivergence[i] = symmetric * rho
+    symDivB = symmetric * rho
+    if params.phantom:
+        symDivB = scalar_t(wp.float32(symDivB))
+    symmetricDivergence[i] = symDivB
     cleaningGradient[i] = gradPsi
     cleaningStoredEnergy[i] = cleaningEnergy
     cleaningDampedPower[i] = cleaningDamping
@@ -365,8 +424,77 @@ def _legacyCleaningRate(
     dpsi[i] = value
 
 
+@wp.kernel(enable_backward=False)
+def _phantomViscosityTarget(
+    positions: wp.array(dtype=vec3), velocity: wp.array(dtype=vec3),
+    priorAcceleration: wp.array(dtype=vec3), mass: wp.array(dtype=scalar_t),
+    density: wp.array(dtype=scalar_t), h: wp.array(dtype=scalar_t), thermal: wp.array(dtype=scalar_t),
+    densityRate: wp.array(dtype=scalar_t), neighbors: adjacencyData, domain: domainData, table: KernelTable,
+    gamma: scalar_t, alphaMin: scalar_t, alphaMax: scalar_t, epsilon: scalar_t,
+    target: wp.array(dtype=scalar_t),
+):
+    """Modified Cullen–Dehnen switch from Phantom dens.F90."""
+    i = wp.tid()
+    zero = scalar_t(0.)
+    hi = h[i]
+    inverseH = scalar_t(1.) / hi
+    metric = _mat33()
+    velocityMoment = _mat33()
+    accelerationMoment = _mat33()
+    vi, ai = velocity[i], priorAcceleration[i]
+    start = neighbors.neighborOffsets[i]
+    for k in range(neighbors.numNeighbors[i]):
+        slot = neighbors.neighborList[start + offset_t(k)]
+        j, separation, unusedImage = pairGeometry(positions, i, slot, domain)
+        r2 = wp.dot(separation, separation)
+        q2 = r2 * (inverseH * inverseH)
+        if q2 < table.radiusSquared and r2 > zero:
+            _, slope = kernelValueGradient(q2, table)
+            # The uniform kernel normalization and h factors cancel from
+            # the exact-linear gradients. Density supplied the SPH div v.
+            grad = (-(slope * mass[j]) / (wp.sqrt(r2) + epsilon)) * separation
+            metric += wp.outer(separation, grad)
+            velocityMoment += wp.outer(vi - velocity[j], grad)
+            accelerationMoment += wp.outer(ai - priorAcceleration[j], grad)
+
+    alpha = alphaMin
+    rho = density[i]
+    sound = idealGasSoundSpeed(rho, idealGasPressure(rho, thermal[i], gamma), gamma)
+    sound2 = sound * sound
+    if wp.determinant(metric) > zero and sound2 > epsilon:
+        inverseMetric = wp.inverse(metric)
+        gradV = velocityMoment * inverseMetric
+        gradA = accelerationMoment * inverseMetric
+        dDivV = wp.trace(gradA) - wp.trace(gradV * gradV)
+        curlV = vec3(gradV[2, 1] - gradV[1, 2], gradV[0, 2] - gradV[2, 0], gradV[1, 0] - gradV[0, 1])
+        compression = wp.max(densityRate[i] / rho, zero)
+        compression2 = compression * compression
+        total = compression2 + wp.dot(curlV, curlV)
+        limiter = scalar_t(1.)
+        if total > zero:
+            limiter = compression2 / total
+        source = scalar_t(10.) * (hi * hi) * limiter * wp.max(-dDivV, zero)
+        alpha = wp.clamp(source / sound2, alphaMin, alphaMax)
+    target[i] = scalar_t(wp.float32(alpha))
+
+
+def launchPhantomViscosityTarget(state, config, adjacency, priorAcceleration, drhodt, target, *, evaluatedH=None):
+    """Use the predicted velocity, retained acceleration and density-sweep h."""
+    device = str(state.positions.device)
+    stream = wp.get_stream(device) if state.positions.is_cuda else None
+    view = castTorchToWarpAsBuiltins
+    h = state.smoothingLengths if evaluatedH is None else evaluatedH
+    wp.launch(_phantomViscosityTarget, dim=len(state.positions), device=device, stream=stream,
+              inputs=[view(state.positions), view(state.velocities), view(priorAcceleration), view(state.masses),
+                      view(state.densities), view(h), view(state.internalEnergies),
+                      view(drhodt), adjacency.adjacency, adjacency.domain, adjacency.table,
+                      config.gamma, config.alphaMin, config.alphaMax, torch.finfo(get_torch_precision()).eps,
+                      view(target)])
+
+
 def _parameters(config):
     params = RateParameters()
+    params.phantom = config.phantom
     params.gamma = config.gamma
     params.beta = config.beta
     params.alphaMin = config.alphaMin
@@ -418,7 +546,7 @@ def launchRates(state, config, adjacency, out, *, rowCount=None, ghostViscosity=
     wp.launch(_gatherRates, dim=count,
               inputs=[view(state.positions), kinds, velocity, field, mass, rho, h, omega, thermal, alpha,
                       ghostAlpha, alphaU, alphaB, cleaning, adjacency.adjacency, adjacency.domain, adjacency.table, parameters,
-                      view(out.drhodt), reduction, view(out.dxdt), view(out.dvdt), view(out.dbdt),
+                      view(out.drhodt), view(out.dhdt), reduction, view(out.dxdt), view(out.dvdt), view(out.dbdt),
                       view(out.dudt), view(out.dalphadt), dalphaU, view(out.dalphaBdt), dphi, view(out.dtCourant),
                       view(out.dtForce), view(out.dtAV), view(out.dtClean), divB, view(out.cleaningDivergence),
                       view(out.symmetricDivergence), view(out.cleaningGradient), view(out.cleaningEnergy),

@@ -4,6 +4,7 @@ from dataclasses import fields, replace
 import pytest
 import torch
 import warp as wp
+from warpSPHCore import get_torch_precision
 
 from decks import configuration
 from run_cuda import build
@@ -28,6 +29,8 @@ def tensors(system):
 
 @pytest.mark.parametrize('case,sigma', [('mshk1', None), ('mshk3', None), ('mshk7', None),
                                         ('wave16', None), ('ot32-psi', None), ('ot16', .3),
+                                        ('fast16', None), ('slow16', None), ('fast22', None),
+                                        ('alfven16', None),
                                         ('mrotor', None), ('jadvect', None), ('mshk1-2d', None)])
 def test_capture_matches_eager_and_stops_in_queued_batch(case, sigma):
     c = replace(configuration(case, sigma), maxSteps=6)
@@ -38,7 +41,8 @@ def test_capture_matches_eager_and_stops_in_queued_batch(case, sigma):
         assert isinstance(native.rates, BaseSystemUpdate)
         pointers = [t.data_ptr() for _, t in tensors(native)]
         graph = SPMHDGraph(native, c)
-        for _ in range(6):
+        subUlp = c.phantom and c.tolh < torch.finfo(native.t.dtype).eps
+        for _ in range(0 if subUlp else 6):
             advance(control, c)
         old = torch.cuda.get_sync_debug_mode()
         try:
@@ -47,6 +51,12 @@ def test_capture_matches_eager_and_stops_in_queued_batch(case, sigma):
                 graph.step()
         finally:
             torch.cuda.set_sync_debug_mode(old)
+        if subUlp:
+            # The archived fast16/22 tolerances are sub-ULP in FP32. An
+            # unsuccessful startup must leave every queued replay inert.
+            assert native.decision[17] == NOT_CONVERGED and not native.running[0]
+            assert not native.step[0] and not control.step[0] and not control.running[0]
+            return
         assert graph.launches == 9 and int(native.step[0]) == 6
         assert native.finished[0] and not native.running[0]
         assert not native.decision[16]
@@ -114,3 +124,32 @@ def test_rhs_prepares_stage_without_advancing_or_consuming_the_clock():
         assert torch.isfinite(rates.dvdt).all()
         for key, value in tensors(system):
             torch.testing.assert_close(value, before[key], rtol=0., atol=0., msg=key)
+
+
+@pytest.mark.parametrize('case', ['fast16', 'slow22'])
+def test_bounded_candidates_match_exact_rows_on_cuda(case):
+    c = configuration(case)
+    if c.tolh < torch.finfo(get_torch_precision()).eps:
+        c = configuration('fast32')  # Archived fast deck with FP32-resolvable tolh.
+    with forkedStream({}, 'volume neighbor comparison'):
+        reference = build(c, boundedCandidates=False)
+        actual = build(c, boundedCandidates=True)
+        for _ in range(3):
+            advance(actual, c)
+            advance(reference, c)
+        assert actual.running[0] and reference.running[0]
+        for (key, value), (_, expected) in zip(tensors(actual), tensors(reference), strict=True):
+            torch.testing.assert_close(value, expected, rtol=0., atol=0., msg=key)
+
+
+def test_phantom_first_step_and_velocity_iteration_guard():
+    c = configuration('slow16')
+    with forkedStream({}, 'Phantom velocity corrector'):
+        system = build(c)
+        assert float(system.dt[0]) == pytest.approx(.01217687467531651, rel=2.e-5)
+        # Supply a large predictor discrepancy that requires a second pass in
+        # the release. The restricted wave path must stop on device.
+        clock = system.workspace.clock
+        clock.evaluate(system.t + system.dt, system.state.velocities + 1.)
+        clock.observe()
+        assert system.decision[16] and not system.running[0]

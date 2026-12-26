@@ -43,6 +43,12 @@ class SPMHDConfig:
     vxLeft: float = 0.
     vxRight: float = 0.
     fixedX: bool = False
+    alphaMax: float = 1.
+
+    @property
+    def phantom(self):
+        # The only implemented volume prescription is the v1.0 wave preset.
+        return self.dim == 3
 
     @property
     def hasFixed(self):
@@ -50,6 +56,8 @@ class SPMHDConfig:
 
     @property
     def periodic(self):
+        if self.dim == 3:
+            return (True, True, True)
         return (not self.fixedX, True) if self.dim == 2 else (False,)
 
     @property
@@ -61,13 +69,13 @@ class SPMHDConfig:
         return 3. if self.ikernel == 3 else 2.
 
     def __post_init__(self):
-        if self.dim not in (1, 2) or len(self.xmin) != self.dim or len(self.xmax) != self.dim:
-            raise ValueError('SPMHD requires a line or plane with matching domain bounds')
+        if self.dim not in (1, 2, 3) or len(self.xmin) != self.dim or len(self.xmax) != self.dim:
+            raise ValueError('SPMHD requires matching one-, two- or three-dimensional bounds')
         if not all(math.isfinite(b-a) and b > a for a, b in zip(self.xmin, self.xmax)):
             raise ValueError('SPMHD requires finite, ordered domain bounds')
         positive = (self.psep, self.gamma-1., self.hfact, self.tolh, self.endTime,
                     self.outputInterval, self.courantFactor, self.forceFactor, self.psidecayfact)
-        switches = (self.alphaMin, self.alphaBMin, self.alphaUMin, self.beta, self.avdecayconst)
+        switches = (self.alphaMin, self.alphaMax, self.alphaBMin, self.alphaUMin, self.beta, self.avdecayconst)
         if (any(not math.isfinite(x) or x <= 0. for x in positive)
                 or any(not math.isfinite(x) or x < 0. for x in switches)
                 or self.maxSteps < 1 or self.maxdensits < 1):
@@ -79,7 +87,15 @@ class SPMHDConfig:
             raise ValueError('Unsupported dissipation switches')
         if self.fixedX and (self.dim != 2 or self.iavlimu or self.idivbzero or self.cleanSigma is not None):
             raise ValueError('Fixed x strips require a 2D slab without switched conductivity or cleaning')
-        if self.dim == 1:
+        if not self.phantom and self.alphaMax != 1.:
+            raise ValueError('NDSPMHD uses a fixed viscosity cap of one')
+        if self.phantom:
+            if self.alphaMin > self.alphaMax:
+                raise ValueError('Phantom requires an ordered viscosity range')
+            if (self.ikernel, self.ihvar, self.imhd, self.imagforce, self.idivbzero, self.cleanSigma,
+                    self.iavlimB, self.hfact) != (3, 3, 1, 6, 0, 1., 0, 1.):
+                raise ValueError('3D SPMHD requires the pinned Phantom wave prescription')
+        elif self.dim == 1:
             if self.imagforce not in (2, 5) or self.ikernel or self.idivbzero or self.cleanSigma is not None:
                 raise ValueError('Shock tubes require a cubic kernel, force 2 or 5 and no cleaning')
         elif self.imagforce not in (2, 6) or self.idivbzero not in (0, 2) or self.iavlimB:

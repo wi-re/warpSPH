@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 @dataclass
 class SPMHDState(BaseParticleState):
-    """B or B/rho in field, with three components on a line or plane."""
+    """B or B/rho in field, with three components in all dimensions."""
 
     supports: torch.Tensor = copied(tags=('particle_support',))
     densities: torch.Tensor = copied(tags=('particle_density',))
@@ -81,6 +81,7 @@ class SPMHDUpdate(BaseSystemUpdate):
     cleaningDamping: torch.Tensor
     rateReduction: torch.Tensor
     driftAcceleration: torch.Tensor | None = None
+    viscosityTarget: torch.Tensor | None = None
     dalphaUdt: torch.Tensor | None = tagged(default=None, tags=('conductivity_derivative',))
 
     @classmethod
@@ -94,6 +95,7 @@ class SPMHDUpdate(BaseSystemUpdate):
                    divergence=row(rho.shape), cleaningGradient=torch.empty_like(v),
                    symmetricDivergence=row(rho.shape), cleaningDivergence=row(rho.shape),
                    cleaningEnergy=row(rho.shape), cleaningDamping=row(rho.shape), rateReduction=row(2),
+                   viscosityTarget=row(rho.shape) if x.shape[1] == 3 else None,
                    dalphaUdt=row(rho.shape) if getattr(state, 'conductivity', None) is not None else None)
 
 
@@ -145,7 +147,7 @@ class SPMHDSystem(BaseSystem):
         update_component(self, update, spec, 'internalEnergy', 'internalEnergy_derivative')
         if config.ihvar == 2 or not isinstance(update, list):
             update_component(self, update, spec, 'smoothingLength', 'smoothingLength_derivative')
-        if config.iavlim:
+        if config.iavlim and not config.phantom:
             update_component(self, update, spec, 'viscosity', 'viscosity_derivative')
             self.state.viscosity.clamp_max_(1.)
         if config.iavlimu:
@@ -176,7 +178,11 @@ class SPMHDSystem(BaseSystem):
             self.state.supports = torch.empty_like(source.supports)
             self.state.densities = source.densities.clone()
             self.state.omega = source.omega.clone()
-        if schemeConfig.dim == 2:
+        if schemeConfig.phantom:
+            from ..modules.spmhd.viscosity import predictViscosity
+            self.state.viscosity = predictViscosity(self.state, initialSystem.rates.viscosityTarget,
+                                                    initialSystem.dt, schemeConfig)
+        if schemeConfig.dim >= 2:
             self.state.positions = periodicPositions(self.state, self.domain)
         elif schemeConfig.reflecting:
             self.state.reflected = reflectState(self.state, self.domain)
@@ -193,6 +199,8 @@ class SPMHDSystem(BaseSystem):
         # duplicate those data copies.
         self.adjacency, stage = returnValues[-1][:2]
         self.state.positions = stage.positions
+        if schemeConfig.phantom:
+            self.state.viscosity = stage.viscosity
         if schemeConfig.ihvar == 3:
             self.state.smoothingLengths = stage.smoothingLengths
         if schemeConfig.reflecting:

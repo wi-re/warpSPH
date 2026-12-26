@@ -9,7 +9,7 @@ owns magnetic extensions to meshless fluxes and forcing. Both can use the
 
 Use a Warp backend with CUDA graph conditionals (CUDA 12.4+). The
 [experimental scheme](../src/warpSPH/schemes/experimental/spmhd.py)
-assembles the same numerical operators for all eight base decks. This branch
+assembles the selected numerical operators for the line, plane and volume decks. This branch
 does not register a public runner switch. Use the repository environment
 with this checkout first on the Python path. The release comparisons
 require Core FP64. Warp kernels specialize on the Core scalar type.
@@ -108,6 +108,136 @@ Use the monitored CLI below to run whole trajectories. The [matrix
 driver](../examples/spmhd/matrix_cuda.py) can also score multiple
 cases with previously captured original references. It exits nonzero
 after reporting every failed release comparison.
+
+## Matching Phantom v1.0 on periodic 3D waves
+
+The 3D prescription targets [Phantom v1.0-20180313](https://github.com/danieljprice/phantom/tree/v1.0-20180313)
+at c0631f3, built with `SETUP=alfven`, global timesteps, M6 and GNU
+Fortran double precision. The [example inputs](https://github.com/danieljprice/phantom-examples/tree/586e55d4acb6810d4cd2e9c01d6881cd35b0f70c/mhd)
+predate that executable. Their error tables do not identify the exact
+producer. The independent comparison target is the pinned executable.
+Use the paper and analytic solution for the physical accuracy assessment.
+
+| Cases | Lattice | Periods | Density tolerance | Maximum viscosity, conductivity, resistivity |
+| --- | --- | ---: | ---: | --- |
+| `fast16` | 16 × 10 × 9 | 1 | 1e−8 | 1, 1, 1 |
+| `fast22` | 22 × 12 × 12 | 1 | 1e−8 | 0, 0, 0 |
+| `fast32` | 32 × 18 × 18 | 1 | 1e−4 | 1, 1, 1 |
+| `slow16`, `slow22`, `slow32` | As above | 1 | 1e−4 | 1, 1, 1 |
+| `alfven16`, `alfven22`, `alfven32` | As above | 5 | 1e−4 | 1, 1, 1 |
+
+The [sampler](../src/warpSPH/sample/spmhd_phantom.py) constructs the
+close-packed lattice in a periodic 3 × 1.5 × 1.5 box. It uses the release
+stretch quadrature for the magnetosonic waves. Their density perturbation
+is 1e−4, their phase speeds are 2 and 0.5, and the background field is
+(1, 1.5, 0). The archived nonlinear Alfvén case lacks its setup. Reconstruct
+the oblique orientation in [Price et al. (2018), §5.6.1](https://arxiv.org/abs/1702.03930)
+using e₁ = (1, 2, 2)/3, e₂ = (−2, 1, 0)/√5 and e₃ = e₁ × e₂.
+Velocity and the magnetic perturbation both equal
+0.1 [sin(φ) e₂ + cos(φ) e₃] at unit density with pressure 0.1.
+The analytic phase is 2π (x·e₁ + 1.5 + t). Equal signs imply propagation
+toward −e₁. The [wave diagnostics](../examples/spmhd/phantom_alfven.py)
+use subperiod samples to check the sign and distinguish amplitude from
+phase drift. Score the rotated B₂ at one period for the archive and at
+five for Figure 26. The Figure 27 caption names a velocity component.
+Retain magnetic and velocity scores separately.
+
+### Three-dimensional stage and timestep
+
+Follow the density constraint and grad-h correction in equations 9–13,
+the shock switch in equations 46–54, the predictor and corrector in
+equations 65–71 and the magnetic operators in §2.10 of Price et al.
+The [pinned density loop](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/dens.F90)
+evaluates the sum at the last Newton iterate, then stores h = (m/ρ)^(1/3).
+Core's quintic polynomial uses r/support. The 3D kernel rescales to
+r/h and uses the release's π constant and 1/(120π) normalization.
+A single Core grid per stage suffices. The bounded version gathers an
+ordered superset once using the configured maximum support. Density,
+the viscosity gradient and the pair force each check their own current
+support. Capacity or support violations set device status and stop replay.
+The exact-row variant is available through `build(config, boundedCandidates=False)`.
+
+The switch uses the final sampled h for the corrected velocity and
+acceleration gradients and its h² factor. The projected h is retained
+for the force and the next prediction. The unbounded collector covers
+both radii at this stage. The pinned fast16 and fast22 h tolerances
+are below FP32 machine epsilon and fail to converge on this device.
+The matched driver requires FP64 and never raises a deck tolerance.
+
+The [pair laws](../src/warpSPH/modules/spmhd/pair_rates.py) implement the
+per-side fast-wave viscosity with quadratic β = 2, pressure-jump
+conductivity, resistivity with transverse relative speed, and the
+plasma-β-dependent tensile correction. The evolved variables are B/ρ
+and ψ/cₕ. Cleaning uses the difference divergence and its conjugate
+gradient. The [force](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/force.F90)
+also forms the symmetric divergence for tensile subtraction. Both are
+recorded directly. The density pass reports an additional estimate with
+intermediate neighbor h values. Its mixed cell order is absent from the
+Warp solver. The validator preserves this discrepancy separately.
+
+Startup evaluates derivatives twice before raising the viscosity coefficient
+to the local target. The [viscosity predictor](../src/warpSPH/modules/spmhd/viscosity.py)
+uses immediate growth and implicit decay with the predicted sound speed.
+The [shared leapfrog](../examples/spmhd/stepper.py) starts with a positive
+interval here. The release stores reciprocal Ω, div v and the switch
+coefficients in FP32 even in its double build. The velocity criterion in
+[step_leapfrog.F90](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/step_leapfrog.F90)
+divides the maximum squared velocity correction by the RMS speed.
+The device clock applies its error limit and clips to the release output
+schedule. A correction requiring another force iteration stops the
+restricted wave path. These decks use a single correction.
+
+### Reproduce the comparisons
+
+From this checkout, use the repository environment with the local
+`src` and `examples/spmhd` first on the Python path. Use the archive
+whose SHA256 is `f5b027a271a55f89e7b27165082d7f02c0f0c09d7213b042933e4fb36be1ece9`.
+Set `STOCK`, `TRACE` and `SETUP` to three fresh source trees unpacked from
+the pinned release. Its tarball SHA256 is
+`0a465ddb0fb68a775e6344a993d946c87fd27f8dbd51b554d5c68e864f47239a`.
+The nonlinear setup branch leaves vwave undefined when printing and
+generating the output schedule. In the setup-only tree assign
+`vwave = Bzero(1)/sqrt(rhozero)` after setting Bzero to (1, 0, 0).
+The runner restores the archived runtime schedule before evolution.
+The traced copy adds read-only stream output. The stock and traced
+binaries must agree on all public payloads excluding the identification
+record with its timestamp.
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD/examples/spmhd:$PYTHONPATH"
+export warpSPHCore_PRECISION=float64 OMP_NUM_THREADS=1
+make -C "$STOCK" SYSTEM=gfortran SETUP=alfven
+make -C "$STOCK" SYSTEM=gfortran SETUP=alfven setup
+make -C "$SETUP" SYSTEM=gfortran SETUP=alfven setup
+python examples/spmhd/phantom_trace.py "$TRACE"
+make -C "$TRACE" SYSTEM=gfortran SETUP=alfven
+root=reports/spmhd/new-wave-comparison
+cases="fast16 slow16 fast22 slow22 fast32 slow32 alfven16 alfven22 alfven32"
+python -u examples/spmhd/run_phantom_reference.py --archive "$ARCHIVE" \
+    --phantom-source "$STOCK" --instrumented "$TRACE/bin/phantom" \
+    --alfven-setup "$SETUP/bin/phantomsetup" --exportRoot "$root/ref" --evolve --case $cases
+failed=0
+for case in $cases; do
+    python -u examples/spmhd/run_cuda.py --case "$case" --exportRoot "$root/$case" || exit 1
+    python examples/spmhd/validate_phantom.py --case "$case" --cuda "$root/$case" \
+        --reference "$root/ref/$case/instrumented" --stock "$root/ref/$case/stock" \
+        --output "$root/$case/comparison.json" || failed=1
+done
+test "$failed" = 0
+```
+
+Use Xvfb when there is no display. The [validator](../examples/spmhd/validate_phantom.py)
+exits nonzero for any failed gate and retains the JSON. It checks native
+states and rates by particle label, minimum-image positions, accepted
+times, output indices, positivity and endpoint errors. It compares the
+cached field in a full dump to the predicted B/ρ times the new density.
+The corrected B/ρ is assessed against the accepted stream. Intermediate
+small dumps store positions and h at reduced precision. To isolate a
+failed trajectory, use [one-step replay](../examples/spmhd/replay_phantom.py)
+with the same `--case`, `--reference` and `--stock`, and a fresh `--exportRoot`.
+Each transition starts from the corresponding external state, time,
+retained rates and switch coefficients. Replay cannot qualify an
+independent trajectory that missed a gate.
 
 ## Matching NDSPMHD v2.1 on Brio–Wu
 

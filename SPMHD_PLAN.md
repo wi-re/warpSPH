@@ -26,6 +26,52 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Three-dimensional implementation, 26 December 2026
+
+The [3D guide](docs/mhd_scaffolding.md#matching-phantom-v10-on-periodic-3d-waves)
+describes the 26 December implementation and benchmark commands. The
+[comparison](reports/spmhd/waves3d/README.md) covers 1,825 independent
+steps, three modes and three resolutions. All 84 public reference payloads
+were unchanged by the rate recorder. The six fast and slow cases passed
+all executable checks. The fast inputs vary dissipation and the density
+tolerance. Preserve them as independent controls. The slow inputs keep
+those choices fixed. Neither result identifies the historical table producer.
+
+The three oblique Alfvén cases use the paper orientation reconstructed
+from an incomplete archive. The setup-only wave-speed assignment leaves
+the release evolution untouched. The two higher resolutions passed the
+strict trajectory checks. At nx = 16 a one-ULP difference in the stored
+FP32 grad-h correction appears at step 49. The worst scaled error reaches
+1.267e−7 against the 1e−7 gate. Keep the failure. All 925 individual
+transitions pass when started from the corresponding Phantom input. The
+signed phase speeds of −0.777, −0.862 and −0.935 approach the analytic
+−1. The field amplitudes after five periods are 0.0474, 0.0571 and
+0.0722 for the imposed 0.1. Phase wrapping makes the five-period B₂
+error a poor standalone convergence measure.
+
+Keep the release viscosity switch at the last sampled h and the force
+at the projected h. This removes a measured staging discrepancy in replay.
+Keep one bounded candidate list per stage for these waves. The [A/B
+check](reports/spmhd/waves3d/neighbor-comparison.json) found bitwise
+agreement across the six magnetosonic histories. Both force divergence
+operators have independent trace checks. The separate density-loop
+divergence with mixed neighbor h values remains unmatched.
+
+Keep the shared neighbor collector specialized by grid dimension. A
+[controlled comparison](reports/spmhd/waves3d/controls/isolation.json)
+traced the Tóth slowdown to handling volume stencils on the line grid.
+Specialization brought graph time from 1.138–1.139 back to 0.963–0.978
+ms/step against 0.973–0.977 on bb62b714. All five line and plane controls
+and all nine wave trajectories retained byte-identical arrays. Register
+both concrete overloads before graph capture to avoid a missing kernel
+when switching dimensions. The focused CUDA suite passed 183 tests in
+FP64 and 176 in FP32, with six FP64-only setup checks skipped in FP32.
+
+Next, use a dedicated seeded-divergence reference to measure propagation,
+damping, energy transfer and timestep sensitivity. Preserve the above
+wave controls and the failed strict score. This does not select production
+defaults or clear the branch for merging.
+
 ## Matched benchmark procedure and next cases
 
 Keep the eight NDSPMHD decks and their recorded outcomes as regression controls. For each
@@ -114,7 +160,7 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 
 | Candidate | Status and comparison to establish |
 | --- | --- |
-| True 3D oblique Alfvén and linear fast and slow magnetosonic waves | The [paper-era Phantom executable](reports/spmhd/matched26/phantom/README.md) completed the 1,440-particle fast and slow reference cases. The [reconstructed SPLASH field norms](reports/spmhd/matched26/phantom/norms.md) differ from the archived tables. Keep this runnable release separate from the historical targets. Resolve ignored options and the missing nonlinear setup. The 3D Warp port remains pending. Measure directional speeds, phase, amplitude, rotational invariance and spatial and temporal convergence. Existing periodic cases have two spatial coordinates. |
+| True 3D oblique Alfvén and linear fast and slow magnetosonic waves | The [paper-era Phantom executable](reports/spmhd/matched26/phantom/README.md) completed the 1,440-particle fast and slow reference cases. The [reconstructed SPLASH field norms](reports/spmhd/matched26/phantom/norms.md) differ from the archived tables. Keep this runnable release separate from the historical targets. The [3D implementation](#three-dimensional-implementation-26-december-2026) covers fast and slow modes at three resolutions. Only the slow series holds its numerical controls fixed. The oblique series also covers three resolutions. Rotation and temporal convergence controls remain open. |
 | Seeded magnetic divergence | Four vortex controls exist. Reproduce [variable-speed constrained cleaning](docs/mhd_scaffolding.md#magnetic-divergence-and-cleaning) on a dedicated reference case. Compare off, undamped and damped propagation, both cleaning and force divergence, stored energy and integrated damping. |
 | Perturbed low-β equilibrium and tensile instability | Pending. Compare ordered and disordered particles across plasma β, using the reference force subtraction choices. Measure pairing, clumping, spurious acceleration and momentum change. |
 | Artificial dissipation | Some deck options exercised. Match published constant and switched artificial resistivity, signal speeds, viscosity and conductivity where specified. Check wave and loop decay against shock width, heating and entropy. |
@@ -155,8 +201,9 @@ implementation and case before it enters the matched suite.
   Repeat timings on an uncontended device. Record wall time, ms/step,
   CUDA time, activities, copies and host synchronization. Preserve graph
   replay and verify unchanged results after shared-driver optimizations.
-- Formal time order, full 3D support, checkpoint/restart equivalence and
-  production integration remain unverified. Keep public defaults unchanged
+- Formal time order, general 3D support beyond periodic waves,
+  checkpoint/restart equivalence and production integration remain
+  unverified. Keep public defaults unchanged
   and review benchmark coverage before a later merge.
 
 ## Physical interpretation, 26 December 2026

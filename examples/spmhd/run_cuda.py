@@ -12,7 +12,7 @@ import warp as wp
 from warpSPHCore import get_torch_precision
 
 from cuda_history import History
-from decks import LINE, PLANE, SHOCKS, configuration, settings
+from decks import LINE, PLANE, VOLUME, SHOCKS, configuration, settings
 from warpSPH.runner.media import encodeFrames
 from warpSPH.runner.caseSpec import CaseSpec
 from warpSPH.runner.runner import STALL_WINDOW_STEPS, _stallWatchdog
@@ -22,9 +22,12 @@ from warpSPH.initializers.spmhd import initializeSPMHD
 from stepper import SPMHDGraph
 
 
-def build(config):
+def build(config, *, boundedCandidates=True):
     state = sampleSPMHD(config)
     # This bounds cell width, not physical support. Any violation stops the run.
+    if config.phantom:
+        return initializeSPMHD(state, config, maxSupport=3.25*config.psep, neighborsPerParticle=256,
+                               boundedCandidates=boundedCandidates)
     width = {'mstable': 4.5, 'morstang': 6., 'mrotor': 4., 'jadvect': 4.5,
              'mshk1': 26., 'mshk3': 5., 'mshk7': 5., 'mshk1-2d': 8.}
     return initializeSPMHD(state, config, maxSupport=width[config.case]*config.psep,
@@ -49,7 +52,11 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
     if not 1 <= block <= 128:
         raise ValueError('Validation block size must be between 1 and 128')
     config = configuration(case, cleanSigma)
-    deck = PLANE[case] if config.dim == 2 else SHOCKS[case]
+    if config.phantom:
+        count = round(config.endTime/config.outputInterval)
+        deck = SimpleNamespace(times=np.arange(count+1)*config.outputInterval)
+    else:
+        deck = PLANE[case] if config.dim == 2 else SHOCKS[case]
     root = Path(exportRoot)
     root.mkdir(parents=True, exist_ok=False)
     (root/'case.json').write_text(json.dumps(settings(case, config), indent=2)+'\n')
@@ -64,19 +71,24 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
     frames = viewer = None
     label = 'Warp CUDA' if cleanSigma is None else f'Warp CUDA   /   constrained σ={cleanSigma:g}'
     if plot:
-        if config.dim == 2:
+        if config.phantom:
+            from phantom_frames import WaveFrames
+            frames = WaveFrames(root, case, label)
+        elif config.dim == 2:
             from nd21_2d_reference import makeFrames
             frames = makeFrames(root, deck, label)
         else:
             from brio_wu_plot import BrioWuProfiles
             frames = BrioWuProfiles(root, {}, paper=True, tube=deck.name)
             frames.caseTitle = f'{label}   /   {deck.title}   /   N = {len(kinds)}'
-    if case in ('morstang', 'mrotor', 'jadvect', 'mshk1-2d'):
+    if config.phantom or case in ('morstang', 'mrotor', 'jadvect', 'mshk1-2d'):
         from nd21_2d_viewer import Viewer
         viewer = Viewer(root, config, label+' / '+case, kinds=kinds)
     # The release writes at nonuniform step numbers. Use the runner's
     # watchdogs on accepted snapshots without polling a later queued step.
-    scale = max(config.vxLeft, -config.vxRight, .1 if config.case == 'mstable' else 1.5)
+    scale = .00025 if config.phantom else max(config.vxLeft, -config.vxRight, .1 if config.case == 'mstable' else 1.5)
+    if case.startswith('alfven'):
+        scale = .1
     spec = CaseSpec(caseName=case, velocityScale=scale, tLimit=config.endTime, plot=plot,
                     velocityAlarmPlotInterval=velocityAlarmPlotInterval, stallProgress=stallProgress)
     ctx = SimpleNamespace(spec=spec, config=SimpleNamespace(dt=0.), scratch={})
@@ -114,14 +126,16 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
                     raise RuntimeError(f'stopping on device status {clock}')
                 if frames and (clock['outputDue'] or
                                (alarm.level is not None and step % spec.plotInterval == 0)):
-                    if config.dim == 2:
+                    if config.dim >= 2:
                         frames.draw(row, step)
                     else:
                         frames.draw(row, t, step)
                 if viewer:
                     viewer.step(row, step)
                 if clock['finished']:
-                    if not np.array_equal([history[i]['time'] for i in outputs], deck.times):
+                    times = [history[i]['time'] for i in outputs]
+                    atol = 2*np.spacing(max(config.endTime, 1.)) if config.phantom else 0.
+                    if len(times) != len(deck.times) or not np.allclose(times, deck.times, rtol=0., atol=atol):
                         raise RuntimeError('Incomplete benchmark output schedule')
                     complete = True
                     break
@@ -132,7 +146,7 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
                       steps=outputs, lastStep=len(events), setupSeconds=setup, seconds=seconds,
                       msPerStep=1.e3*seconds/steps, solverSeconds=sum(events)/1.e3,
                       solverMsPerStep=sum(events)/steps, cudaGraph=True, graphLaunches=graph.launches,
-                      validationBlock=block)
+                      validationBlock=block, boundedCandidates=system.workspace.density.boundedCandidates)
         print(f'completed={complete} | steps={len(events)} | wall={seconds:.4f}s | '
               f'{timing["msPerStep"]:.4f} ms/step | CUDA events={timing["solverMsPerStep"]:.5f} ms/step',
               flush=True)
@@ -149,7 +163,7 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--exportRoot', type=Path, required=True)
-    parser.add_argument('--case', choices=[*LINE, *PLANE], required=True)
+    parser.add_argument('--case', choices=[*LINE, *PLANE, *VOLUME], required=True)
     parser.add_argument('--cleanSigma', type=float)
     parser.add_argument('--block', type=int, default=16, help='Steps between validation exports')
     args = parser.parse_args()

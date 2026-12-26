@@ -1,11 +1,29 @@
-"""Numerical settings and domains of the independently supplied v2.1 decks."""
+"""Numerical settings and domains of the NDSPMHD and Phantom release decks."""
 from dataclasses import asdict
 from nd21_reference import BRIO, RYU, TOTH, CASES as LINE, SHOCKS, evolvesRatio
 from nd21_2d_reference import CASES as PLANE
 from warpSPH.configurations.spmhd import SPMHDConfig
+from warpSPH.sample.spmhd_phantom import phantomWaveResolution
+
+
+# Each archived .in is an independent control. In particular wave22.in
+# disables the linear viscosity switch, conductivity and resistivity.
+VOLUME = {'fast16': (.5, 1.e-8, 1.), 'fast22': (.5, 1.e-8, 0.), 'fast32': (.5, 1.e-4, 1.),
+          'slow16': (2., 1.e-4, 1.), 'slow22': (2., 1.e-4, 1.), 'slow32': (2., 1.e-4, 1.),
+          **{f'alfven{nx}': (5., 1.e-4, 1.) for nx in (16, 22, 32)}}
 
 
 def configuration(case, cleanSigma=None):
+    if case in VOLUME:
+        if cleanSigma is not None:
+            raise ValueError('The Phantom release fixes psidecayfac to unity in these inputs')
+        end, tolerance, alpha = VOLUME[case]
+        return SPMHDConfig(case=case, dim=3, xmin=(-1.5, -.75, -.75), xmax=(1.5, .75, .75),
+            psep=3./phantomWaveResolution(case), gamma=5./3., endTime=end,
+            outputInterval=1. if case.startswith('alfven') else end/10.,
+            hfact=1., tolh=tolerance, maxdensits=50, ikernel=3, ihvar=3, imhd=1,
+            cleanSigma=1., psidecayfact=1., alphaMin=0.,
+            alphaMax=alpha, alphaUMin=alpha, alphaBMin=alpha)
     if case in PLANE:
         d = PLANE[case]
         lo, hi = d.bounds.tolist()
@@ -35,8 +53,13 @@ def configuration(case, cleanSigma=None):
 
 def settings(case, config):
     record = dict(case=case, config=asdict(config), cleanSigma=config.cleanSigma)
+    if case in VOLUME:
+        record.update(release='Phantom v1.0-20180313', nx=phantomWaveResolution(case), tolv=.01)
+    else:
+        # Preserve the serialized NDSPMHD v2.1 comparison controls.
+        record['config'].pop('alphaMax')
     if case in PLANE:
         record['deck'] = asdict(PLANE[case])
-    else:
+    elif case in LINE:
         record.update(psep=config.psep, courant=config.courantFactor)
     return record

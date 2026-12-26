@@ -52,11 +52,20 @@ def _initializeRates(system, config):
     primitiveStatus = density.saveStatus()
     if config.imhd == 1:
         state.field.div_(state.densities[:, None])
+    if config.phantom:
+        # initial.F90 seeds the acceleration for the Cullen–Dehnen target.
+        system.rates.dvdt.zero_()
+        evaluateSPMHD(system, config, system.rates)
+        density.includeStatus(primitiveStatus)
+        primitiveStatus = density.saveStatus()
     evaluateSPMHD(system, config, system.rates)
     density.includeStatus(primitiveStatus)
+    if config.phantom:
+        torch.maximum(state.viscosity, system.rates.viscosityTarget, out=state.viscosity)
 
 
-def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, initialPressure=None):
+def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, initialPressure=None,
+                    boundedCandidates=False):
     """Convert primitive input B and evaluate the initial release rates."""
     if state.fixedParent is None:
         state.fixedParent = torch.full_like(state.kinds, -1)
@@ -78,7 +87,8 @@ def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, init
         stream = wp.get_stream(str(x.device))
         for module in ('boundaries', 'rates'):
             wp.load_module(f'warpSPH.modules.spmhd.{module}', device=stream.device)
-        density = SPMHDDensity(state, config, maxSupport=maxSupport, neighborsPerParticle=neighborsPerParticle)
+        density = SPMHDDensity(state, config, maxSupport=maxSupport, neighborsPerParticle=neighborsPerParticle,
+                               boundedCandidates=boundedCandidates)
         clock = SPMHDTimestep(system, config)
         system.workspace = SPMHDWorkspace(SPMHDUpdate.allocate(state), density, clock)
         system.adjacency = density.neighbors.adjacency

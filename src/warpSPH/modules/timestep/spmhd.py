@@ -54,7 +54,8 @@ class _Observation:
 @wp.kernel(enable_backward=False)
 def _limitBlocks(dtCourant: wp.array(dtype=scalar_t), dtForce: wp.array(dtype=scalar_t),
                  dtAV: wp.array(dtype=scalar_t), dtClean: wp.array(dtype=scalar_t), count: wp.int32,
-                 blocks: wp.array2d(dtype=scalar_t)):
+                 blocks: wp.array2d(dtype=scalar_t), checkVelocity: wp.bool,
+                 corrected: wp.array2d(dtype=scalar_t), predicted: wp.array2d(dtype=scalar_t)):
     block, lane = wp.tid()
     i = block * wp.block_dim() + lane
     big = scalar_t(wp.inf)
@@ -67,6 +68,19 @@ def _limitBlocks(dtCourant: wp.array(dtype=scalar_t), dtForce: wp.array(dtype=sc
         d = scalar_t(dtClean[i])
         if not wp.isfinite(a) or not wp.isfinite(b) or not wp.isfinite(c) or not wp.isfinite(d):
             bad = scalar_t(1.)
+    if checkVelocity:
+        error, speed = scalar_t(0.), scalar_t(0.)
+        if i < count:
+            for axis in range(3):
+                v = corrected[i, axis]
+                delta = v - predicted[i, axis]
+                error += delta * delta
+                speed += v * v
+        maximum = wp.tile_max(wp.tile(error, preserve_type=True))[0]
+        total = wp.tile_sum(wp.tile(speed, preserve_type=True))[0]
+        if lane == 0:
+            blocks[block, 5] = maximum
+            blocks[block, 6] = total
     minimumA = wp.tile_min(wp.tile(a, preserve_type=True))[0]
     minimumB = wp.tile_min(wp.tile(b, preserve_type=True))[0]
     minimumC = wp.tile_min(wp.tile(c, preserve_type=True))[0]
@@ -83,7 +97,8 @@ def _limitBlocks(dtCourant: wp.array(dtype=scalar_t), dtForce: wp.array(dtype=sc
 @wp.kernel(enable_backward=False)
 def _advance(blocks: wp.array2d(dtype=scalar_t), count: wp.int32, limits: wp.array(dtype=scalar_t),
              clock: _Clock, acceptedTime: wp.array(dtype=scalar_t), advance: wp.bool, endTime: scalar_t, interval: scalar_t, maxSteps: wp.int32,
-             courantFactor: scalar_t, forceFactor: scalar_t, useCleaning: wp.bool):
+             courantFactor: scalar_t, forceFactor: scalar_t, useCleaning: wp.bool,
+             phantom: wp.bool, particles: wp.int32, eps: scalar_t):
     for column in range(4):
         value = scalar_t(wp.inf)
         for block in range(count):
@@ -94,6 +109,11 @@ def _advance(blocks: wp.array2d(dtype=scalar_t), count: wp.int32, limits: wp.arr
         bad = wp.max(bad, blocks[block, 4])
     limits[4] = bad
 
+    bound = wp.min(forceFactor * limits[1], courantFactor * limits[0])
+    if useCleaning:
+        bound = wp.min(bound, courantFactor * limits[3])
+    if phantom and not advance:
+        clock.dt[0] = wp.min(bound, interval)
     if advance:
         previous = clock.dt[0]
         priorTime = clock.t[0]
@@ -101,7 +121,7 @@ def _advance(blocks: wp.array2d(dtype=scalar_t), count: wp.int32, limits: wp.arr
         step = clock.step[0] + 1
         # The release deliberately takes one zero-dt iteration. A later
         # nonadvancing time is a stalled step even when dt is positive.
-        if step > 1 and t <= priorTime:
+        if (phantom or step > 1) and t <= priorTime:
             limits[4] = scalar_t(1.)
         index = clock.outputIndex[0]
         output = scalar_t(index + 1) * interval
@@ -109,12 +129,30 @@ def _advance(blocks: wp.array2d(dtype=scalar_t), count: wp.int32, limits: wp.arr
         due = t >= output or done
         if due:
             index = index + 1
-            output = scalar_t(index + 1) * interval
-        bound = wp.min(forceFactor * limits[1], courantFactor * limits[0])
-        if useCleaning:
-            bound = wp.min(bound, courantFactor * limits[3])
+        remaining = scalar_t(index + 1) * interval - t
+        if phantom:
+            # evolve.F90 clips before incrementing its output counter.
+            remaining = wp.min(output, endTime) - t + eps
+            if remaining <= eps or remaining >= (scalar_t(1.) - scalar_t(1.e-8)) * interval:
+                remaining = interval + eps
+            # check_velocity_error uses squared change divided by rms speed.
+            error, mean = scalar_t(0.), scalar_t(0.)
+            for block in range(count):
+                error = wp.max(error, blocks[block, 5])
+                mean += blocks[block, 6]
+            if mean > scalar_t(0.):
+                error /= wp.sqrt(mean / scalar_t(particles))
+            else:
+                error = scalar_t(0.)
+            tolerance = scalar_t(1.) / scalar_t(100.)
+            if error >= tolerance or not wp.isfinite(error):
+                # No extra force iteration is allowed by the matched wave path.
+                limits[4] = scalar_t(1.)
+            if error > eps:
+                ratio = wp.min(scalar_t(1.), previous / bound)
+                bound = wp.min(bound, previous * wp.sqrt(tolerance * ratio * ratio / error))
         clock.t[0] = t
-        clock.dt[0] = wp.min(bound, output - t)
+        clock.dt[0] = wp.min(bound, remaining)
         clock.lastDt[0] = previous
         clock.step[0] = step
         clock.outputIndex[0] = index
@@ -215,9 +253,10 @@ class SPMHDTimestep:
             setattr(self.clock, name, _real(getattr(system, name)))
         for name in ('step', 'outputIndex', 'outputDue', 'finished', 'running'):
             setattr(self.clock, name, wp.from_torch(getattr(system, name), dtype=wp.int32))
+        self.velocityDtype = state.velocities.dtype
         self.count = len(state.positions)
         self.blockCount = (self.count + _BLOCK - 1) // _BLOCK
-        self.limitBlocks = _real(state.densities.new_empty((self.blockCount, 5)))
+        self.limitBlocks = _real(state.densities.new_empty((self.blockCount, 7 if config.phantom else 5)))
         self.observationBlocks = _real(state.densities.new_empty((self.blockCount, 6)))
         self.limits = _real(state.densities.new_empty(5))
         self.decision = _real(system.decision)
@@ -234,16 +273,21 @@ class SPMHDTimestep:
         self.config = config
         self.clearStatus = wp.from_torch(torch.zeros_like(system.step), dtype=wp.int32)
 
-    def evaluate(self, acceptedTime=None):
+    def evaluate(self, acceptedTime=None, predictedVelocity=None):
         """Consume the integrator time and clip the next step to the deck schedule."""
         config = self.config
         advance = acceptedTime is not None
         time = _real(acceptedTime.reshape(1)) if advance else self.clock.t
+        check = advance and config.phantom
+        velocity = self.observation.velocity
+        prediction = _real(predictedVelocity) if check else velocity
         wp.launch_tiled(_limitBlocks, dim=self.blockCount, block_dim=_BLOCK,
-                        inputs=[*self.rateArgs, self.count, self.limitBlocks], device=self.device)
+                        inputs=[*self.rateArgs, self.count, self.limitBlocks, check, velocity, prediction],
+                        device=self.device)
         wp.launch(_advance, dim=1, inputs=[self.limitBlocks, self.blockCount, self.limits, self.clock, time, advance,
                                           config.endTime, config.outputInterval, config.maxSteps,
-                                          config.courantFactor, config.forceFactor, config.cleanSigma is not None],
+                                          config.courantFactor, config.forceFactor, config.cleanSigma is not None,
+                                          config.phantom, self.count, torch.finfo(self.velocityDtype).eps],
                   device=self.device)
 
     def observe(self, densityStatus=None, neighborStatus=None):

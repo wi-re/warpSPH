@@ -156,6 +156,8 @@ def checkConfiguration(settings, deck):
     # Metadata written before mixed boundary support had only periodic planes.
     candidate = dict(settings['config'])
     candidate.setdefault('fixedX', False)
+    # NDSPMHD caps alpha at one. Only Phantom decks serialize a variable cap.
+    candidate.setdefault('alphaMax', 1.)
     for key in ('xmin', 'xmax'):
         candidate[key] = tuple(candidate[key])
     if settings['deck'] != asdict(deck) or candidate != expected:

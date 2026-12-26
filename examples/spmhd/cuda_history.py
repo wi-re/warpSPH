@@ -1,6 +1,7 @@
 """Batched validation export. No trajectory or timestep enters from a reference."""
 import numpy as np
 import torch
+import warp as wp
 
 from warpSPH.modules.timestep.spmhd import DECISION_FIELDS
 from warpSPH.modules.eos.idealGas import idealGasPressure
@@ -19,7 +20,10 @@ def fields(system, config):
         data['B'+axis] = s.field[:, i]
         data['dv'+axis] = r.dvdt[:, i]
         data['db'+axis] = r.dbdt[:, i]
-    if config.dim == 2:
+    if config.phantom:
+        data.update(z=s.positions[:, 2], alphaTarget=r.viscosityTarget,
+                    symmetricDivergence=r.symmetricDivergence)
+    if config.dim >= 2:
         data.update(y=s.positions[:, 1], divB=r.divergence)
         for i, axis in enumerate('XYZ'):
             data['gradPsi'+axis] = r.cleaningGradient[:, i]
@@ -40,10 +44,11 @@ class History:
         self.names = list(views)
         self.sources = [*views.values(), system.decision.view(-1)]
         n, count = len(system.state.positions), len(views)
+        self.sweeps = wp.to_torch(system.workspace.density.work.sweeps) if config.phantom else None
         self.n = n
         self.offset = count*n
-        self.slab = system.t.new_empty((block, self.offset+len(DECISION_FIELDS)))
-        self.slots = [[*row[:self.offset].view(count, n).unbind(0), row[self.offset:]]
+        self.slab = system.t.new_empty((block, self.offset+len(DECISION_FIELDS)+int(config.phantom)))
+        self.slots = [[*row[:self.offset].view(count, n).unbind(0), row[self.offset:self.offset+len(DECISION_FIELDS)]]
                       for row in self.slab]
         self.starts = [torch.cuda.Event(enable_timing=True) for _ in self.slots]
         self.ends = [torch.cuda.Event(enable_timing=True) for _ in self.slots]
@@ -55,12 +60,17 @@ class History:
                 self.starts[slot].record()
                 graph.step()
                 self.ends[slot].record()
+            if self.sweeps is not None:
+                self.slab[slot, -1:].copy_(self.sweeps)
             torch._foreach_copy_(self.slots[slot], self.sources)
         batch = self.slab[:count].cpu().numpy()
         for i, row in enumerate(batch):
-            clock = dict(zip(DECISION_FIELDS, row[self.offset:], strict=True))
+            clock = dict(zip(DECISION_FIELDS, row[self.offset:self.offset+len(DECISION_FIELDS)], strict=True))
             data = dict(zip(self.names, row[:self.offset].reshape(-1, self.n), strict=True))
             data['gradh'] = np.reciprocal(data.pop('omega'))
+            if self.config.phantom:
+                data['sweeps'] = row[-1]
+                data['divV'] = 3. * data['dh']/data['h']
             if self.config.imhd == 1:
                 for key in ('Bx', 'By', 'Bz'):
                     data[key+'OverRho'] = data[key]

@@ -18,7 +18,7 @@ def advance(system, config):
     result = integrator(system, system.dt, spmhdStep, schemeConfig=config, borrowStageFields=True,
                         priorStep=system.priorStep(config))
     system.accept(result)
-    work.clock.evaluate(result.state.t)
+    work.clock.evaluate(result.state.t, result.stages[-1].aux[1].velocities if config.phantom else None)
     if config.hasFixed:
         launchFixed(system.state, system.rates, system.outputDue)
     work.clock.observe(work.density.status, work.density.neighbors.status)
