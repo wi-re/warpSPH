@@ -1,4 +1,4 @@
-"""Numerical settings and domains of the five independently supplied v2.1 decks."""
+"""Numerical settings and domains of the independently supplied v2.1 decks."""
 from dataclasses import asdict
 from nd21_reference import BRIO, RYU, TOTH, CASES as LINE, SHOCKS, evolvesRatio
 from nd21_2d_reference import CASES as PLANE
@@ -9,12 +9,17 @@ def configuration(case, cleanSigma=None):
     if case in PLANE:
         d = PLANE[case]
         lo, hi = d.bounds.tolist()
-        return SPMHDConfig(case=d.name, dim=2, xmin=tuple(lo), xmax=tuple(hi),
-            psep=d.psep, gamma=1.66666667, courantFactor=d.courant, endTime=d.end,
+        options = {
+            'mshk1-2d': dict(fixedX=True, backgroundBx=.75, imagforce=2, alphaBMin=.5),
+            'mstable': dict(ikernel=3, ihvar=3, imhd=1, tolh=1.e-4, alphaUMin=0., alphaBMin=0.),
+            'morstang': dict(tolh=.001),
+            'mrotor': dict(imhd=1, tolh=.001, alphaBMin=1.),
+            'jadvect': dict(tolh=.001, imagforce=2, iavlimu=1, alphaUMin=0., alphaBMin=0.),
+        }
+        return SPMHDConfig(case=d.key, dim=2, xmin=tuple(lo), xmax=tuple(hi),
+            psep=d.psep, gamma=d.gamma, courantFactor=d.courant, endTime=d.end,
             outputInterval=d.interval, idivbzero=d.cleaning, cleanSigma=cleanSigma,
-            ikernel=3 if d.wave else 0, ihvar=3 if d.wave else 2, imhd=1 if d.wave else 11,
-            tolh=1.e-4 if d.wave else .001, alphaUMin=0. if d.wave else 1.,
-            alphaBMin=0. if d.wave else .1)
+            **options[d.key])
     shock = SHOCKS[case]
     dx, courant = LINE[case]
     left, right, resistivity = {BRIO: (0., 0., .5), RYU: (1.2, 0., 0.),

@@ -1,4 +1,4 @@
-"""Device-side initial conditions for NDSPMHD v2.1 waves, vortices and shocks."""
+"""Device-side initial conditions for NDSPMHD v2.1 planar examples and shock tubes."""
 import math
 
 import torch
@@ -12,6 +12,23 @@ from ..utils.cudaGraph import forkedStream
 Vec = wp.types.vector(3, Real)
 # setup_params uses a different value of pi than kernelND.
 _PI = 3.1415926536
+
+
+def latticeShape(width, height, spacing, *, periodic=True):
+    """Release close-packed geometry requires even row counts across a periodic seam."""
+    columns = int(.999*width/spacing) + 1
+    rows = int(.999*height/(math.sqrt(.75)*spacing)) + 1
+    return columns, 2*(rows//2) if periodic else rows
+
+
+@wp.func
+def translatedPosition(i: int, nx: int, dx: Real, dy: Real, xmin: Real, ymin: Real):
+    # The Cartesian setup adds its row offset after the translated column.
+    row = i // nx
+    offset = Real(.25)*dx
+    if row % 2:
+        offset += Real(.5)*dx
+    return xmin + Real(i % nx)*dx + offset, ymin + Real(row)*dy + dy/Real(6.)
 
 
 @wp.kernel(enable_backward=False)
@@ -150,12 +167,20 @@ def sampleSPMHD(config, device='cuda'):
     with forkedStream({}, "SPMHD sampling", device=device):
         if c.dim == 1:
             return _sampleTube(c, device)
+        if c.case == 'mrotor':
+            from .spmhd_rotor import sampleRotor
+            return sampleRotor(c, device)
+        if c.case == 'jadvect':
+            from .spmhd_loop import sampleLoop
+            return sampleLoop(c, device)
+        if c.case == 'mshk1-2d':
+            from .spmhd_brio2d import sampleSPMHDBrio2D
+            return sampleSPMHDBrio2D(c, device)
         lx, ly = (b-a for a, b in zip(c.xmin, c.xmax))
         b0 = 1./math.sqrt(4.*_PI)
         angle = 30.*_PI/180.
         if c.case == 'mstable':
-            nx = int(.999*lx/c.psep)+1
-            ny = 2*((int(.999*ly/(math.sqrt(.75)*c.psep))+1)//2)
+            nx, ny = latticeShape(lx, ly, c.psep)
             count = nx*ny
             rho, pressure = 1., .1
         elif c.case == 'morstang':

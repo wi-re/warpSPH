@@ -21,10 +21,11 @@ class _ViewerSpec:
 class Viewer:
     """Register once and use the native pause, stop, and capture workflow."""
 
-    def __init__(self, root, config, title):
+    def __init__(self, root, config, title, *, kinds=None):
         self.publisher = None
         self.config = config
         self.labels = None
+        self.kinds = torch.from_numpy(kinds) if kinds is not None else None
         try:
             from warpsph_remote.publisher import SimulationPublisher, SimulationStopped
 
@@ -34,7 +35,7 @@ class Viewer:
             return
         self.stoppedError = SimulationStopped
 
-        domain = SimpleNamespace(min=config.xmin, max=config.xmax, periodic=(True, True))
+        domain = SimpleNamespace(min=config.xmin, max=config.xmax, periodic=config.periodic)
         kernel = 'QuinticSpline' if config.ikernel == 3 else 'CubicSpline'
         self.context = SimpleNamespace(
             spec=_ViewerSpec(config.endTime), case=SimpleNamespace(name=config.case),
@@ -55,7 +56,8 @@ class Viewer:
             return
         if self.labels is None:
             self.labels = torch.arange(len(row['x']), dtype=torch.int32)
-            self.kinds = torch.zeros_like(self.labels)
+            if self.kinds is None:
+                self.kinds = torch.zeros_like(self.labels)
         def columns(*keys):
             return torch.stack([torch.from_numpy(row[k]) for k in keys], dim=1)
         self.context.config.dt = float(row['dt'])

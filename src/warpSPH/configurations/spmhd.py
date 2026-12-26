@@ -42,6 +42,15 @@ class SPMHDConfig:
     backgroundBx: float = 0.
     vxLeft: float = 0.
     vxRight: float = 0.
+    fixedX: bool = False
+
+    @property
+    def hasFixed(self):
+        return self.fixedX or (self.dim == 1 and not self.reflecting)
+
+    @property
+    def periodic(self):
+        return (not self.fixedX, True) if self.dim == 2 else (False,)
 
     @property
     def reflecting(self):
@@ -65,13 +74,16 @@ class SPMHDConfig:
             raise ValueError('Invalid SPMHD physical or timestep controls')
         if self.ikernel not in (0, 3) or self.ihvar not in (2, 3) or self.imhd not in (1, 11):
             raise ValueError('Unsupported kernel, smoothing length or induction choice')
-        if self.iav != 2 or self.iavlim != 2 or self.iavlimu or self.iavlimB not in (0, 2):
+        if (self.iav != 2 or self.iavlim != 2 or self.iavlimu not in (0, 1) or self.iavlimB not in (0, 2)
+                or (self.iavlimu and self.dim != 2)):
             raise ValueError('Unsupported dissipation switches')
+        if self.fixedX and (self.dim != 2 or self.iavlimu or self.idivbzero or self.cleanSigma is not None):
+            raise ValueError('Fixed x strips require a 2D slab without switched conductivity or cleaning')
         if self.dim == 1:
             if self.imagforce not in (2, 5) or self.ikernel or self.idivbzero or self.cleanSigma is not None:
                 raise ValueError('Shock tubes require a cubic kernel, force 2 or 5 and no cleaning')
-        elif self.imagforce != 6 or self.idivbzero not in (0, 2) or self.iavlimB:
-            raise ValueError('Periodic decks require force 6 and fixed resistivity')
+        elif self.imagforce not in (2, 6) or self.idivbzero not in (0, 2) or self.iavlimB:
+            raise ValueError('Planar decks require force 2 or 6 and fixed resistivity')
         if self.cleanSigma is not None and (
                 self.idivbzero or not math.isfinite(self.cleanSigma) or self.cleanSigma < 0.):
             raise ValueError('Constrained cleaning requires sigma >= 0 and the native switch off')

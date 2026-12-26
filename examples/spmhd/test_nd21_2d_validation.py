@@ -115,3 +115,19 @@ def test_vortex_spectra_use_shells_and_remove_the_mean():
     assert s['magnetic'][1] == pytest.approx(1.)
     assert np.sum(s['density']) == 0.
     assert s['velocity'][1:].sum() < 1.e-28
+
+
+@pytest.mark.parametrize('case,field,wrong', [
+    ('jadvect', 'iavlimu', 0), ('mrotor', 'imhd', 11), ('mshk1-2d', 'fixedX', False),
+    ('mshk1-2d', 'gamma', 5./3.), ('mrotor', 'alphaBMin', .1),
+])
+def test_planar_comparison_checks_complete_deck(case, field, wrong):
+    import json
+    from decks import configuration, settings
+    from validate_nd21_2d import checkConfiguration
+
+    metadata = json.loads(json.dumps(settings(case, configuration(case))))
+    checkConfiguration(metadata, CASES[case])
+    metadata['config'][field] = wrong
+    with pytest.raises(ValueError, match='controls'):
+        checkConfiguration(metadata, CASES[case])

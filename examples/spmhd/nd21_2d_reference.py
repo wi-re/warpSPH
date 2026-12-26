@@ -1,4 +1,4 @@
-"""Capture original and instrumented periodic NDSPMHD v2.1 releases."""
+"""Capture original and instrumented planar NDSPMHD v2.1 releases."""
 import argparse
 from dataclasses import asdict, dataclass
 import json
@@ -24,12 +24,24 @@ class Deck:
     cleaning: int = 0
 
     @property
+    def key(self):
+        return 'mshk1-2d' if self.name == 'mshk1' else self.name
+
+    @property
+    def gamma(self):
+        return 2. if self.name == 'mshk1' else GAMMA
+
+    @property
     def wave(self):
         return self.name == 'mstable'
 
     @property
     def path(self):
-        directory = 'test4-2.5Dalfvenwave' if self.wave else 'test6-2Dorszag-tang-vortex'
+        directory = {
+            'mshk1': 'test1.1-2Dbriowu-shock', 'mstable': 'test4-2.5Dalfvenwave',
+            'morstang': 'test6-2Dorszag-tang-vortex', 'mrotor': 'test5-2Dmhdrotor',
+            'jadvect': 'test7-2Dcurrent-loop-advection',
+        }[self.name]
         return Path('ndspmhd-examples/MHD') / directory
 
     @property
@@ -37,7 +49,15 @@ class Deck:
         return np.arange(round(self.end / self.interval) + 1) * self.interval
 
     @property
+    def evolvesRatio(self):
+        return self.name in ('mstable', 'mrotor')
+
+    @property
     def bounds(self):
+        if self.name == 'mshk1':
+            return np.array([[-.5-6*self.psep, 0.], [.5+6*self.psep, 24*self.psep]])
+        if self.name == 'jadvect':
+            return np.array([[-1., -.5], [1., .5]])
         if self.wave:
             angle = 30. * 3.1415926536 / 180.
             return np.array([[0., 0.], [1./np.cos(angle), 1./np.sin(angle)]])
@@ -46,7 +66,13 @@ class Deck:
 
 WAVE = Deck('mstable', .036084375, 5., .1)
 VORTEX = Deck('morstang', 1./128, 1., .01)
+ROTOR = Deck('mrotor', .005, .15, .01)
+LOOP = Deck('jadvect', .02, 10., .1)
+BRIO2D = Deck('mshk1', .000705, .08, .01)
 CASES = {
+    'mshk1-2d': BRIO2D,
+    'mrotor': ROTOR,
+    'jadvect': LOOP,
     'mstable': WAVE,
     'wave16': Deck('mstable', WAVE.psep*2, 5., .1),
     'wave16-half': Deck('mstable', WAVE.psep*2, 5., .1, .15),
@@ -69,7 +95,7 @@ GAMMA = 1.66666667
 
 def inputs(text, deck):
     """Only change declared controls, checking the unmodified deck first."""
-    original = WAVE if deck.wave else VORTEX
+    original = CASES[deck.key]
     for key, attr in (('psep', 'psep'), ('C_cour', 'courant'), ('tmax', 'end'),
                       ('tout', 'interval'), ('idivbzero', 'cleaning')):
         pattern = rf'(?m)^( *{key} *= *)(\S+)'
@@ -135,12 +161,14 @@ def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False)
             raise ValueError('The initial velocity control requires the supplied morstang case')
         perturbVelocity(root / 'ndspmhd/src/setup_orszagtang2D_mhd.f90', randomSigns=randomSigns)
     if diagnostic:
-        instrument(root / 'ndspmhd/src/evolve.f90', deck, planar=True)
+        instrument(root / 'ndspmhd/src/evolve.f90', deck, planar=True, conductivity=deck == LOOP)
     env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
     with (root / 'build.log').open('w') as log:
         subprocess.run(['make', '2D'], cwd=root / deck.path, stdout=log, stderr=subprocess.STDOUT,
                        env=env, check=True)
     shutil.copy2(root / deck.path / '2DSPMHD', root / '2DSPMHD')
+    if deck == BRIO2D:
+        shutil.copy2(root / deck.path / 'mshk1.shk', root / 'mshk1.shk')
     file = deck.name + '.in'
     (root / file).write_text(inputs((root / deck.path / file).read_text(), deck))
 
@@ -149,14 +177,20 @@ def readDump(path, deck):
     with path.open('rb') as stream:
         header = record(stream)
         t, n, total, gamma, hfact, *flags, x0, y0, x1, y1 = struct.unpack_from('<diidd6i4d', header)
-        if ((gamma, hfact) != (GAMMA, 1.2) or flags != [2, 3, 26, 2, 3, 3] or not 0 < n <= total
+        xBoundary = 1 if deck == BRIO2D else 3
+        if ((gamma, hfact) != (deck.gamma, 1.2) or flags != [2, 3, 26, 2, xBoundary, 3] or not 0 < n <= total
                 or not np.allclose([[x0, y0], [x1, y1]], deck.bounds, rtol=0., atol=1.e-14)):
             raise ValueError(f'Unexpected header {header!r}')
         row = {k: np.frombuffer(record(stream), '<f8') for k in PUBLIC}
         row['kind'] = np.frombuffer(record(stream), '<i4')
-        if stream.read(1) or any(v.size != total for v in row.values()) or row['kind'][:n].any():
+        if stream.read(1) or any(v.size != total for v in row.values()) or not np.isin(
+                row['kind'][:n], (0, 1) if deck == BRIO2D else (0,)).all():
             raise ValueError(f'Invalid particles in {path}')
         return dict(time=t, **{k: v[:n] for k, v in row.items()})
+
+
+def traceColumns(deck):
+    return HISTORY + (['alphaU', 'dalphaU'] if deck == LOOP else [])
 
 
 def capture(root, steps, deck):
@@ -167,12 +201,13 @@ def capture(root, steps, deck):
     np.savez(root / 'dumps.npz', step=steps, **dumps)
     if (root / 'accepted.bin').exists():
         n = dumps['x'].shape[1]
-        data = np.memmap(root / 'accepted.bin', dtype='<f8', mode='r').reshape(steps[-1]+1, 5 + n*len(HISTORY))
+        columns = traceColumns(deck)
+        data = np.memmap(root / 'accepted.bin', dtype='<f8', mode='r').reshape(steps[-1]+1, 5 + n*len(columns))
         trace = dict(zip(CLOCKS, data[:, :5].T, strict=True))
-        trace.update({key: data[:, 5+j*n:5+(j+1)*n] for j, key in enumerate(HISTORY)})
+        trace.update({key: data[:, 5+j*n:5+(j+1)*n] for j, key in enumerate(columns)})
         if not np.array_equal(trace['time'][steps], deck.times):
             raise ValueError('Diagnostic schedule mismatch')
-        if deck.wave:
+        if deck.evolvesRatio:
             for key in ('Bx', 'By', 'Bz'):
                 trace[key+'OverRho'] = trace[key]
                 trace[key] = trace[key] * trace['rho']
@@ -180,10 +215,17 @@ def capture(root, steps, deck):
     return dumps
 
 
-def render(root, deck, steps, dumps, *, control=False):
+def makeFrames(root, deck, label):
+    if deck == BRIO2D:
+        from nd21_brio2d import Brio2DFrames
+        return Brio2DFrames(root, label)
     from nd21_2d_frames import Frames
+    return Frames(root, deck, label)
+
+
+def render(root, deck, steps, dumps, *, control=False):
     from warpSPH.runner.media import encodeFrames
-    frames = Frames(root, deck, 'NDSPMHD 1 ULP control' if control else 'NDSPMHD v2.1')
+    frames = makeFrames(root, deck, 'NDSPMHD 1 ULP control' if control else 'NDSPMHD v2.1')
     try:
         for i, step in enumerate(steps):
             frames.draw({k: v[i] for k, v in dumps.items()}, step)
@@ -220,7 +262,7 @@ def main():
     for root in (clean, trace):
         build(root, args.archives, deck, root == trace)
         (root / 'case.json').write_text(json.dumps(asdict(deck)) + '\n')
-        steps = run(root, deck, binary='2DSPMHD', timeout=300. if deck == VORTEX else 60.)
+        steps = run(root, deck, binary='2DSPMHD', timeout=300.)
         dumps = capture(root, steps, deck)
         render(root, deck, steps, dumps)
     for i in range(len(deck.times)):

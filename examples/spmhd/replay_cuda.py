@@ -1,4 +1,4 @@
-"""Replay each nominal Orszag–Tang CUDA step from its own saved Fortran input."""
+"""Replay each planar CUDA step from its own saved Fortran input."""
 
 import argparse
 from dataclasses import asdict
@@ -12,7 +12,7 @@ from warpSPHCore import get_torch_precision
 
 from cuda_history import History, fields
 from decks import configuration
-from nd21_2d_reference import CLOCKS, HISTORY, VORTEX
+from nd21_2d_reference import CASES, CLOCKS, VORTEX, traceColumns
 from run_cuda import build
 from signed_replay import SignedReplay
 from validate_nd21_2d import STATE, metric
@@ -22,18 +22,19 @@ from stepper import SPMHDGraph
 MEASURES = dict(state='scaled', rates='scaled', clocks='peak')
 
 
-def openReference(root):
+def openReference(root, deck=VORTEX):
     diagnostic = root / 'diagnostic'
-    if json.loads((diagnostic / 'case.json').read_text()) != asdict(VORTEX):
-        raise ValueError('Expected the nominal 128² Orszag–Tang release')
+    metadata = json.loads((diagnostic / 'case.json').read_text())
+    if metadata.pop('gamma', deck.gamma) != deck.gamma or metadata != asdict(deck):
+        raise ValueError(f'Expected the {deck.key} release')
     with np.load(diagnostic / 'dumps.npz', allow_pickle=False) as dumps:
         outputs, outputTimes = dumps['step'], dumps['time']
-    if (outputs.shape != VORTEX.times.shape or outputs.dtype.kind not in 'iu'
+        n = dumps['x'].shape[1]
+    if (outputs.shape != deck.times.shape or outputs.dtype.kind not in 'iu'
             or outputs[0] != 0 or np.any(np.diff(outputs) <= 0)):
         raise ValueError('Invalid reference output indices')
-    n = 128**2
     path = diagnostic / 'accepted.bin'
-    count, width = int(outputs[-1]) + 1, len(CLOCKS) + len(HISTORY) * n
+    count, width = int(outputs[-1]) + 1, len(CLOCKS) + len(traceColumns(deck)) * n
     if path.stat().st_size != 8 * count * width:
         raise ValueError('Unexpected reference trace size')
     raw = np.memmap(path, dtype='<f8', mode='r', shape=(count, width))
@@ -41,14 +42,19 @@ def openReference(root):
     t, dt = clocks[:, 0], clocks[:, 1]
     if (t[0] != 0. or t[1] != 0. or dt[0] != 0. or np.any(np.diff(t[1:]) <= 0.)
             or not np.isfinite(clocks).all() or not np.array_equal(t[:-1] + dt[:-1], t[1:])
-            or not np.array_equal(t[outputs], outputTimes) or not np.array_equal(outputTimes, VORTEX.times)):
+            or not np.array_equal(t[outputs], outputTimes) or not np.array_equal(outputTimes, deck.times)):
         raise ValueError('Invalid reference clocks or output schedule')
     return raw, outputs, n
 
 
-def referenceRow(record, n):
+def referenceRow(record, n, deck=VORTEX):
+    columns = traceColumns(deck)
     row = dict(zip(CLOCKS, record[:len(CLOCKS)], strict=True))
-    row.update(zip(HISTORY, record[len(CLOCKS):].reshape(len(HISTORY), n), strict=True))
+    row.update(zip(columns, record[len(CLOCKS):].reshape(len(columns), n), strict=True))
+    if deck.evolvesRatio:
+        for key in ('Bx', 'By', 'Bz'):
+            row[key+'OverRho'] = row[key]
+            row[key] = row[key]*row['rho']
     return row
 
 
@@ -60,13 +66,14 @@ class Restore:
         self.size = len(system.state.positions)
         views = fields(system, config)
         self.radius = config.radius
-        self.gradh = HISTORY.index('gradh')
-        self.h = HISTORY.index('h')
-        block = (len(HISTORY) + 1) * self.size
+        columns = traceColumns(CASES[config.case])
+        self.gradh = columns.index('gradh')
+        self.h = columns.index('h')
+        block = (len(columns) + 1) * self.size
         self.host = torch.empty(block + 3, dtype=torch.float64, pin_memory=True)
         self.numpy = self.host.numpy()
         self.device = torch.empty_like(self.host, device=system.t.device)
-        self.destinations = [views['omega' if name == 'gradh' else name] for name in HISTORY]
+        self.destinations = [views['omega' if name == 'gradh' else name] for name in columns]
         self.destinations += [system.state.supports, system.t, system.dt, system.lastDt]
         self.sources = list(self.device[:block].view(-1, self.size).unbind(0))
         self.sources += list(self.device[block:].view(-1, 1).unbind(0))
@@ -94,12 +101,12 @@ def compare(actual, expected, config):
         got = actual[key]
         if not np.isfinite(got).all() or not np.isfinite(want).all():
             raise ValueError(f'Nonfinite replay field {key}')
-        error = metric(got, want, lengths.get(key))
+        error = metric(got, want, lengths.get(key) if key != 'x' or config.periodic[0] else None)
         if key in CLOCKS:
             group = 'clocks'
             error.update(actual=float(got), expected=float(want))
         else:
-            group = 'state' if key in STATE else 'rates'
+            group = 'state' if key in STATE or key == 'alphaU' or key.endswith('OverRho') else 'rates'
             i, = error.pop('worst')
             error.update(particle=i, position=[float(expected[axis][i]) for axis in ('x', 'y')],
                          actual=float(got[i]), expected=float(want[i]))
@@ -116,13 +123,16 @@ def peaks(groups):
     return answer
 
 
-def replay(reference, output, *, signedOutput=None):
+def replay(reference, output, *, signedOutput=None, case='morstang'):
     if signedOutput is not None and signedOutput.resolve() == output.resolve():
         raise ValueError('Signed and existing replay reports require distinct paths')
     if not torch.cuda.is_available() or get_torch_precision() != torch.float64:
         raise RuntimeError('The replay requires CUDA and warpSPHCore_PRECISION=float64')
-    raw, outputs, n = openReference(reference)
-    config = configuration('morstang')
+    deck = CASES[case]
+    if signedOutput is not None and deck != VORTEX:
+        raise ValueError('Signed replay is specific to the nominal vortex')
+    raw, outputs, n = openReference(reference, deck)
+    config = configuration(case)
     startup = time.perf_counter()
     system = build(config)
     if len(system.state.positions) != n:
@@ -146,7 +156,7 @@ def replay(reference, output, *, signedOutput=None):
             # This synchronous export also completes the previous pinned
             # source transfer before the buffer is reused for the next row.
             clock, actual, elapsed = next(recorder.capture(graph if i >= 0 else None))
-            expected = referenceRow(raw[j], n)
+            expected = referenceRow(raw[j], n, deck)
             expectedIndex = int(indices[j])
             metadata = (j, expectedIndex, int(outputs[expectedIndex] == j), int(j == outputs[-1]))
             got = tuple(clock[k] for k in ('step', 'outputIndex', 'outputDue', 'finished'))
@@ -175,7 +185,7 @@ def replay(reference, output, *, signedOutput=None):
                 row = max(records, key=lambda row: row['peaks'][group][measure])
                 maximum[group] = dict(step=row['step'], time=row['time'], **row['peaks'][group])
         steps = max(0, len(records) - 1)
-        result = dict(case='morstang', reference=str(reference), config=asdict(config), particles=n,
+        result = dict(case=case, reference=str(reference), config=asdict(config), particles=n,
                       referenceSteps=len(raw)-1, steps=steps, graphLaunches=graph.launches,
                       completed=failure is None and steps == len(raw)-1, failure=failure,
                       device=torch.cuda.get_device_name(), setupSeconds=setupSeconds, wallSeconds=wallSeconds,
@@ -193,11 +203,12 @@ def replay(reference, output, *, signedOutput=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--case', choices=CASES, default='morstang')
     parser.add_argument('--reference', type=Path, required=True, help='Reference root containing diagnostic/')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--signed-output', type=Path, help='Optional signed-error summary by replay phase')
     args = parser.parse_args()
-    summary = replay(args.reference, args.output, signedOutput=args.signed_output)
+    summary = replay(args.reference, args.output, signedOutput=args.signed_output, case=args.case)
     print(f"{summary['steps']} isolated CUDA replays | {summary['wallSeconds']:.3f} s | "
           f"{summary['msPerReplay']:.3f} ms/replay | {summary['graphMsPerReplay']:.3f} graph ms/replay | "
           f"saved {args.output}", flush=True)

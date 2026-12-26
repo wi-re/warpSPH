@@ -34,7 +34,7 @@ def _copyPrimitive(parent: wp.array(dtype=wp.int32), due: wp.array(dtype=wp.int3
 def _copyRates(parent: wp.array(dtype=wp.int32), due: wp.array(dtype=wp.int32),
                conditional: bool, dv: wp.array(dtype=Vector), db: wp.array(dtype=Vector),
                du: wp.array(dtype=Real), da: wp.array(dtype=Real), daB: wp.array(dtype=Real),
-               drho: wp.array(dtype=Real), dh: wp.array(dtype=Real)):
+               drho: wp.array(dtype=Real), dh: wp.array(dtype=Real), divB: wp.array(dtype=Real)):
     i = wp.tid()
     j = parent[i]
     if j >= 0 and (not conditional or due[0] != 0):
@@ -45,11 +45,13 @@ def _copyRates(parent: wp.array(dtype=wp.int32), due: wp.array(dtype=wp.int32),
         daB[i] = daB[j]
         drho[i] = drho[j]
         dh[i] = dh[j]
+        divB[i] = divB[j]
     elif j >= 0:
         # ratesND_mhd.f90:805-808 clears these after the density sweep.
         # Output calls conservative2primitive and mirrors the real rates.
         drho[i] = Real(0.)
         dh[i] = Real(0.)
+        divB[i] = Real(0.)
 
 
 def launchFixed(state, rates=None, outputDue=None):
@@ -64,7 +66,7 @@ def launchFixed(state, rates=None, outputDue=None):
               device=parent.device)
     if rates is not None:
         values = (rates.dvdt, rates.dbdt, rates.dudt, rates.dalphadt,
-                  rates.dalphaBdt, rates.drhodt, rates.dhdt)
+                  rates.dalphaBdt, rates.drhodt, rates.dhdt, rates.divergence)
         wp.launch(_copyRates, dim=len(state.positions), inputs=args + list(map(castTorchToWarpAsBuiltins, values)),
                   device=parent.device)
 

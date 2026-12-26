@@ -9,7 +9,7 @@ owns magnetic extensions to meshless fluxes and forcing. Both can use the
 
 Use a Warp backend with CUDA graph conditionals (CUDA 12.4+). The
 [experimental scheme](../src/warpSPH/schemes/experimental/spmhd.py)
-assembles the same numerical operators for all five decks. This branch
+assembles the same numerical operators for all eight base decks. This branch
 does not register a public runner switch. Use the repository environment
 with this checkout first on the Python path. The release comparisons
 require Core FP64. Warp kernels specialize on the Core scalar type.
@@ -327,6 +327,101 @@ from 0.43 to 0.49. It derives shock speed from the mass jump to measure
 transverse induction and momentum balances. A separate linear fit to
 the half-density contour in the last five dumps tests mass independently.
 
+
+## Rotor, current loop and planar Brio–Wu
+
+Use the same v2.1 archives and CUDA FP64 environment as the line tests.
+The [planar reference driver](../examples/spmhd/nd21_2d_reference.py)
+builds a pristine executable and a read-only recorder for each case. The
+[validator](../examples/spmhd/validate_nd21_2d.py) requires identical
+public dumps from both builds. The CUDA example constructs its particles
+independently. The separate replay tool tests individual transitions from
+saved reference inputs.
+
+| CLI case | Release input under MHD | Geometry and field | Scoring time |
+| --- | --- | --- | --- |
+| `mrotor` | `test5-2Dmhdrotor/mrotor.in` | Periodic square, equal-mass disk and ambient gas, B/ρ, force 6 | 0 to 0.15 every 0.01 |
+| `jadvect` | `test7-2Dcurrent-loop-advection/jadvect.in` | Periodic 2 × 1 rectangle, direct B, force 2, switched conductivity | 0 to 10 every 0.1 |
+| `mshk1-2d` | `test1.1-2Dbriowu-shock/mshk1.in` and `mshk1.shk` | Fixed x strips, periodic y, direct B, force 2, γ = 2 | 0 to 0.08 every 0.01 |
+
+Set `archives` to the directory containing the two release tarballs. Use a
+fresh `out` directory. Check that `warpSPH.__file__` resolves to this
+checkout, especially with an editable installation in another worktree.
+The rotor alone needs about 20 GiB for the two histories and recorder.
+Full histories are offline validation artifacts. The example registers
+the viewer, exports VisPy frames and prints accepted-step progress.
+
+```sh
+set -eu
+ex=examples/spmhd
+out=reports/spmhd/planar-local
+failed=0
+for c in mrotor jadvect mshk1-2d
+do
+    dir="$out/$c"
+    xvfb-run -a python -u "$ex/nd21_2d_reference.py" --case "$c" \
+        --archives "$archives" --exportRoot "$dir/ref"
+    xvfb-run -a python -u "$ex/run_cuda.py" --case "$c" --exportRoot "$dir/warp"
+    if ! python "$ex/validate_nd21_2d.py" "$dir/ref" "$dir/warp"; then
+        test -s "$dir/warp/comparison.json" || exit 1
+        failed=1
+    fi
+    python -u "$ex/replay_cuda.py" --case "$c" --reference "$dir/ref" \
+        --output "$dir/replay.json"
+    stack=vstack
+    if [ "$c" = mrotor ]; then stack=hstack; fi
+    ffmpeg -loglevel error -i "$dir/ref/release/output.mp4" -i "$dir/warp/output.mp4" \
+        -filter_complex "$stack=inputs=2" -pix_fmt yuv420p "$dir/matched.mp4"
+done
+python "$ex/nd21_rotor_metrics.py" "$out/mrotor/ref/release" "$out/mrotor/warp"
+exit "$failed"
+```
+
+The script keeps the scores and videos for every completed case and
+exits nonzero if any strict comparison fails. Both fresh movies use
+eight frames per second with one frame per common output.
+
+### Case-specific conventions
+
+- **Rotor.** The [sampler](../src/warpSPH/sample/spmhd_rotor.py) clips
+  two close-packed lattices at radius 0.1. The setup calls the normal
+  conversion and derivative evaluation once before resetting pressure
+  to unity. Restore physical B, reseed h from the updated density and
+  repeat ordinary initialization. The reference disk leaves its third
+  velocity component unwritten. The reference driver requests fresh
+  glibc mappings with `MALLOC_MMAP_THRESHOLD_=1` on the two child
+  processes. It still checks every dump byte. Warp sets that component
+  to zero. Follow the initial disk labels for angular momentum and
+  mass-weighted RMS widths. Angular momentum about the box center is a
+  diagnostic in a periodic square.
+- **Current loop.** The [sampler](../src/warpSPH/sample/spmhd_loop.py)
+  sets uniform velocity (2, 1) and tangential B of magnitude 0.001 inside
+  radius 0.3. Both magnetic and thermal dissipation floors are zero.
+  `iavlimu=1` evolves the thermal coefficient. [Price (2008), Eqs. 29
+  and 33–37](https://arxiv.org/pdf/0709.2772) gives the pressure signal
+  and Laplacian source. The v2.1 `ratesND_mhd.f90` implementation omits
+  the factor two in Eq. 29, divides by √u above machine epsilon and uses
+  the local fast-speed bound for decay. The [Warp rates](../src/warpSPH/modules/spmhd/rates.py)
+  reproduce those choices. Use the [loop diagnostics](../examples/spmhd/nd21_loop_scores.py)
+  for displacement, field decay and volume-weighted RMS of h div B
+  divided by RMS field strength. The generic local ratio can become
+  enormous where the loop is surrounded by zero field.
+- **Planar Brio–Wu.** The cubic input ends at 0.08. The example README
+  mentions a plot at 0.1. The [sampler](../src/warpSPH/sample/spmhd_brio2d.py)
+  assigns fixed particles to the nearest mobile particle in unwrapped
+  coordinates. The fixed strips drift with their parents and retain
+  their own velocities. Force 2 subtracts the isotropic stress offset
+  along the full separation direction. The Fortran periodic images of
+  fixed rows receive the incoming viscosity before direct fixed rows
+  copy their predicted parents. The stage borrows that coefficient for
+  cross-seam interactions. Clear fixed-row divergence between outputs
+  and mirror it at output. The [edge control](../examples/spmhd/nd21_brio2d_edge.py)
+  changes one initial x coordinate by one binary64 spacing.
+
+The strict comparison checks all raw timestep limits, including inactive
+ones. Inspect `trajectory.dt`, `trajectory.dtForce`, `minForceToCourant`
+and `forceBelowCourant` separately. Independent trajectory errors,
+restored-step errors and physical diagnostics answer different questions.
 
 ## Periodic multidimensional NDSPMHD
 

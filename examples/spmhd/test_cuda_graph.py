@@ -27,7 +27,8 @@ def tensors(system):
 
 
 @pytest.mark.parametrize('case,sigma', [('mshk1', None), ('mshk3', None), ('mshk7', None),
-                                        ('wave16', None), ('ot32-psi', None), ('ot16', .3)])
+                                        ('wave16', None), ('ot32-psi', None), ('ot16', .3),
+                                        ('mrotor', None), ('jadvect', None), ('mshk1-2d', None)])
 def test_capture_matches_eager_and_stops_in_queued_batch(case, sigma):
     c = replace(configuration(case, sigma), maxSteps=6)
     wp.init()

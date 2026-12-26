@@ -28,7 +28,7 @@ outside this implementation task.
 
 ## Matched benchmark procedure and next cases
 
-Keep the five existing NDSPMHD decks as regression controls. For each
+Keep the eight NDSPMHD decks and their recorded outcomes as regression controls. For each
 additional comparison, identify the paper or code release, input files,
 build choices, initialization, numerical options, resolution, output times
 and diagnostics. Record differences between the paper and executable.
@@ -48,9 +48,11 @@ Keep local experiments separate from reference reproductions.
 
 ### Current NDSPMHD v2.1 comparisons
 
-The five decks below use the [same CUDA implementation](docs/mhd_scaffolding.md#warp-cuda-particle-solver)
+The eight decks below use the [same CUDA implementation](docs/mhd_scaffolding.md#warp-cuda-particle-solver)
 with case-specific options. The [measurements](#shared-implementation-and-measurements-25-december-2026)
-cover 31 independent trajectories and four separate cleaning controls.
+cover 31 earlier independent trajectories and four separate cleaning controls.
+The [planar comparison](reports/spmhd/matched26/README.md) adds three
+release inputs and repeats five regression cases.
 
 | Case and input | Reference comparison | Independent checks and open items |
 | --- | --- | --- |
@@ -59,18 +61,26 @@ cover 31 independent trajectories and four separate cleaning controls.
 | Tóth strong shock, `mshk7.in` | Passed, including direct B controls | Track shock heating and profile errors under refinement. |
 | Oblique circularly polarized Alfvén wave, `mstable.in` | Passed | Separate phase and amplitude. Nominal field RMS misses the 5% one-period target, refined run passes. |
 | Orszag–Tang, `morstang.in` | Strict 128² trajectory failed. All 910 restored steps passed. | Retain Athena++ comparison, spectra and arithmetic controls. Follow localized divergence and late momentum drift under refinement. |
+| Rotor, `test5-2Dmhdrotor/mrotor.in` | Passed all checks through t = 0.15. | Compare density, pressure, Mach number, magnetic pressure, disk angular momentum and directional expansion. Retain the reference allocation caveat. |
+| Advected current loop, `test7-2Dcurrent-loop-advection/jadvect.in` | States and rates passed through ten crossings. Strict raw force clock failed. | The force limit was always at least 233 times the Courant limit. Retain both clocks, field shape, magnetic energy loss and volume-weighted divergence. |
+| Planar Brio–Wu, `test1.1-2Dbriowu-shock/mshk1.in` and `mshk1.shk` | Strict trajectory and clock failed. All 661 restored transitions passed. | The cubic input ends at t = 0.08. Track the fixed edge, interior profiles and transverse motion separately. Score Morris, quintic and vector-potential inputs separately if pursued. |
 
-### Next released examples
+### Planar comparison, 26 December 2026
 
-These inputs and their setup instructions are in the [v2.1 archive](reports/spmhd/reference-survey-20261224/).
-All three comparisons are pending. Build each reference with its own
-Makefile and check its initial dump before implementing missing options.
-
-| NDSPMHD directory under MHD | Input | Matched outputs and additional diagnostics |
-| --- | --- | --- |
-| `test5-2Dmhdrotor` | `mrotor.in` | Density, pressure, Mach number and magnetic pressure. Track angular momentum transfer and directional expansion. |
-| `test7-2Dcurrent-loop-advection` | `jadvect.in` | Compare the advected field loop after periodic crossings, its shape, magnetic energy loss and divergence. |
-| `test1.1-2Dbriowu-shock` | `mshk1.in` and `mshk1.shk` | Compare profiles at t = 0.1 and transverse particle motion. Score the Morris, quintic and vector-potential decks separately if pursued. |
+The [three new examples](docs/mhd_scaffolding.md#rotor-current-loop-and-planar-briowu)
+use the shared graph driver and the release settings for each case.
+The [comparison bundle](reports/spmhd/matched26/comparison.zip) includes
+paired videos and the strict scores. The original and instrumented builds
+produced identical public dumps at all 126 outputs. All 3,064 individual
+CUDA transitions passed the state and rate limits when restored from the
+reference. The loop still misses the inactive force clock in replay.
+Correcting fixed-row divergence and periodic image viscosity removed
+systematic local errors in planar Brio–Wu. Its independent trajectory
+remains sensitive near the fixed boundary. A one-ULP Fortran perturbation
+and a rates-only compiler control produced comparable peak separations.
+Keep the original limits and the unresolved results. Repeat performance
+measurements on an idle GPU. The five regression cases passed, including
+the reduced 32² vortex. This does not change the 128² verdict.
 
 ### Further cases and published model options
 
@@ -82,7 +92,7 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 
 | Candidate | Status and comparison to establish |
 | --- | --- |
-| True 3D oblique Alfvén and linear fast and slow magnetosonic waves | Pending. Check the [Phantom archive](#reproducible-reference-options-24-december-2026), executable version, initial conditions and norm definitions. Measure directional speeds, phase, amplitude, rotational invariance and spatial and temporal convergence. Existing periodic cases have two spatial coordinates. |
+| True 3D oblique Alfvén and linear fast and slow magnetosonic waves | The [paper-era Phantom executable](reports/spmhd/matched26/phantom/README.md) completed the 1,440-particle fast and slow reference cases. The [reconstructed SPLASH field norms](reports/spmhd/matched26/phantom/norms.md) differ from the archived tables. Keep this runnable release separate from the historical targets. Resolve ignored options and the missing nonlinear setup. The 3D Warp port remains pending. Measure directional speeds, phase, amplitude, rotational invariance and spatial and temporal convergence. Existing periodic cases have two spatial coordinates. |
 | Seeded magnetic divergence | Four vortex controls exist. Reproduce [variable-speed constrained cleaning](docs/mhd_scaffolding.md#magnetic-divergence-and-cleaning) on a dedicated reference case. Compare off, undamped and damped propagation, both cleaning and force divergence, stored energy and integrated damping. |
 | Perturbed low-β equilibrium and tensile instability | Pending. Compare ordered and disordered particles across plasma β, using the reference force subtraction choices. Measure pairing, clumping, spurious acceleration and momentum change. |
 | Artificial dissipation | Some deck options exercised. Match published constant and switched artificial resistivity, signal speeds, viscosity and conductivity where specified. Check wave and loop decay against shock width, heating and entropy. |

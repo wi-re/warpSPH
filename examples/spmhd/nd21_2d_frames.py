@@ -16,19 +16,30 @@ def wavePhase(row):
 class Frames:
     def __init__(self, path, deck, title):
         self.path, self.deck, self.title = path, deck, title
-        self.canvas = scene.SceneCanvas(size=(1110, 510), bgcolor='#102036', show=False)
+        self.rotor = deck.name == 'mrotor'
+        self.loop = deck.name == 'jadvect'
+        self.offsets = [(0, 0), (363, 0), (0, 435), (363, 435)] if self.rotor else [
+            (0, 0), (363, 0), (726, 0)]
+        self.canvas = scene.SceneCanvas(size=(746, 946) if self.rotor else (1110, 510),
+                                        bgcolor='#102036', show=False)
         parent = self.canvas.scene
         self.heading = self.label('', 32, 31, font_size=17, anchor_x='left')
         self.colors = Colormap(['#293a6d', '#256e99', '#1aa99d', '#a2d58d', '#ffe596'])
         self.diverging = Colormap(['#55bbdd', '#172a41', '#ffb153'])
-        self.arrays = [scene.visuals.Markers(parent=parent) for _ in range(3)]
+        self.arrays = [scene.visuals.Markers(parent=parent) for _ in self.offsets]
         captions = ('Vertical field  Bz', 'Transverse field vs. exact wave', 'Divergence error') if deck.wave else (
             'Density', 'Magnetic pressure', 'Divergence error')
+        if self.loop:
+            captions = ('Horizontal field  Bx', 'Magnetic pressure', 'h |div B| / initial field scale')
+        if self.rotor:
+            captions = ('Density', 'Gas pressure', 'Mach number', 'Magnetic pressure')
+            for markers in self.arrays:
+                markers.set_gl_state('translucent', depth_test=False)
         self.foot = []
-        for i, label in enumerate(captions):
-            x = 191 + 363*i
-            self.label(label, x, 85, font_size=13)
-            self.foot.append(self.label('', x, 469, font_size=10))
+        for label, (dx, dy) in zip(captions, self.offsets, strict=True):
+            x = 191 + dx
+            self.label(label, x, 85 + dy, font_size=13)
+            self.foot.append(self.label('', x, 469 + dy, font_size=10))
         if deck.wave:
             self.line = scene.visuals.Line(color='#ffb153', width=2., parent=parent)
             for y in [116., 276., 436.]:
@@ -44,10 +55,11 @@ class Frames:
         self.heading.text = f"{self.title}   /   {deck.name}   /   t = {row['time']:.4f}   /   step {step}"
         lo, hi = deck.bounds
         pos = (np.column_stack((row['x'], row['y'])) - lo) / (hi-lo)
-        width = 320 * (hi[0]-lo[0]) / (hi[1]-lo[1])
-        xy = np.column_stack(((pos[:, 0] - .5)*width + 191., 436. - pos[:, 1]*320.))
-        size = 1.1 * np.sqrt(320*width / len(xy))
-        err = divergence(row)
+        width, height = 320 * (hi-lo) / max(hi-lo)
+        xy = np.column_stack(((pos[:, 0] - .5)*width + 191., 276. - (pos[:, 1]-.5)*height))
+        size = 1.1 * np.sqrt(height*width / len(xy))
+        if self.rotor:
+            size = max(2.5, size)
         if deck.wave:
             coord = np.linspace(0., 1., 401)
             field = np.sqrt(.75)*row['By'] - .5*row['Bx']
@@ -56,14 +68,24 @@ class Frames:
             self.line.set_data(pos=np.column_stack((394+320*coord, 276-133.3*np.sin(2*np.pi*coord))).astype('f'))
             self.foot[1].text = 'Phase in cycles, 0 to 1   /   exact in orange'
             fields = [(0, row['Bz'], -.1, .1, self.diverging)]
+        elif self.rotor:
+            from nd21_rotor_metrics import fields as rotorFields
+            data = rotorFields(row)
+            ranges = dict(density=17., pressure=3., mach=5.5, magneticPressure=4.)
+            fields = [(i, data[k], 0., high, self.colors) for i, (k, high) in enumerate(ranges.items())]
         else:
             pressure = .5*sum(row[k]**2 for k in ('Bx', 'By', 'Bz'))
-            fields = [(0, row['rho'], 0., .65, self.colors), (1, pressure, 0., .18, self.colors)]
-        fields.append((2, np.log10(np.maximum(err, 1.e-12)), -6., -1., self.colors))
+            if self.loop:
+                fields = [(0, row['Bx'], -.001, .001, self.diverging), (1, pressure, 0., 5.e-7, self.colors)]
+            else:
+                fields = [(0, row['rho'], 0., .65, self.colors), (1, pressure, 0., .18, self.colors)]
+        if not self.rotor:
+            err = row['h'] * np.abs(row['divB']) / 1.e-3 if self.loop else divergence(row)
+            fields.append((2, np.log10(np.maximum(err, 1.e-12)), -6., -1., self.colors))
         for i, data, low, high, cmap in fields:
             color = cmap.map(np.clip((data-low)/(high-low), 0., 1.))
-            self.arrays[i].set_data((xy + [363*i, 0]).astype('f'), size=size, edge_width=0., face_color=color)
-            self.foot[i].text = (f'log10 scale  −6 to −1   /   mean = {err.mean():.2e}' if i == 2
+            self.arrays[i].set_data((xy + self.offsets[i]).astype('f'), size=size, edge_width=0., face_color=color)
+            self.foot[i].text = (f'log10 scale  −6 to −1   /   mean = {err.mean():.2e}' if i == 2 and not self.rotor
                                  else f'Scale  {low:g} to {high:g}   /   peak = {data.max():.4g}')
         io.write_png(str(self.path / f'frame_{step:06d}.png'), self.canvas.render())
 

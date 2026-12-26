@@ -19,7 +19,7 @@ def advance(system, config):
                         priorStep=system.priorStep(config))
     system.accept(result)
     work.clock.evaluate(result.state.t)
-    if config.dim == 1 and not config.reflecting:
+    if config.hasFixed:
         launchFixed(system.state, system.rates, system.outputDue)
     work.clock.observe(work.density.status, work.density.neighbors.status)
 

@@ -25,8 +25,10 @@ from stepper import SPMHDGraph
 def build(config):
     state = sampleSPMHD(config)
     # This bounds cell width, not physical support. Any violation stops the run.
-    width = {'mstable': 4.5, 'morstang': 6., 'mshk1': 26., 'mshk3': 5., 'mshk7': 5.}
-    return initializeSPMHD(state, config, maxSupport=width[config.case]*config.psep)
+    width = {'mstable': 4.5, 'morstang': 6., 'mrotor': 4., 'jadvect': 4.5,
+             'mshk1': 26., 'mshk3': 5., 'mshk7': 5., 'mshk1-2d': 8.}
+    return initializeSPMHD(state, config, maxSupport=width[config.case]*config.psep,
+                           initialPressure=1. if config.case == 'mrotor' else None)
 
 
 def save(root, history, outputs, kinds, timing):
@@ -63,15 +65,15 @@ def run(exportRoot, case, *, cleanSigma=None, block=16, video=True, plot=True, p
     label = 'Warp CUDA' if cleanSigma is None else f'Warp CUDA   /   constrained σ={cleanSigma:g}'
     if plot:
         if config.dim == 2:
-            from nd21_2d_frames import Frames
-            frames = Frames(root, deck, label)
+            from nd21_2d_reference import makeFrames
+            frames = makeFrames(root, deck, label)
         else:
             from brio_wu_plot import BrioWuProfiles
             frames = BrioWuProfiles(root, {}, paper=True, tube=deck.name)
             frames.caseTitle = f'{label}   /   {deck.title}   /   N = {len(kinds)}'
-    if case == 'morstang':
+    if case in ('morstang', 'mrotor', 'jadvect', 'mshk1-2d'):
         from nd21_2d_viewer import Viewer
-        viewer = Viewer(root, config, label+' Orszag–Tang 128²')
+        viewer = Viewer(root, config, label+' / '+case, kinds=kinds)
     # The release writes at nonuniform step numbers. Use the runner's
     # watchdogs on accepted snapshots without polling a later queued step.
     scale = max(config.vxLeft, -config.vxRight, .1 if config.case == 'mstable' else 1.5)

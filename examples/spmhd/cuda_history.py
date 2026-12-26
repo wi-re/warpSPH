@@ -12,6 +12,8 @@ def fields(system, config):
     data = dict(x=s.positions[:, 0], m=s.masses, rho=s.densities, h=s.smoothingLengths,
                 u=s.internalEnergies, alpha=s.viscosity, alphaB=s.resistivity, omega=s.omega,
                 den=r.dudt, dalpha=r.dalphadt, dalphaB=r.dalphaBdt, drho=r.drhodt, dh=r.dhdt)
+    if config.iavlimu:
+        data.update(alphaU=s.conductivity, dalphaU=r.dalphaUdt)
     for i, axis in enumerate('xyz'):
         data['v'+axis] = s.velocities[:, i]
         data['B'+axis] = s.field[:, i]

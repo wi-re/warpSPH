@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from nd21_2d_frames import divergence, wavePhase
-from nd21_2d_reference import CASES, CLOCKS, GAMMA, HISTORY, PUBLIC, inputs, readDump
+from nd21_2d_reference import BRIO2D, CASES, CLOCKS, LOOP, PUBLIC, inputs, readDump, traceColumns
 from validate_nd21 import load
 
 
@@ -29,8 +29,8 @@ def waveError(row):
 
 
 def historyKeys(deck, active):
-    keys = HISTORY.copy()
-    if deck.wave:
+    keys = traceColumns(deck)
+    if deck.evolvesRatio:
         keys += [k+'OverRho' for k in FIELD]
     if active:
         keys.remove('psi')
@@ -53,17 +53,19 @@ def checkTrace(trace, dumps, deck, active=False):
         expected = (len(t),) if k in scalars else (len(t), n)
         if trace[k].shape != expected or trace[k].dtype != np.float64 or not np.isfinite(trace[k]).all():
             raise ValueError(f'Invalid FP64 history for {k}')
-        if k in (*STATE, 'phi', 'divB', 'dvx', 'dvy', 'dvz') and not np.array_equal(trace[k][steps], dumps[k]):
+        if k in (*STATE, 'alphaU', 'phi', 'divB', 'dvx', 'dvy', 'dvz') and not np.array_equal(trace[k][steps], dumps[k]):
             raise ValueError(f'Public and internal values differ for {k}')
-    if deck.wave:
+    if deck.evolvesRatio:
         for k in FIELD:
             if not np.array_equal(trace[k+'OverRho']*trace['rho'], trace[k]):
                 raise ValueError('Incorrect physical magnetic field')
     if (any(trace[k].min() <= 0. for k in ('rho', 'h', 'u', 'm'))
             or np.any(trace['m'] != trace['m'][0])
-            or not np.allclose((GAMMA-1.) * dumps['rho'] * dumps['u'], dumps['p'], atol=1.e-14, rtol=1.e-14)):
+            or not np.allclose((deck.gamma-1.) * dumps['rho'] * dumps['u'], dumps['p'], atol=1.e-14, rtol=1.e-14)):
         raise ValueError('Lost positivity, constant mass or EOS consistency')
     for j, key in enumerate(('x', 'y')):
+        if deck == BRIO2D and key == 'x':
+            continue
         if trace[key].min() < deck.bounds[0, j]-1.e-13 or trace[key].max() > deck.bounds[1, j]+1.e-13:
             raise ValueError(f'Particle outside periodic domain along {key}')
 
@@ -85,11 +87,11 @@ def budget(trace, dumps, deck, active):
     b2 = sum(trace[k]**2 for k in FIELD)
     magnetic = (.5*m*b2/rho).sum(axis=1)
     energy = (m*(u+.5*v2)).sum(axis=1) + magnetic
-    entropy = (m*np.log((GAMMA-1.)*u*rho**(1.-GAMMA))).sum(axis=1)
+    entropy = (m*np.log((deck.gamma-1.)*u*rho**(1.-deck.gamma))).sum(axis=1)
     momentum = np.stack([(m*trace[k]).sum(axis=1) for k in VELOCITY], axis=1)
     div = divergence(trace)
     mean = div.mean(axis=1)
-    results = dict(steps=len(t)-1, n=m.shape[1], minRho=float(rho.min()), minP=float(((GAMMA-1.)*rho*u).min()),
+    results = dict(steps=len(t)-1, n=m.shape[1], minRho=float(rho.min()), minP=float(((deck.gamma-1.)*rho*u).min()),
                    minU=float(u.min()), entropyChange=float(entropy[-1]-entropy[0]),
                    energyChange=float(energy[-1]/energy[0]-1.), peakEnergyChange=float(abs(energy/energy[0]-1.).max()),
                    magneticChange=float(magnetic[-1]/magnetic[0]-1.),
@@ -104,6 +106,12 @@ def budget(trace, dumps, deck, active):
                        dampingFraction=float(loss/energy[0]),
                        accountedEnergyChange=float((energy[-1]+cleaning[-1]+loss)/energy[0]-1),
                        cleaningBoundSmaller=int(np.count_nonzero(trace['dtClean'] < trace['dtCourant'])))
+    # dtForce and dtCourant are raw candidate limits. Keep the strict
+    # absolute clock test and report which restriction actually mattered.
+    if not active:
+        ratio = .25 * trace['dtForce'][1:] / (deck.courant * trace['dtCourant'][1:])
+        results['minForceToCourant'] = float(ratio.min())
+        results['forceBelowCourant'] = int(np.count_nonzero(ratio < 1.))
     profiles = []
     for step in dumps['step']:
         point = dict(time=float(t[step]), mean=float(mean[step]), peak=float(div[step].max()),
@@ -111,6 +119,15 @@ def budget(trace, dumps, deck, active):
         if deck.wave:
             point.update(waveError({k: trace[k][step] for k in ('time', 'x', 'y', *VELOCITY, *FIELD)}))
         profiles.append(point)
+    if deck == LOOP:
+        from nd21_loop_scores import loopProfiles
+        results['loopProfiles'] = loopProfiles(dumps, deck)
+    if deck == BRIO2D:
+        mobile = dumps['kind'][0] == 0
+        length = deck.bounds[1, 1] - deck.bounds[0, 1]
+        dy = dumps['y'][:, mobile] - dumps['y'][0, mobile]
+        dy -= np.rint(dy/length)*length
+        results['transverseRMS'] = np.sqrt(np.mean(dy**2, axis=1)).tolist()
     return dict(results, profiles=profiles)
 
 
@@ -118,6 +135,8 @@ def checkPublic(reference, deck):
     clean, diagnostic = reference/'release', reference/'diagnostic'
     public = load(clean/'dumps.npz')
     for folder in (clean, diagnostic):
+        if deck == BRIO2D and (folder/'mshk1.shk').read_bytes() != (folder/deck.path/'mshk1.shk').read_bytes():
+            raise ValueError('Changed shock tube states')
         name = deck.name+'.in'
         if (folder/name).read_text() != inputs((folder/deck.path/name).read_text(), deck):
             raise ValueError('Incorrect reference deck or control settings')
@@ -130,16 +149,25 @@ def checkPublic(reference, deck):
     return public
 
 
+def checkConfiguration(settings, deck):
+    from decks import configuration
+
+    expected = asdict(configuration(settings['case'], settings['cleanSigma']))
+    # Metadata written before mixed boundary support had only periodic planes.
+    candidate = dict(settings['config'])
+    candidate.setdefault('fixedX', False)
+    for key in ('xmin', 'xmax'):
+        candidate[key] = tuple(candidate[key])
+    if settings['deck'] != asdict(deck) or candidate != expected:
+        raise ValueError('Candidate does not match requested controls')
+
+
 def compare(reference, candidate):
     settings = json.loads((candidate/'case.json').read_text())
     case = settings['case']
     deck = CASES[case]
     active = settings['cleanSigma'] is not None
-    config = settings['config']
-    if (settings['deck'] != asdict(deck) or config['case'] != deck.name or config['psep'] != deck.psep
-            or config['idivbzero'] != deck.cleaning or config['endTime'] != deck.end
-            or config['courantFactor'] != deck.courant or config.get('cleanSigma') != settings['cleanSigma']):
-        raise ValueError('Candidate does not match requested controls')
+    checkConfiguration(settings, deck)
     a, outputs = load(candidate/'trace.npz'), load(candidate/'dumps.npz')
     checkTrace(a, outputs, deck, active)
     public = checkPublic(reference, deck)
@@ -148,6 +176,10 @@ def compare(reference, candidate):
     if a['x'].shape[1] != b['x'].shape[1]:
         raise ValueError('Particle counts differ')
     lengths = dict(zip(('x', 'y'), deck.bounds[1]-deck.bounds[0], strict=True))
+    if not np.array_equal(outputs['kind'], public['kind']):
+        raise ValueError('Candidate particle kinds differ from the reference')
+    if deck == BRIO2D:
+        lengths.pop('x')
     def compareRows(left, right, fields, select):
         return {k: metric(left[k][select], right[k][select], lengths.get(k)) for k in fields}
     fields = historyKeys(deck, False)
@@ -161,9 +193,10 @@ def compare(reference, candidate):
         if matched:
             trajectory = compareRows(a, b, fields+list(CLOCKS), slice(None))
             gates['clocks'] = max(trajectory[k]['peak'] for k in CLOCKS) < 1.e-10
-            gates['states'] = max(trajectory[k]['scaled'] for k in STATE) < 1.e-7
+            states = STATE + (['alphaU'] if deck == LOOP else [])
+            gates['states'] = max(trajectory[k]['scaled'] for k in states) < 1.e-7
             gates['statesAndRates'] = max(trajectory[k]['scaled'] for k in fields) < 1.e-7
-    physical = [k for k in (*STATE, 'p', 'divB') if k in outputs]
+    physical = [k for k in (*STATE, 'alphaU', 'p', 'divB') if k in outputs]
     snapshots = compareRows(outputs, public, physical, slice(None))
     return dict(case=case, cleanSigma=settings['cleanSigma'], gates=gates, startup=startup,
                 trajectory=trajectory, outputErrors=snapshots, warpSPH=budget(a, outputs, deck, active),
@@ -181,5 +214,5 @@ if __name__ == '__main__':
     (args.candidate/'comparison.json').write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
     for name, passed in result['gates'].items():
         print('PASS' if passed else 'FAIL', name)
-    print({k:v for k,v in result['warpSPH'].items() if k != 'profiles'})
+    print({k:v for k,v in result['warpSPH'].items() if k not in ('profiles', 'loopProfiles')})
     raise SystemExit(0 if all(result['gates'].values()) else 1)

@@ -112,7 +112,7 @@ def columns(shock):
     return TRACE if shock == BRIO else TRACE + EXTRA
 
 
-def instrument(path, shock, *, planar=False):
+def instrument(path, shock, *, planar=False, conductivity=False):
     # No assignment to a solver variable. Include only physical rows in
     # the trace. Ghost particles remain available in the original dumps.
     source = path.read_text()
@@ -146,6 +146,10 @@ end subroutine capture_nd21
         source = source.replace('subroutine capture_nd21\n use part', 'subroutine capture_nd21\n use derivB\n use part')
         source = source.replace('daldt(3,:n)', 'daldt(3,:n), &\n     x(2,:n), psi(:n), dpsidt(:n), divB(:n), '
                                 'gradpsi(1,:n), gradpsi(2,:n), gradpsi(3,:n)')
+    if conductivity:
+        if not planar:
+            raise ValueError('Conductivity tracing requires the planar history')
+        source = source.replace('gradpsi(3,:n)', 'gradpsi(3,:n), alpha(2,:n), daldt(2,:n)')
     path.write_text(source)
 
 
@@ -202,6 +206,11 @@ def build(root, archives, diagnostic, case):
 def run(root, shock, *, binary='1DSPMHD', timeout=60.):
     clock = time.perf_counter()
     env = dict(os.environ, GFORTRAN_UNBUFFERED_ALL='1')
+    if shock.name == 'mrotor':
+        # setup_rotor2D_mhd does not write disk vz. Fresh glibc mappings
+        # keep its untouched bytes reproducible across the two binaries.
+        env['MALLOC_MMAP_THRESHOLD_'] = '1'
+        (root/'environment.txt').write_text('MALLOC_MMAP_THRESHOLD_=1\n')
     with (root / 'solver.log').open('w') as log, subprocess.Popen(
         ['./' + binary, shock.name + '.in'], cwd=root, env=env, text=True, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

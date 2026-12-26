@@ -33,6 +33,7 @@ class SPMHDState(BaseParticleState):
     omega: torch.Tensor = copied(tags=('omega',))
     fixedParent: torch.Tensor | None = constant(default=None, tags=('fixed_parent',))
     reflected: torch.Tensor | None = ephemeral(default=None)
+    conductivity: torch.Tensor | None = integrated('dalphaUdt', default=None, tags=('conductivity',))
 
     def initializeNewState(self, *, borrowStageFields=False, **kwargs):
         if not borrowStageFields:
@@ -80,6 +81,7 @@ class SPMHDUpdate(BaseSystemUpdate):
     cleaningDamping: torch.Tensor
     rateReduction: torch.Tensor
     driftAcceleration: torch.Tensor | None = None
+    dalphaUdt: torch.Tensor | None = tagged(default=None, tags=('conductivity_derivative',))
 
     @classmethod
     def allocate(cls, state):
@@ -91,7 +93,8 @@ class SPMHDUpdate(BaseSystemUpdate):
                    dtCourant=row(rho.shape), dtForce=row(rho.shape), dtAV=row(rho.shape), dtClean=row(rho.shape),
                    divergence=row(rho.shape), cleaningGradient=torch.empty_like(v),
                    symmetricDivergence=row(rho.shape), cleaningDivergence=row(rho.shape),
-                   cleaningEnergy=row(rho.shape), cleaningDamping=row(rho.shape), rateReduction=row(2))
+                   cleaningEnergy=row(rho.shape), cleaningDamping=row(rho.shape), rateReduction=row(2),
+                   dalphaUdt=row(rho.shape) if getattr(state, 'conductivity', None) is not None else None)
 
 
 # Irrelevant to the retained derivative: scratch used by the rate operator and
@@ -116,12 +119,13 @@ class SPMHDSystem(BaseSystem):
     workspace: 'SPMHDWorkspace | None' = None
 
     schemeConfig: 'SPMHDConfig | None' = None
+    ghostViscosity: torch.Tensor | None = None
 
     def priorStep(self, config):
         """Reuse the release endpoint rates with the accepted drift velocity."""
         velocity = self.state.velocities[:, :config.dim]
         acceleration = self.rates.dvdt[:, :config.dim]
-        if config.dim == 1 and not config.reflecting:
+        if config.hasFixed:
             velocity, acceleration = fixedDrift(self.state, velocity, acceleration)
         return StageResult(update=replace(self.rates, dxdt=velocity, driftAcceleration=acceleration))
 
@@ -144,6 +148,9 @@ class SPMHDSystem(BaseSystem):
         if config.iavlim:
             update_component(self, update, spec, 'viscosity', 'viscosity_derivative')
             self.state.viscosity.clamp_max_(1.)
+        if config.iavlimu:
+            update_component(self, update, spec, 'conductivity', 'conductivity_derivative')
+            self.state.conductivity.clamp_max_(1.)
         if config.iavlimB:
             update_component(self, update, spec, 'resistivity', 'resistivity_derivative')
             self.state.resistivity.clamp_max_(1.)
@@ -159,6 +166,10 @@ class SPMHDSystem(BaseSystem):
         self.apply_velocity_update(initialSystem.rates, prediction)
         self.apply_quantity_update(initialSystem.rates, prediction)
         source = initialSystem.state
+        if schemeConfig.fixedX:
+            # Preserve the coefficient that Fortran's periodic ghost receives
+            # before the direct fixed particles copy their predicted parents.
+            self.ghostViscosity = source.viscosity
         # The resident solver writes every support at the start of the sweep.
         # Preserve input rho and Omega for any rows that a failed sweep never reaches.
         if self.state.supports is None:
@@ -169,7 +180,7 @@ class SPMHDSystem(BaseSystem):
             self.state.positions = periodicPositions(self.state, self.domain)
         elif schemeConfig.reflecting:
             self.state.reflected = reflectState(self.state, self.domain)
-        else:
+        if schemeConfig.hasFixed:
             # launchFixed copies mass into stage boundary rows as well.
             if self.state.masses is source.masses:
                 self.state.masses = source.masses.clone()
@@ -184,17 +195,16 @@ class SPMHDSystem(BaseSystem):
         self.state.positions = stage.positions
         if schemeConfig.ihvar == 3:
             self.state.smoothingLengths = stage.smoothingLengths
-        if schemeConfig.dim == 1:
-            if schemeConfig.reflecting:
-                # At a crossing the release replaces the saved initial normal
-                # velocity with the reflected Euler prediction.
-                seedChange = stage.velocities[:, 0] - initialState.state.velocities[:, 0]
-                self.state.velocities[:, 0].add_(torch.where(stage.reflected, seedChange, 0.))
-                crossed = reflectState(self.state, self.domain)
-                updateValues[-1].dvdt[:, 0].masked_fill_(crossed, 0.)
-            else:
-                holdFixed(self.state, initialState.state, density=True)
-        if schemeConfig.ihvar == 2 or (schemeConfig.dim == 1 and not schemeConfig.reflecting):
+        if schemeConfig.reflecting:
+            # At a crossing the release replaces the saved initial normal
+            # velocity with the reflected Euler prediction.
+            seedChange = stage.velocities[:, 0] - initialState.state.velocities[:, 0]
+            self.state.velocities[:, 0].add_(torch.where(stage.reflected, seedChange, 0.))
+            crossed = reflectState(self.state, self.domain)
+            updateValues[-1].dvdt[:, 0].masked_fill_(crossed, 0.)
+        elif schemeConfig.hasFixed:
+            holdFixed(self.state, initialState.state, density=True)
+        if schemeConfig.ihvar == 2 or schemeConfig.hasFixed:
             self.state.supports = schemeConfig.radius * self.state.smoothingLengths
         return BaseIntegrationSystem.finalize(self, initialState, dt, returnValues,
                                               updateValues, weights, schemeConfig=schemeConfig, **kwargs)
@@ -209,6 +219,8 @@ class SPMHDSystem(BaseSystem):
         if copies:
             destinations, sources = zip(*copies, strict=True)
             torch._foreach_copy_(destinations, sources)
-        torch._foreach_copy_([getattr(self.rates, key) for key in _RETAINED_RATES],
-                             [getattr(rates, key) for key in _RETAINED_RATES])
+        retained = [(getattr(self.rates, key), getattr(rates, key)) for key in _RETAINED_RATES
+                    if getattr(self.rates, key) is not None]
+        destinations, sources = zip(*retained, strict=True)
+        torch._foreach_copy_(destinations, sources)
         return self

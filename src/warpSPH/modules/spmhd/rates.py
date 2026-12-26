@@ -32,6 +32,9 @@ class RateParameters:
     alphaB: scalar_t
     decay: scalar_t
     compression: scalar_t
+    thermalFloor: scalar_t
+    fixedPeriodicGhosts: wp.bool
+    conductivitySwitch: wp.bool
     resistivitySwitch: wp.bool
     nativeRatio: wp.bool
     force: int
@@ -65,10 +68,11 @@ def _physicalGradient(
 
 @wp.func
 def _pairSums(
-    i: int, positions: Any, velocity: wp.array(dtype=vec3), field: wp.array(dtype=vec3),
+    i: int, positions: Any, kinds: wp.array(dtype=wp.int32),
+    velocity: wp.array(dtype=vec3), field: wp.array(dtype=vec3),
     mass: wp.array(dtype=scalar_t), density: wp.array(dtype=scalar_t), smoothingLength: wp.array(dtype=scalar_t),
     omega: wp.array(dtype=scalar_t), thermal: wp.array(dtype=scalar_t), viscosity: wp.array(dtype=scalar_t),
-    resistivity: wp.array(dtype=scalar_t), cleaning: wp.array(dtype=scalar_t),
+    ghostViscosity: wp.array(dtype=scalar_t), conductivity: wp.array(dtype=scalar_t), resistivity: wp.array(dtype=scalar_t), cleaning: wp.array(dtype=scalar_t),
     neighbors: adjacencyData, domain: domainData, table: KernelTable, params: RateParameters,
     stressOffset: scalar_t,
 ):
@@ -92,6 +96,9 @@ def _pairSums(
     if params.constrainedCleaning:
         psiI = wp.sqrt(wave2I) * psiI
     alphaI = viscosity[i]
+    alphaUI = params.alphaU
+    if params.conductivitySwitch:
+        alphaUI = conductivity[i]
     alphaBI = resistivity[i]
     resistivityEnabled = params.resistivitySwitch or params.alphaB != zero
     gasOverRho2I = pressureI * inverseSquareI
@@ -100,6 +107,7 @@ def _pairSums(
     acceleration = vec3()
     induction = vec3()
     heating = zero
+    thermalLaplacian = zero
     divergence = zero
     difference = zero
     symmetric = zero
@@ -109,6 +117,10 @@ def _pairSums(
     av = params.unconstrainedAV
     signalMax = zero
 
+    periodicAxis = domain.dim - 1
+    halfPeriod = zero
+    if params.fixedPeriodicGhosts:
+        halfPeriod = half * (domain.domainMax[periodicAxis] - domain.domainMin[periodicAxis])
     start = neighbors.neighborOffsets[i]
     for k in range(neighbors.numNeighbors[i]):
         slot = neighbors.neighborList[start + offset_t(k)]
@@ -147,14 +159,22 @@ def _pairSums(
             gradJ = _physicalGradient(q2j, inverseHj, one / omega[j], domain.dim, table)
             gradMean = half * (gradI + gradJ)
             inverseDensityMean = half * (inverseRhoI + inverseRhoJ)
-            alpha = half * (alphaI + viscosity[j])
+            alphaJ = viscosity[j]
+            if params.fixedPeriodicGhosts and kinds[j] != 0:
+                if wp.abs(positions[i][periodicAxis] - positions[j][periodicAxis]) > halfPeriod:
+                    alphaJ = ghostViscosity[j]
+            alpha = half * (alphaI + alphaJ)
             alphaB = params.alphaB
             if params.resistivitySwitch:
                 alphaB = half * (alphaBI + resistivity[j])
             massJ = mass[j]
+            alphaU = params.alphaU
+            if params.conductivitySwitch:
+                alphaU = half * (alphaUI + conductivity[j])
+                thermalLaplacian += (massJ * inverseRhoJ) * (uiMinusUj / d) * gradI
             viscousForce, dissipativeInduction, heat = pairDissipation(
                 jumpB, normal, massJ, rhoi, approach, projectedJumpV, pressureI - pressureJ, uiMinusUj,
-                viscousSpeed, magneticSpeed, inverseDensityMean, gradMean, alpha, params.alphaU, alphaB, resistivityEnabled)
+                viscousSpeed, magneticSpeed, inverseDensityMean, gradMean, alpha, alphaU, alphaB, resistivityEnabled)
             tensile = weightedPerSideGradient(
                 projectionI * inverseSquareI, projectionJ * inverseSquareJ, gradI, gradJ)
             gasForce, magneticForce = pressureAndMagneticForce(
@@ -179,12 +199,12 @@ def _pairSums(
             if courantSpeed > scalar_t(1.e-10):
                 inverseSignal = one / courantSpeed
                 courant = wp.min(courant, wp.min(hi * inverseSignal, hj * inverseSignal))
-            avSignal = wp.max(wp.max(alpha, params.alphaU), alphaB) * viscousSpeed
+            avSignal = wp.max(wp.max(alpha, alphaU), alphaB) * viscousSpeed
             if avSignal > scalar_t(1.e-10):
                 av = wp.min(av, wp.min(hi / avSignal, hj / avSignal))
             signalMax = wp.max(signalMax, courantSpeed)
 
-    return (acceleration, induction, heating, divergence, difference, symmetric, curl, cleaningGradient,
+    return (acceleration, induction, heating, thermalLaplacian, divergence, difference, symmetric, curl, cleaningGradient,
             courant, av, signalMax, biOverRho, wave2I, gasOverRho2I)
 
 
@@ -211,12 +231,14 @@ def _gatherRates(
     positions: Any, kinds: wp.array(dtype=wp.int32),
     velocity: wp.array(dtype=vec3), field: wp.array(dtype=vec3), mass: wp.array(dtype=scalar_t),
     density: wp.array(dtype=scalar_t), smoothingLength: wp.array(dtype=scalar_t), omega: wp.array(dtype=scalar_t),
-    thermal: wp.array(dtype=scalar_t), viscosity: wp.array(dtype=scalar_t), resistivity: wp.array(dtype=scalar_t),
+    thermal: wp.array(dtype=scalar_t), viscosity: wp.array(dtype=scalar_t),
+    ghostViscosity: wp.array(dtype=scalar_t), conductivity: wp.array(dtype=scalar_t), resistivity: wp.array(dtype=scalar_t),
     cleaning: wp.array(dtype=scalar_t),
     neighbors: adjacencyData, domain: domainData, table: KernelTable, params: RateParameters,
     densityRate: wp.array(dtype=scalar_t), reduction: wp.array(dtype=scalar_t),
     positionRate: Any, velocityRate: wp.array(dtype=vec3), fieldRate: wp.array(dtype=vec3),
     thermalRate: wp.array(dtype=scalar_t), viscosityRate: wp.array(dtype=scalar_t),
+    conductivityRate: wp.array(dtype=scalar_t),
     resistivityRate: wp.array(dtype=scalar_t), cleaningRate: wp.array(dtype=scalar_t),
     courantLimit: wp.array(dtype=scalar_t), forceLimit: wp.array(dtype=scalar_t),
     avLimit: wp.array(dtype=scalar_t), cleaningLimit: wp.array(dtype=scalar_t),
@@ -232,9 +254,10 @@ def _gatherRates(
     stressOffset = zero
     if params.force == 2:
         stressOffset = reduction[1]
-    dv, db, heating, divergence, difference, symmetric, curl, gradPsi, dtCourant, dtAV, signalMax, biOverRho, wave2, gasOverRho2 = _pairSums(
-        i, positions, velocity, field, mass, density, smoothingLength, omega, thermal, viscosity, resistivity,
-        cleaning, neighbors, domain, table, params, stressOffset)
+    (dv, db, heating, thermalLaplacian, divergence, difference, symmetric, curl, gradPsi,
+     dtCourant, dtAV, signalMax, biOverRho, wave2, gasOverRho2) = _pairSums(
+        i, positions, kinds, velocity, field, mass, density, smoothingLength, omega, thermal, viscosity,
+        ghostViscosity, conductivity, resistivity, cleaning, neighbors, domain, table, params, stressOffset)
     if params.legacyCleaning:
         wp.atomic_max(reduction, 0, signalMax)
 
@@ -254,6 +277,12 @@ def _gatherRates(
     alpha = viscosity[i]
     compression = wp.max(drho * inverseRho, zero) * (scalar_t(2.) - alpha)
     dalpha = (params.alphaMin - alpha) * decay + params.compression * compression
+    dalphaU = zero
+    if params.conductivitySwitch:
+        sourceU = zero
+        if thermal[i] > params.thermalFloor:
+            sourceU = (h * wp.abs(thermalLaplacian)) / wp.sqrt(thermal[i])
+        dalphaU = (params.alphaU - conductivity[i]) * decay + sourceU
     dalphaB = zero
     if params.resistivitySwitch:
         current = curl * inverseRho
@@ -296,6 +325,7 @@ def _gatherRates(
         db = vec3()
         du = zero
         dalpha = zero
+        dalphaU = zero
         dalphaB = zero
         dphi = zero
 
@@ -304,6 +334,8 @@ def _gatherRates(
     fieldRate[i] = db
     thermalRate[i] = du
     viscosityRate[i] = dalpha
+    if params.conductivitySwitch:
+        conductivityRate[i] = dalphaU
     resistivityRate[i] = dalphaB
     cleaningRate[i] = dphi
     courantLimit[i] = dtCourant
@@ -342,6 +374,8 @@ def _parameters(config):
     params.alphaB = config.alphaBMin
     params.decay = config.avdecayconst
     params.compression = math.log(4.) / math.log((config.gamma + 1.) / (config.gamma - 1.))
+    params.thermalFloor = torch.finfo(get_torch_precision()).eps
+    params.conductivitySwitch = config.iavlimu == 1
     params.resistivitySwitch = config.iavlimB == 2
     params.nativeRatio = config.imhd == 1
     params.force = config.imagforce
@@ -352,7 +386,7 @@ def _parameters(config):
     return params
 
 
-def launchRates(state, config, adjacency, out, *, rowCount=None):
+def launchRates(state, config, adjacency, out, *, rowCount=None, ghostViscosity=None):
     """Write a full derivative evaluation into graph-stable particle buffers.
 
     Density has already supplied drhodt and dhdt. Magnetic derivatives match
@@ -367,11 +401,14 @@ def launchRates(state, config, adjacency, out, *, rowCount=None):
     mass, rho, h = view(state.masses), view(state.densities), view(state.smoothingLengths)
     omega, thermal = view(state.omega), view(state.internalEnergies)
     alpha, alphaB, cleaning = view(state.viscosity), view(state.resistivity), view(state.cleaning)
+    alphaU, dalphaU = (view(state.conductivity), view(out.dalphaUdt)) if config.iavlimu else (None, None)
     kinds = view(state.kinds)
     divB, dphi = view(out.divergence), view(out.dphidt)
 
     reduction = view(out.rateReduction)
     parameters = _parameters(config)
+    parameters.fixedPeriodicGhosts = config.fixedX and ghostViscosity is not None
+    ghostAlpha = view(ghostViscosity) if parameters.fixedPeriodicGhosts else alpha
     if config.imagforce == 2 or config.idivbzero == 2:
         wp.launch(_resetReduction, dim=1, inputs=[reduction, scalar_t(config.backgroundBx)],
                   device=device, stream=stream)
@@ -380,9 +417,9 @@ def launchRates(state, config, adjacency, out, *, rowCount=None):
                   device=device, stream=stream)
     wp.launch(_gatherRates, dim=count,
               inputs=[view(state.positions), kinds, velocity, field, mass, rho, h, omega, thermal, alpha,
-                      alphaB, cleaning, adjacency.adjacency, adjacency.domain, adjacency.table, parameters,
+                      ghostAlpha, alphaU, alphaB, cleaning, adjacency.adjacency, adjacency.domain, adjacency.table, parameters,
                       view(out.drhodt), reduction, view(out.dxdt), view(out.dvdt), view(out.dbdt),
-                      view(out.dudt), view(out.dalphadt), view(out.dalphaBdt), dphi, view(out.dtCourant),
+                      view(out.dudt), view(out.dalphadt), dalphaU, view(out.dalphaBdt), dphi, view(out.dtCourant),
                       view(out.dtForce), view(out.dtAV), view(out.dtClean), divB, view(out.cleaningDivergence),
                       view(out.symmetricDivergence), view(out.cleaningGradient), view(out.cleaningEnergy),
                       view(out.cleaningDamping)],

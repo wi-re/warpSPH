@@ -7,6 +7,7 @@ import warp as wp
 from warpSPHCore import DomainDescription
 from warpSPHCore.type_config import get_torch_precision
 
+from ..modules.eos.idealGas import idealGasEOS
 from ..modules.spmhd.boundaries import launchFixed
 from ..modules.spmhd.density import SPMHDDensity
 from ..schemes.experimental.spmhd import evaluateSPMHD, prepareSPMHD
@@ -33,22 +34,38 @@ def _validate(state, config):
         value = getattr(state, name)
         if value.shape != (n, width) or value.device != device or value.dtype != dtype or not value.is_contiguous():
             raise ValueError(f'{name} must be contiguous {dtype} on {device}, shape {(n, width)}')
-    for name in ('supports', 'masses', 'densities', 'internalEnergies', 'viscosity', 'resistivity',
-                 'cleaning', 'smoothingLengths', 'omega', 'kinds', 'fixedParent'):
+    names = ('supports', 'masses', 'densities', 'internalEnergies', 'viscosity', 'resistivity',
+             'cleaning', 'smoothingLengths', 'omega', 'kinds', 'fixedParent')
+    if config.iavlimu:
+        names += ('conductivity',)
+    for name in names:
         value = getattr(state, name)
         expectedType = torch.int32 if name in ('kinds', 'fixedParent') else dtype
         if value.shape != (n,) or value.device != device or value.dtype != expectedType or not value.is_contiguous():
             raise ValueError(f'{name} must be contiguous {expectedType} on {device}, shape {(n,)}')
 
 
-def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128):
+def _initializeRates(system, config):
+    # The release calls derivs at the end of primitive2conservative.
+    state, density = system.state, system.workspace.density
+    prepareSPMHD(system, config, system.rates)
+    primitiveStatus = density.saveStatus()
+    if config.imhd == 1:
+        state.field.div_(state.densities[:, None])
+    evaluateSPMHD(system, config, system.rates)
+    density.includeStatus(primitiveStatus)
+
+
+def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, initialPressure=None):
     """Convert primitive input B and evaluate the initial release rates."""
     if state.fixedParent is None:
         state.fixedParent = torch.full_like(state.kinds, -1)
+    if config.iavlimu and state.conductivity is None:
+        state.conductivity = torch.full_like(state.internalEnergies, config.alphaUMin)
     _validate(state, config)
     x = state.positions
     domain = DomainDescription(x.new_tensor(config.xmin), x.new_tensor(config.xmax),
-                               x.new_full((config.dim,), config.dim == 2, dtype=torch.bool), config.dim)
+                               x.new_tensor(config.periodic, dtype=torch.bool), config.dim)
     def intFlag(value=0):
         return x.new_full((1,), value, dtype=torch.int32)
 
@@ -66,16 +83,23 @@ def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128):
         system.workspace = SPMHDWorkspace(SPMHDUpdate.allocate(state), density, clock)
         system.adjacency = density.neighbors.adjacency
 
-        # The release first enters primitive2conservative, then evaluates
-        # derivs before writing step zero. The first clock advance uses dt=0.
-        prepareSPMHD(system, config, system.rates)
-        primitiveStatus = density.saveStatus()
-        if config.imhd == 1:
-            state.field.div_(state.densities[:, None])
-        evaluateSPMHD(system, config, system.rates)
-        if config.dim == 1 and not config.reflecting:
+        if initialPressure is not None:
+            # setup_rotor2D_mhd performs a full conversion before resetting
+            # the thermal energy. The ordinary startup repeats that conversion.
+            _initializeRates(system, config)
+            setupStatus = density.saveStatus()
+            rho = state.densities
+            if config.imhd == 1:
+                state.field.mul_(rho[:, None])
+            _, energy, _, _ = idealGasEOS(None, None, torch.full_like(rho, initialPressure), rho, config.gamma)
+            state.internalEnergies.copy_(energy)
+            state.smoothingLengths.copy_(config.hfact * (state.masses/rho)**(1./config.dim))
+            state.supports.copy_(config.radius * state.smoothingLengths)
+        _initializeRates(system, config)
+        if initialPressure is not None:
+            density.includeStatus(setupStatus)
+        if config.hasFixed:
             launchFixed(state, system.rates)
-        density.includeStatus(primitiveStatus)
         clock.evaluate()
         clock.observe(density.status, density.neighbors.status)
     return system

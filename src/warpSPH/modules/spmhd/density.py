@@ -117,7 +117,7 @@ class SPMHDDensity(ResidentMonaghan):
         neighbors = SPMHDNeighbors(state, config, maxSupport=maxSupport,
                                    neighborsPerParticle=neighborsPerParticle)
         super().__init__(neighbors, config.radius, config.maxdensits,
-                         fixed=config.dim == 1 and not config.reflecting)
+                         fixed=config.hasFixed)
 
     def auxiliaryFields(self, state):
         return warpView(state.velocities, _vec3), warpView(state.cleaning)

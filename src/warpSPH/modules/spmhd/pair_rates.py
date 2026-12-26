@@ -72,8 +72,10 @@ def pressureAndMagneticForce(
         stressI = biOverRho * wp.dot(biOverRho, normal)
         stressJ = bjOverRho * wp.dot(bjOverRho, normal)
         if force == 2:
-            stressI[0] -= (stressOffset * normal[0]) * (inverseRhoI * inverseRhoI)
-            stressJ[0] -= (stressOffset * normal[0]) * (inverseRhoJ * inverseRhoJ)
+            # Subtract the isotropic offset along the full separation vector.
+            correction = stressOffset * normal
+            stressI -= correction * (inverseRhoI * inverseRhoI)
+            stressJ -= correction * (inverseRhoJ * inverseRhoJ)
         anisotropic = stressI * gradientI + stressJ * gradientJ
     isotropic = -((massJ * gasPressure) * normal)
     magnetic = massJ * (anisotropic - magneticPressure * normal)

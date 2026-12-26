@@ -47,6 +47,8 @@ def _pair(device, config):
         viscosity=array([0.12, 0.27]), resistivity=array([0.08, 0.20]), cleaning=array([0.08, -0.17]),
         kinds=torch.zeros(2, dtype=torch.int32, device=device),
     )
+    if config.iavlimu:
+        state.conductivity = array([0.4, 0.7])
     csr = adjacencyData()
     csr.neighborList = wp.array([1, 0], dtype=index_t, device=device)
     csr.neighborOffsets = wp.array([0, 1], dtype=offset_t, device=device)
@@ -91,6 +93,8 @@ def _magnetic(state, config):
 @pytest.mark.parametrize('config', [
     _config(imhd=1, ikernel=3, alphaUMin=0., alphaBMin=0.),
     _config(imhd=11, alphaUMin=1., alphaBMin=.1),
+    _config(imhd=11, iavlimu=1, alphaUMin=0., alphaBMin=0.),
+    _config(imagforce=2, backgroundBx=.75),
     _config(1, imagforce=5, iavlimB=2),
     _config(1, imhd=1, imagforce=2, backgroundBx=1.410474, alphaBMin=.75),
 ])
@@ -141,14 +145,15 @@ def test_pair_rates_match_force_induction_and_dissipation(device, config):
                   physicalRate + b*(result.drhodt/rho)[:, None])
     _assert(result.dbdt, nativeRate)
 
-    conductive = config.alphaUMin * ((p[0]-p[1]).abs()*reciprocalMean).sqrt() * meanGradient * reciprocalMean
+    alphaU = state.conductivity.mean() if config.iavlimu else config.alphaUMin
+    conductive = alphaU * ((p[0]-p[1]).abs()*reciprocalMean).sqrt() * meanGradient * reciprocalMean
     irreversible = -.5 * (viscosity*approach + resistivity*jumpB.square().sum())
     _assert(result.dudt, p/rho.square() * result.drhodt +
             m.flip(0) * (irreversible + conductive*(u[0]-u[1])*signs))
     _assert(result.dtCourant, (h.min()/courantSpeed).expand_as(h))
     _assert(result.dtForce, (h/result.dvdt.norm(dim=1)).sqrt())
     avCoefficient = torch.maximum(alpha, torch.as_tensor(alphaB, dtype=alpha.dtype, device=device))
-    avCoefficient = avCoefficient.clamp_min(config.alphaUMin)
+    avCoefficient = avCoefficient.clamp_min(alphaU)
     _assert(result.dtAV, (h.min()/(avCoefficient*viscSpeed)).expand_as(h))
     _assert(result.divergence, -m.flip(0)/rho * (jumpB @ n) * meanGradient)
     _assert(result.cleaningDivergence, -m.flip(0)/rho * (jumpB @ n) * gradient)
@@ -157,6 +162,12 @@ def test_pair_rates_match_force_induction_and_dissipation(device, config):
     compression = math.log(4.)/math.log((config.gamma+1.)/(config.gamma-1.))
     _assert(result.dalphadt, (config.alphaMin-state.viscosity)*decay +
             compression*(result.drhodt/rho).clamp_min(0.)*(2.-state.viscosity))
+    if config.iavlimu:
+        distance = (state.positions[0]-state.positions[1]).norm()
+        laplacian = (m/rho).flip(0) * (u - u.flip(0)) * gradient / distance
+        _assert(result.dalphaUdt, (config.alphaUMin-state.conductivity)*decay + h*laplacian.abs()/u.sqrt())
+    else:
+        assert result.dalphaUdt is None
     if config.iavlimB:
         curl = m.flip(0)[:, None]/rho[:, None] * torch.linalg.cross(jumpB, n) * meanGradient
         source = torch.maximum(curl.norm(dim=1), 10.*result.divergence.abs())/rho.sqrt()

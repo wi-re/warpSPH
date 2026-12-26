@@ -146,7 +146,9 @@ def _pack1D(x: wp.array2d(dtype=scalar_t), position: wp.array2d(dtype=scalar_t),
 @wp.kernel
 def _packPeriodic(x: wp.array2d(dtype=scalar_t), position: wp.array2d(dtype=scalar_t), domain: domainData):
     i, d = wp.tid()
-    position[i, d] = project_mod(x[i, d], domain.domainMin[d], domain.domainMax[d])
+    position[i, d] = x[i, d]
+    if domain.periodicity[d]:
+        position[i, d] = project_mod(x[i, d], domain.domainMin[d], domain.domainMax[d])
 
 
 @wp.func
@@ -192,17 +194,16 @@ def _collect(
         if image == 2 and xi[0] > gridDomain.domainMax[0] + maxSupport:
             continue
         stencil = offsets
-        if gridDomain.periodicity[0]:
-            extendX = _needsExtraCell(xi[0], gridDomain.domainMin[0], gridDomain.domainMax[0],
-                                      cellWidth[0], cells[0], maxSupport)
-            extendY = _needsExtraCell(xi[1], gridDomain.domainMin[1], gridDomain.domainMax[1],
-                                      cellWidth[0], cells[1], maxSupport)
-            if extendX and extendY:
-                stencil = xySeam
-            elif extendX:
-                stencil = xSeam
-            elif extendY:
-                stencil = ySeam
+        extendX = gridDomain.periodicity[0] and _needsExtraCell(
+            xi[0], gridDomain.domainMin[0], gridDomain.domainMax[0], cellWidth[0], cells[0], maxSupport)
+        extendY = gridDomain.periodicity[1] and _needsExtraCell(
+            xi[1], gridDomain.domainMin[1], gridDomain.domainMax[1], cellWidth[0], cells[1], maxSupport)
+        if extendX and extendY:
+            stencil = xySeam
+        elif extendX:
+            stencil = xSeam
+        elif extendY:
+            stencil = ySeam
         for o in range(stencil.shape[0]):
             begin, countInCell = checkOffset(i, query, cells, 2, o, stencil, hashTable, cellTable,
                                              gridDomain.periodicity, gridDomain.domainMin, gridDomain.domainMax,
@@ -249,13 +250,13 @@ class SPMHDNeighbors:
             raise ValueError('Invalid fixed neighbor capacity')
         if not isfinite(self.maxSupport) or self.maxSupport <= 0.:
             raise ValueError('Need a finite positive SPMHD support bound')
-        if self.dim == 2 and any(self.maxSupport >= 0.5 * (hi - lo) for lo, hi in zip(config.xmin, config.xmax)):
+        if any(periodic and self.maxSupport >= 0.5*(hi-lo)
+               for lo, hi, periodic in zip(config.xmin, config.xmax, config.periodic, strict=True)):
             raise ValueError('SPMHD minimum-image support must fit inside half the shortest period')
         if self.reflecting and self.maxSupport >= config.xmax[0] - config.xmin[0]:
             raise ValueError('SPMHD reflecting support must fit inside the tube length')
 
-        periodic = (self.dim == 2,) * self.dim
-        self.domain = _domain(config.xmin, config.xmax, periodic, self.device)
+        self.domain = _domain(config.xmin, config.xmax, config.periodic, self.device)
         gridDomain = self.domain
         if self.dim == 1:
             # Core's resident 2D grid indexes one nonperiodic dummy cell in y.

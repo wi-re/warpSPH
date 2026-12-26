@@ -18,10 +18,11 @@ def evaluateSPMHD(system, schemeConfig, rates, config=None):
     density = system.workspace.density
     with record_function('[warpSPH] - [SPMHD] stage preparation'):
         prepareSPMHD(system, schemeConfig, rates, config)
-        if schemeConfig.dim == 1 and not schemeConfig.reflecting:
+        if schemeConfig.hasFixed:
             launchFixed(state)
     with record_function('[warpSPH] - [SPMHD] particle rates'):
-        launchRates(state, schemeConfig, density.neighbors, rates)
+        launchRates(state, schemeConfig, density.neighbors, rates,
+                    ghostViscosity=system.ghostViscosity)
     return rates, system.adjacency, state
 
 
