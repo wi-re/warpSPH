@@ -12,7 +12,7 @@ from warpSPH.cases.compressibleWalls.bowShock import bowShockCase, bowShockState
 from warpSPH.cases.compressibleWalls.sedovWalls import sedovWallsCase
 from warpSPH.cases.compressibleWalls.sodCylinder import sodCylinderCase
 from warpSPH.rigidBody import BodyLoadChannel
-from warpSPH.runner import CaseSpec, buildArgumentParser, prepareContext, specFromArgs
+from warpSPH.runner import CaseSpec, buildArgumentParser, prepareContext, run, specFromArgs
 from warpSPH.runner.runner import _acceptStepDecisions
 from warpSPH.utils.stepDecisions import collectStepDecisions
 
@@ -29,13 +29,17 @@ def _planar(runtime, case, wall_representation, **overrides):
     return ctx, case.buildSystem(ctx)
 
 
-def _sod_wedge(runtime, wall_representation, *flags):
+def _sod_spec(runtime, wall_representation, *flags):
     case = sodCylinderCase
     parser = buildArgumentParser(case.description, case.params, case.defaults, case.parameterDefinitions)
     args = parser.parse_args(['--device', str(runtime.device), '--precision', runtime.precision,
                               '--wallRepresentation', wall_representation, '--obstacleShape', 'polygon', *flags])
-    spec = specFromArgs(args, case.params, case.defaults, case=case)
-    ctx = prepareContext(case, spec)
+    return specFromArgs(args, case.params, case.defaults, case=case)
+
+
+def _sod_wedge(runtime, wall_representation, *flags):
+    case = sodCylinderCase
+    ctx = prepareContext(case, _sod_spec(runtime, wall_representation, *flags))
     system = case.buildSystem(ctx)
     if ctx.scheme.name == 'PESPH':
         from warpSPH.modules.pesph.initialization import initializePESPHState
@@ -105,16 +109,40 @@ def test_sod_wedge_resolves_each_pressure_reaction_and_balances_gas_momentum(run
     assert (momentum_rate + reaction).norm() <= 512 * eps * load_scale
 
 
-@pytest.mark.parametrize('vertices', [
+@pytest.fixture(params=[
     [[-1, 0], [1, 1], [1, -1]],
     [[-1, 0], [1, -1], [0, 0], [1, 1]],
 ], ids=['clockwise', 'concave'])
-def test_sod_wedge_rejects_unsupported_polygon_at_live_use(runtime, tmp_path, vertices):
+def unsupported_polygon(tmp_path, request):
     config = tmp_path / 'obstacle.json'
-    config.write_text(json.dumps({'params': {'obstacleVertices': vertices}}))
-    ctx, system = _sod_wedge(runtime, 'reflected', '--config', str(config))
+    config.write_text(json.dumps({'params': {'obstacleVertices': request.param}}))
+    return str(config)
+
+
+@pytest.mark.parametrize('scheme', ['CRKSPH', 'MFM', 'MFV'])
+def test_sod_wedge_rejects_unsupported_polygon_at_setup(runtime, unsupported_polygon, scheme):
+    spec = _sod_spec(runtime, 'reflected', '--scheme', scheme, '--config', unsupported_polygon)
+    with pytest.raises(ValueError, match='Invalid boundary search input'):
+        run(sodCylinderCase, spec.merged(nSteps=0))
+
+
+def test_sod_wedge_rejects_unsupported_polygon_at_live_use(runtime, unsupported_polygon):
+    ctx, system = _sod_wedge(runtime, 'reflected', '--config', unsupported_polygon)
     with pytest.raises(ValueError, match='Invalid boundary search input'):
         _attempt_wedge_step(ctx, system)
+
+
+def test_sod_wedge_rejects_unsupported_restored_pose_at_setup(runtime, tmp_path):
+    from warpSPH.io.export import exportSimulationSystem
+
+    ctx, system = _sod_wedge(runtime, 'reflected')
+    # The case starts with a valid wedge. The checkpoint moves it through
+    # the top of the box, so validation must use the restored pose.
+    system.state.bodyPoses[1, 1] = 0.25 * ctx.spec.L
+    exportSimulationSystem(str(tmp_path), 'restored', ctx.scheme, system)
+    checkpoint = tmp_path / 'trajectory' / 'restored.h5'
+    with pytest.raises(ValueError, match='Invalid boundary search input'):
+        run(sodCylinderCase, ctx.spec.merged(nSteps=0, resumeFrom=str(checkpoint)))
 
 
 @pytest.mark.parametrize('case', [bowShockCase, sedovWallsCase], ids=lambda case: case.name)

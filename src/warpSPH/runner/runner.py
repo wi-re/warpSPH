@@ -515,16 +515,22 @@ def _requireElementBodies(ctx, system):
 def _requireElementTerms(ctx, system):
     """Reject element terms the roster cannot evaluate on the first-step state.
 
-    Runs after any checkpoint restore and its case hook. The terms, kernel
-    and dimension are checked on the host before the element groups are
-    placed. The first step's search builds its lists from those groups.
+    Runs after any checkpoint restore and its case hook. Planar reflected
+    walls also validate the chart at the poses that will take the first step.
     """
-    from ..rigidBody.elements import hasElementBodies, placeElementBodies, usesElementWalls
+    from ..rigidBody.elements import hasElementBodies, placeElementBodies, placeElementGroups, usesElementWalls
     if not hasElementBodies(system.state):
         return
     if ctx.scheme in _COMPRESSIBLE_ELEMENT_SCHEMES:
-        if getattr(system, 'boundaryAdjacency', None) is None:
+        planar = ctx.config.domain.dim == 2
+        boundary = getattr(system, 'boundaryAdjacency', None)
+        if boundary is None or (planar and ctx.spec.resumeFrom):
             system.boundaryAdjacency = placeElementBodies(system.state)
+        elif planar:
+            placeElementGroups(system.state, boundary)
+        if planar:
+            from ..modules.compressibleWall.crkIncident import requireCRKReflection
+            requireCRKReflection(system.state, ctx.config.domain, system.boundaryAdjacency.groups)
         return
     if usesElementWalls(system.state):
         _requireActiveElementWalls(ctx, system.state)

@@ -8,7 +8,7 @@ from warpSPHCore.wp_type_config import scalar_t
 from warpSPHBoundaries import fluxbridge as fb
 
 from ...enumTypes import AdaptiveSupportScheme, EnergyScheme, ViscositySwitch
-from ...rigidBody.elements import buildBoundaryAdjacency
+from ...rigidBody.elements import _needsRebuild, buildBoundaryAdjacency
 from ..crk.analytic import CRKContinuation
 
 
@@ -141,6 +141,13 @@ def _reflectionDepth(state, domain, groups, status):
                 operation={'polygons': fb.validate_reflection, 'discs': fb.validate_reflection},
                 status=status, outputs=[wp.from_torch(depth)])
     return depth
+
+
+def requireCRKReflection(state, domain, groups):
+    """Check the placed planar chart during setup, before searching it."""
+    status = state.supports.new_zeros(1, dtype=torch.int32)
+    _reflectionDepth(state, domain, groups, status)
+    _needsRebuild(status.tolist())
 
 
 def validateCRKReflection(state, domain, boundary):

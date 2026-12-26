@@ -19,6 +19,11 @@ class MeshlessStages:
 def initializeMeshlessWalls(system, config, schemeConfig):
     """Refresh initial primitives from completed wall volumes at the initial poses."""
     state = system.state
+    if system.domain.dim == 2:
+        from ...rigidBody.elements import placeElementBodies
+        from ..compressibleWall.crkIncident import requireCRKReflection
+        system.boundaryAdjacency = placeElementBodies(state)
+        requireCRKReflection(state, system.domain, system.boundaryAdjacency.groups)
     geom, _ = buildStageGeometry(system, config, schemeConfig)
     refreshPrimitives(state, geom, particleGamma(state, schemeConfig), schemeConfig.nngb,
                       config.dim, updateSupports=False)
