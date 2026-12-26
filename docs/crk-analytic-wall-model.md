@@ -424,6 +424,14 @@ walls. The case reports `minObstacleGap` and `inObstacle` separately
 from `outsideBox`. A negative gap means the centre of a gas particle
 is inside the physical obstacle.
 
+The runner validates the placed chart before the first step, including
+restored poses. Meshless initialization checks it before constructing
+the first gas geometry. The shape check excludes overlaps. A thin gap
+can still put the inverse donor of one reflection inside the other
+solid. Keep obstacles isolated. Clearance above twice the largest live
+support plus twice the largest penetration suffices for that condition
+and is not a runtime threshold. A real gas pair may span the wedge tip.
+
 The box and obstacle share one group of directed edges. Only the box
 gets double reflections. For an interior point with depth $m$, give
 each edge a share proportional to $\max(0, 2m-r_e)$, where $r_e$
@@ -459,11 +467,22 @@ density and velocity gradient.
 
 Each query uses the existing mirror pressure solve in the frame of each
 wall element. With $G$ the integrated kernel gradient pointing into the solid,
-the trial gas force is $-2(m_i/\rho_i)p^*G$. The element receives the
+the experimental CRK force is $-2V_i p^*G$. The element receives the
 opposite force and its moment. The energy update includes prescribed
 translation work. The factor two comes from an ideal half-space kernel.
 This local experiment lacks the 1D face projection's discrete normalization.
-It is neither a published CRK boundary rule nor a claim of Spheral parity.
+
+The 26 December trial supplies the existing stage apparent area $V_i$
+at every 2D reflected CRK interaction. The previous coefficient
+$m_i/\rho_i$ remains the control and the coefficient for other schemes
+using the same surface operation. The mirror solve still uses the
+incident density and the gas pressure law is unchanged. This choice
+retains the query factor from Frontiere et al. (2017), equation 38,
+and [Spheral's gas force](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/CRKSPH/CRKSPH.cc#L294-L380).
+The analytic wall closure is a local experiment. Exact discrete
+balance does not follow from using a common area. The registered
+wedge test checks the bottom reaction and torque using Maple 129's
+independent finite-edge integral and reflected lattice sum.
 
 At zero gap the face map reverses signed normal position continuously.
 A crossed donor still contributes to every supported image sum. For
