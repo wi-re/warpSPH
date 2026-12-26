@@ -154,6 +154,7 @@ def launch(case, args):
         "closedBox": ((0.9, 1.1), (0.9, 1.1), (-0.05, 0.05)),
         "shockReflection": ((0, 6), (0, 15), (-1, 2)),
         "piston": ((0, 3), (0, 4), (-1.5, 1.5)),
+        "cylinderCompression": ((0, 3), (0, 4), (-0.1, 0.5)),
     }[case.name]
     setup_strip, update_strip = particlePlot([
         Field("densities", "Density", vMin=density[0], vMax=density[1]),
@@ -172,6 +173,8 @@ def launch(case, args):
         display_ctx, view = plotView(ctx, system)
         update_strip(display_ctx, view, handle, step)
 
+    has_piston = case.name in ("piston", "cylinderCompression")
+
     def trajectory_data(ctx, system):
         from warpSPH.rigidBody import BodyLoadChannel
         data = case.trajectoryData(ctx, system) if case.trajectoryData else {}
@@ -179,14 +182,14 @@ def launch(case, args):
             data = dict(data, lastStageReaction=system.stageLoads.bodies[:, BodyLoadChannel.pressure, 0],
                         meanWallAcceleration=system.pairWork.wallAcceleration[:, 0],
                         gasMass=system.state.masses)
-            if case.name == "piston":
+            if has_piston:
                 import torch
                 import warp as wp
                 # Accepted poses, since the last search holds midpoint geometry.
                 state = system.state
                 offsets = torch.stack([wp.to_torch(b.discretization.points)[0, 0, 0] for b in state.rigidBodies])
                 data["facePositions"] = state.bodyPoses[:, 0] + offsets
-        elif case.name == "piston":
+        elif has_piston:
             import torch
             # The registered sampled layers stay in input order.
             nw = ctx.param("wallLayers")
