@@ -298,3 +298,21 @@ def test_moving_compression_reflected_primitive_slopes(runtime, scheme):
     assert ((observed - expected).abs().amax(dim=0) <= budget).all()
     # A gas-only slope with the same inverse must fail on every component.
     assert ((gas_only - expected).abs().amax(dim=0) > budget).all()
+
+
+@pytest.mark.parametrize('scheme', SCHEMES)
+def test_reusing_original_moving_state_repeats_gas_force(runtime, scheme):
+    ctx, system = _setup(cylinderCompressionCase, runtime, scheme, order=2)
+    first = _advance(ctx, system)
+    assert first.step_status.successful
+    eps = torch.finfo(system.state.Q.dtype).eps
+    pressure = ctx.param('p0')
+    # The first accepted step has moved the piston and exercised its pressure
+    # traction. Re-evaluate the original gas using the same initial state.
+    assert first.state.state.bodyPoses[0, 0] > system.state.bodyPoses[0, 0]
+    assert _reaction(first.stages[0])[0].abs() > 0.9 * pressure
+    force = first.stages[0].update.dQdt[:, 1].clone()
+    repeated = _advance(ctx, system)
+    assert repeated.step_status.successful
+    torch.testing.assert_close(repeated.stages[0].update.dQdt[:, 1], force,
+                               atol=128 * eps * pressure, rtol=0)

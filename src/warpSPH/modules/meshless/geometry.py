@@ -186,8 +186,12 @@ def buildStageGeometry(system, config, schemeConfig):
                              owner=state, adjacency=adjacency, complete_moments=complete)
         ticket = geom, continuation
     else:
-        from ...rigidBody.elements import _needsRebuild
+        from ...rigidBody.elements import _needsRebuild, placeElementGroups
         from ...utils.stepDecisions import StepDecision, pendingStepDecisions
+
+        # The ticket validates the moments and candidate lists. A later
+        # stage can have moved the shared world-space elements since then.
+        placeElementGroups(state, system.boundaryAdjacency)
         pending = pendingStepDecisions()
         if pending is not None:
             # A reused endpoint can acquire a status during this stage's flux.
