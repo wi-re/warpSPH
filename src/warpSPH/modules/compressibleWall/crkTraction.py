@@ -1,4 +1,4 @@
-"""Normal traction and mechanical power for CRK element walls."""
+"""Normal traction and mechanical power for compressible element walls."""
 
 import torch
 import warp as wp
@@ -177,10 +177,8 @@ def _apply_traction(
     wall_power[i] = row_power
 
 
-def evaluateCRKWallTraction(state, config, schemeConfig, adjacency, stage, continuation, *, gradH=None):
-    """Return row acceleration, specific heating, reaction and specific external power.
-
-    The existing gas force operator supplies each row's constant unit-pressure
+def crkUnitForce(state, config, schemeConfig, adjacency, stage, *, gradH=None):
+    """The existing gas force operator supplies each row's constant unit-pressure
     response with zero pair velocity and zero reconstruction gradient.
     """
     arguments = _common(state, config, schemeConfig, adjacency, stage, gradH)
@@ -188,8 +186,25 @@ def evaluateCRKWallTraction(state, config, schemeConfig, adjacency, stage, conti
                      queryVelocities=torch.zeros_like(state.velocities),
                      queryVelocityTensor=torch.zeros_like(stage.velocityGradient))
     unit_acceleration, _, _ = computeCrkSPHAccelWarp(**arguments, retainPairs=False)
-    unit_force = unit_acceleration[:, 0] * state.masses
+    return unit_acceleration[:, 0] * state.masses
 
+
+def evaluateWallTraction(system, config, scheme, continuation, unitForce, *, density=None):
+    """Apply physical pressure once and retain opposite loads on the stage bodies."""
+    from ...rigidBody.loads import BodyLoadChannel, elementLoads, newStageLoads, reduceStageLoads
+    state, boundary = system.state, system.boundaryAdjacency
+    loads = newStageLoads(state)
+    elements = elementLoads(loads, boundary, BodyLoadChannel.pressure, includeTorque=config.domain.dim == 2)
+    if config.domain.dim == 2:
+        acceleration, heat, power = evaluateSurfaceTraction(state, config, scheme, boundary, elements, density=density)
+    else:
+        acceleration, heat, reaction, power = _intervalTraction(state, config, scheme, continuation, unitForce, density)
+        elements['intervals'][:, 0].copy_(reaction)
+    reduceStageLoads(loads, state, boundary)
+    return acceleration, heat, power, boundary, loads
+
+
+def _intervalTraction(state, config, schemeConfig, continuation, unit_force, density):
     face_radii = continuation.radii
     demand_peak, cutoff, projected_sum, p, rho, approach, normal = (
         torch.empty_like(face_radii) for _ in range(7)
@@ -202,7 +217,7 @@ def evaluateCRKWallTraction(state, config, schemeConfig, adjacency, stage, conti
         continuation.adjacencies, state.positions, state.supports, config.domain,
         operation={"intervals": _project_face}, status=continuation.status, by_element=True,
         inputs=(force, velocities, body_velocities, wp.from_torch(state.pressures),
-                wp.from_torch(state.densities),
+                wp.from_torch(state.densities if density is None else density),
                 wp.from_torch(face_radii), config.kernel.value),
         outputs=(*projection, *(wp.from_torch(t) for t in (p, rho, approach, normal))),
     )
@@ -277,14 +292,14 @@ def _surface_traction(rows: fb.InteractionRows, kernel: wp.int32, gamma: scalar_
     wall_power[i] = wall_power[i] + power
 
 
-def evaluateSurfaceTraction(state, config, scheme, boundary, elements):
+def evaluateSurfaceTraction(state, config, scheme, boundary, elements, *, density=None):
     """Free slip at a nonrotating disc and rectangular container."""
     acceleration = torch.zeros_like(state.velocities)
     power = torch.zeros_like(state.internalEnergies)
     rates = wp.from_torch(acceleration, dtype=vec2)
     work = wp.from_torch(power)
     inputs = (config.kernel.value, scalar_t(scheme.gamma), wp.from_torch(state.masses),
-              wp.from_torch(state.densities), wp.from_torch(state.pressures),
+              wp.from_torch(state.densities if density is None else density), wp.from_torch(state.pressures),
               wp.from_torch(state.velocities, dtype=vec2), wp.from_torch(state.bodyVelocities))
     fb.evaluate(boundary.lists, state.positions, state.supports, config.domain,
                 operation=dict.fromkeys(boundary.lists, _surface_traction), status=boundary.status[:1], inputs=inputs,

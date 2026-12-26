@@ -299,7 +299,7 @@ class CompSPHSystem(BaseIntegrationSystem):
         gridPairs = solvesOnGrid(schemeConfig) and self.pairWork is not None
         imageReach = None
         boundary = self.boundaryAdjacency
-        if boundary is not None and config.domain.dim == 2 and getattr(schemeConfig, 'crkReflectGas', False):
+        if boundary is not None and config.domain.dim == 2 and usesElementWalls(self.state):
             # The stages have consumed their geometry. Validate at the integrated
             # poses and at the physical supports the state carries into the next step.
             from ..modules.compressibleWall.crkIncident import validateCRKReflection

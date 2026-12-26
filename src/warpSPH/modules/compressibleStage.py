@@ -28,23 +28,23 @@ class PreparedCompressibleStage:
 def _prepare(system, config, schemeConfig, stageIndex, label, *, listBuilder=None):
     state = system.state
     onGrid = solvesOnGrid(schemeConfig)
-    slack = stageRebuildSlack(system, stageIndex)
+    pairWork = hasattr(system, 'pairWork')
+    slack = stageRebuildSlack(system, stageIndex) if pairWork else 0.0
     supportLabel, pairLabel = ('02', '02b') if label == 'crkSPH' else ('02', '03')
     with record_function(f'[warpSPH] - [{label} - 01] wall'):
         continuation = None
         if getattr(state, 'rigidBodies', ()):
             from ..rigidBody.elements import hasElementBodies
             if hasElementBodies(state):
-                if label != 'crkSPH':
-                    raise NotImplementedError('Compressible element walls require CRKSPH')
                 from .compressibleWall.crkIncident import prepareCRKWalls, requireCRKWalls
                 if system.boundaryAdjacency is None:
                     requireCRKWalls(state, config, schemeConfig)
-                continuation = prepareCRKWalls(system, config, reflected=schemeConfig.crkReflectGas)
+                continuation = prepareCRKWalls(system, config, reflected=getattr(schemeConfig, 'crkReflectGas', True))
         if continuation is None and getattr(schemeConfig, 'crkReflectGas', False):
             raise NotImplementedError('Reflected CRK gas requires element bodies')
         wall = beginCompressibleWall(state, config) if continuation is None else None
-        startStage(system, state, config, stageIndex)
+        if pairWork:
+            startStage(system, state, config, stageIndex)
     with record_function(f'[warpSPH] - [{label} - {supportLabel}] optimal support'):
         options = {} if listBuilder is None else dict(listBuilder=listBuilder)
         solveStageSupport(system, state, config, schemeConfig, onGrid=onGrid, rebuildSlack=slack,

@@ -1,4 +1,4 @@
-"""Validate CRK element walls and prepare the stage incident gas."""
+"""Validate compressible element walls and prepare the stage incident gas."""
 
 import torch
 import warp as wp
@@ -14,27 +14,37 @@ from ..crk.analytic import CRKContinuation
 
 def requireCRKWalls(state, config, scheme):
     """Check the solver and the roster before building element candidates."""
+    from ...configurations.crkSPH import CRKSPHConfig
+    from ...configurations.compSPHConfig import CompSPHConfig
+    from ...configurations.pesph import PESPHConfig
+    from ...enumTypes import PESPHVariant
     dim = config.domain.dim
-    if dim not in (1, 2) or (dim == 2 and not scheme.crkReflectGas):
-        raise NotImplementedError('CRK element walls support 1D intervals and planar reflected gas')
-    if (config.kernel != KernelFunctions.B7
-            or config.supportMode != SupportScheme.KernelMeanSymmetric
-            or config.calibrateNormalization or config.densityCorrection.enabled
-            or bool(config.domain.periodic.any())):
-        raise NotImplementedError('CRK element walls require nonperiodic B7 without lattice corrections and KernelMeanSymmetric')
-    if (scheme.adaptiveSupportScheme != AdaptiveSupportScheme.Owen or scheme.adaptiveSupportIterations != 1
-            or scheme.owenTable != 'lattice' or scheme.owenMaterialWeights
-            or scheme.adaptiveSupportCorrections or config.supportVolumeClamp == 'off'):
-        raise NotImplementedError('CRK element walls require one unweighted lattice Owen iteration and volume clamp')
-    if (scheme.crkDensityPolicy != 'legacy' or scheme.crkEvolution != 'summation'
-            or scheme.materials is not None or scheme.crkViscosityGradient != 'current'
-            or scheme.viscositySwitchParams.scheme != ViscositySwitch.NoneSwitch
-            or scheme.backgroundPressure != 0 or scheme.boundaryConditions
-            or scheme.crkEnergyPartition != 'native' or scheme.crkEnergyPredictor != 'raw'
-            or not scheme.compatibleEnergy or scheme.energyScheme != EnergyScheme.CRK
-            or not scheme.wallRiemannState or scheme.wallSlip != 'freeSlip'
-            or scheme.wallLatticeSupport is not None):
-        raise NotImplementedError('CRK element walls require legacy summation, compatible CRK work and a reflecting ideal gas')
+    crk = isinstance(scheme, CRKSPHConfig)
+    if dim not in (1, 2) or (dim == 2 and crk and not scheme.crkReflectGas):
+        raise NotImplementedError('Compressible element walls support intervals and planar reflected gas')
+    if (config.kernel != KernelFunctions.B7 or config.calibrateNormalization
+            or config.densityCorrection.enabled or bool(config.domain.periodic.any())):
+        raise NotImplementedError('Element walls require nonperiodic B7 without lattice corrections')
+    if (scheme.materials is not None or scheme.backgroundPressure != 0 or scheme.boundaryConditions
+            or not scheme.wallRiemannState or scheme.wallSlip != 'freeSlip' or scheme.wallLatticeSupport is not None):
+        raise NotImplementedError('Element walls require free-slip Riemann traction and a single ideal gas')
+    if isinstance(scheme, PESPHConfig):
+        if scheme.variant != PESPHVariant.PressureEnergy:
+            raise NotImplementedError('Element PESPH walls require the pressure-energy variant')
+    else:
+        if (scheme.adaptiveSupportScheme != AdaptiveSupportScheme.Owen or scheme.adaptiveSupportIterations != 1
+                or scheme.owenTable != 'lattice' or scheme.owenMaterialWeights or scheme.adaptiveSupportCorrections):
+            raise NotImplementedError('Element walls require one unweighted lattice Owen iteration without grad-h')
+        if config.supportMode not in (SupportScheme.Gather, SupportScheme.KernelMeanSymmetric):
+            raise NotImplementedError('Reflected density supports Gather and KernelMeanSymmetric')
+    if isinstance(scheme, (CompSPHConfig, CRKSPHConfig)) and (
+            not scheme.compatibleEnergy or scheme.energyScheme != EnergyScheme.CRK or config.supportVolumeClamp == 'off'):
+        raise NotImplementedError('These element walls require compatible CRK work and the volume clamp')
+    if crk and (config.supportMode != SupportScheme.KernelMeanSymmetric or scheme.crkDensityPolicy != 'legacy'
+                or scheme.crkEvolution != 'summation' or scheme.crkViscosityGradient != 'current'
+                or scheme.viscositySwitchParams.scheme != ViscositySwitch.NoneSwitch
+                or scheme.crkEnergyPartition != 'native' or scheme.crkEnergyPredictor != 'raw'):
+        raise NotImplementedError('CRK element walls require KernelMeanSymmetric, legacy summation and compatible CRK work')
     bodies = state.rigidBodies
     dofs = 1 if dim == 1 else 3
     if (any(body.discretization is None or body.dynamic or body.prescribedAcceleration is not None
@@ -43,16 +53,16 @@ def requireCRKWalls(state, config, scheme):
             or state.bodyVelocities is None or state.bodyVelocities.shape != (len(bodies), dofs)
             or (state.bodyAccelerations is not None and bool(state.bodyAccelerations.any()))
             or bool(state.kinds.any())):
-        raise NotImplementedError('CRK element walls require constant-velocity element bodies and gas rows only')
+        raise NotImplementedError('Compressible element walls require constant-velocity element bodies and gas rows only')
     if dim == 1:
         fb.require_terms(bodies, {fb.Term.CRK_MOMENTS}, config.kernel, config.domain)
         if len(bodies) != 2 or any(body.discretization.points.shape != (1, 2) for body in bodies):
             raise NotImplementedError('CRK intervals require two single-face bodies')
-        if not scheme.crkReflectGas and bool(state.bodyVelocities.any()):
+        if crk and not scheme.crkReflectGas and bool(state.bodyVelocities.any()):
             raise NotImplementedError('Translating intervals require the reflected gas prescription')
     else:
         if bool(state.bodyVelocities[:, 2].any()):
-            raise NotImplementedError('Reflected CRK walls support translation only')
+            raise NotImplementedError('Reflected walls support translation only')
         fb.require_terms(bodies, {fb.Term.reflected_image, fb.Term.kernel_gradient}, config.kernel, config.domain)
 
 
@@ -135,11 +145,11 @@ def validateCRKReflection(state, domain, boundary):
     return CRKContinuation(boundary.lists, status, None, None, None, None, depth=depth)
 
 
-def prepareCRKWalls(system, config, *, reflected):
+def prepareCRKWalls(system, config, *, reflected, searchSupports=None):
     state = system.state
     # The one admitted lattice Owen update caps H at four times its
     # incoming maximum. The volume clamp can only shrink it.
-    maximum = 4 * state.supports.amax()
+    maximum = 4 * state.supports.amax() if searchSupports is None else searchSupports.amax()
     if config.domain.dim == 2:
         status = state.supports.new_zeros(1, dtype=torch.int32)
         depth = None
