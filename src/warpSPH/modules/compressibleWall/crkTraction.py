@@ -293,7 +293,7 @@ def _surface_traction(rows: fb.InteractionRows, kernel: wp.int32, gamma: scalar_
 
 
 def evaluateSurfaceTraction(state, config, scheme, boundary, elements, *, density=None):
-    """Free slip at a nonrotating disc and rectangular container."""
+    """Apply free-slip traction to the placed, nonrotating element walls."""
     acceleration = torch.zeros_like(state.velocities)
     power = torch.zeros_like(state.internalEnergies)
     rates = wp.from_torch(acceleration, dtype=vec2)

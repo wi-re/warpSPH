@@ -165,7 +165,10 @@ def prepareCRKWalls(system, config, *, reflected, searchSupports=None):
             nonlocal depth
             depth = _reflectionDepth(state, config.domain, groups, status)
             # A signed corner image may reach beyond the end of its owner edge.
-            return (maximum + 2 * depth).expand_as(state.supports).contiguous()
+            # Convex obstacle images can also reach around a vertex from the
+            # adjacent face, so the combined polygon batch needs a wider search.
+            reach = 2 * maximum if 'polygons' in groups and len(groups['polygons']) > 4 else maximum
+            return (reach + 2 * depth).expand_as(state.supports).contiguous()
     else:
         envelope = maximum.expand_as(state.supports).contiguous()
     boundary = buildBoundaryAdjacency(state, config.domain, system.boundaryAdjacency,

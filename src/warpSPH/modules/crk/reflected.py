@@ -39,7 +39,7 @@ def reflectedSeparation(rows: fb.InteractionRows1D, i: int, j: int, face: int, s
 
 @wp.func
 def reflectedDisplacement(geometry: fb.ImageGeometry, rows: fb.InteractionRows, j: int, support: scalar_t):
-    image = fb.reflect_image(geometry, rows.positions[j], rows.domain)
+    image = fb.reflect_image(geometry, rows.positions[j], rows)
     r = geometry.query - image.position
     return image.active and wp.dot(r, r) < support * support, r, image
 
