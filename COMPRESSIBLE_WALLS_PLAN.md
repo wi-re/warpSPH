@@ -38,12 +38,16 @@ a translating cylinder approaching an end wall with lateral escape.
 Use the existing sampled and reflected models. Track energy, wall work,
 clearance and resolved flow separately. A rigid disc cannot shrink.
 
-**Current result.** The reflected disc shows less pressure cooling at
-the rear. Changing only the image velocity in recorded force evaluations
-changes inferred compression much more than viscous work. In the flat
-Sedov case, the first pressure rise differs from the sampled control
-before penetration. The control later fails. Containment and the effect
-of penetration itself remain open.
+**Current result.** The registered cylinderCompression case finished
+a 2:1 piston stroke with both wall treatments. In sodCylinder the
+reflected side-wall penetration reaches 0.45 initial spacings before
+impact at both resolutions. The finer sampled control failed after
+gas crossed the channel walls. The moving-disc squeeze agrees closely
+on displaced gas mass but shows a rear pressure difference. Keep
+sampled defaults. Resolve early side-wall motion and check pressure
+refinement before qualification. See the boundary checkout's
+`docs/derivations/crk-applications.md` and
+`results/crk-applications-20261226/comparison.md`.
 
 **Curvature comparison, 26 December.** The user suggested a triangular
 wedge. Its exterior corner has no unique single-face reflection and a
