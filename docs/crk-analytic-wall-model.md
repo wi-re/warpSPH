@@ -11,6 +11,86 @@ substantially reduces this drift. The [moving piston](#translating-interval-pist
 also checks the signed work on the gas. The [2D trial](#reflected-walls-in-two-dimensions)
 checks a moving disc and a fixed box. Keep sampled walls as the default.
 
+## Other compressible SPH consumers
+
+The opt-in setting on the experimental branch is
+`--wallRepresentation reflected --supportMode KernelMeanSymmetric`.
+Use `--scheme CompSPH`, `Monaghan`, `PESPH` (pressure-energy), `GSPH` or
+`CRKSPH`. The two Gaussian convolutions of Inutsuka GSPH are outside
+this B7 implementation. The shared interface admits a single ideal gas,
+constant wall translation, free slip and nonperiodic geometry. For PESPH
+use eager execution. Sampled defaults remain in place on the schemes
+that support them.
+
+This is an experimental boundary prescription. The underlying gas pair
+laws retain their published or solver-specific choices. In particular,
+GSPH still reconstructs and solves gas Riemann problems on real pairs.
+Reconstructed slopes and dissipation operate on the gas adjacency. No
+image receives an integrated state. No particle switches EOS when a
+wall enters or leaves support.
+
+### Which sums change
+
+Write $j'$ for a reflected donor, $J$ for its positive image measure,
+$\mathbf U$ for the wall velocity and $\mathbf n$ for a unit normal.
+For a single slip reflection set
+$\mathbf v_{j'}=\mathbf v_j-2\mathbf n[(\mathbf v_j-\mathbf U)\cdot\mathbf n]$.
+At a right-angle corner apply the two reflections. Use the current $h_j$
+and mass $m_j$ of the donor, with $J=1$ on a plane. The disc uses the
+[radial map](#reflected-walls-in-two-dimensions). The solid-side terms
+complete the Owen sums and the support-volume clamp wherever they apply.
+
+For CompSPH, Monaghan and GSPH the extra density and continuity terms are
+
+$$
+ \Delta\rho_i=\sum_{j'} J m_j W_{ij'},\qquad
+ \Delta\dot\rho_i=\sum_{j'} J m_j (\mathbf v_i-\mathbf v_{j'})
+ \cdot\frac{\nabla_i W_{ij'}(h_i)+\nabla_i W_{ij'}(h_j)}{2}.
+$$
+
+Density uses the configured gather or kernel mean. Continuity follows the
+existing symmetric difference divergence, in which the query density
+cancels. These expressions use one unweighted lattice Owen iteration
+without grad-h. [PESPH](pesph.md#reflected-analytic-walls) has its own
+number-density constraint, pressure weights, derivatives and volume.
+CRK uses the corrected scatter sums derived below.
+
+### Pressure, load and energy
+
+In 1D each scheme evaluates its own constant unit-pressure force on real
+gas pairs to supply the [face projection](#normalized-force-and-work).
+For ordinary SPH this retains the density and kernel coefficients. For
+GSPH the equilibrium Riemann problem with zero velocity and equal
+pressure has unit star pressure even for unequal densities. For PESPH
+the volume coefficients are held at the stage state. The resulting
+nonnegative weights sum to one per face. The shared wall-frame pressure
+solve then supplies the physical load. The 2D rule instead uses the
+integrated kernel gradient directly, with no discrete face normalization.
+
+With $\mathbf F_{ib}$ the force on gas row $i$ from body $b$, momentum
+and energy conservation require
+$\mathbf R_b=-\sum_i\mathbf F_{ib}$ and
+$\dot E_i|_b=\mathbf U_b\cdot\mathbf F_{ib}$. Subtracting kinetic power
+gives $m_i\dot u_i|_b=(\mathbf U_b-\mathbf v_i)\cdot\mathbf F_{ib}$.
+CompSPH uses compatible work. PESPH advances total energy. Monaghan
+and GSPH evolve both internal and total energy. In explicit midpoint,
+their change in reconstructed kinetic plus thermal energy differs from
+the change in the separately integrated total energy by
+
+$$
+ \sum_i m_i(\mathbf v_i^{n+1}-\mathbf v_i^n)\cdot
+ \left[\frac{\mathbf v_i^{n+1}+\mathbf v_i^n}{2}-\mathbf v_i^{\rm pred}\right].
+$$
+
+This follows from factoring the difference of squares. It applies with
+fixed masses, no additional sources and conservative gas pairs. A
+sudden piston start resolves this difference even in double precision.
+The registered push and withdrawal tests check the two budgets
+separately. Closing a work budget alone does not imply impermeability
+or convergence of the pressure profile.
+
+## CRK-specific review
+
 **Review finding.** The most promising 1D calculation supplies the
 missing solid measure to all three CRK sums and keeps the physical
 traction separate. A gas-only endpoint correction cannot recover
