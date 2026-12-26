@@ -213,6 +213,18 @@ a PESPH closure at the accepted state, rather than an unconditional copy of the 
 
 ### Track E — MFM / MFV: migrating from warpSPHCore into the frontend
 
+**Periodic Sod, 26 December 2026.** On the equal-spacing double shock,
+the first motion ahead of the front includes a backward impulse from
+the unbalanced effective faces. At the later velocity minimum this
+component is comparable to the net reversal. First-order fluxes partly
+counter it and spatial reconstruction mostly removes that opposition.
+The regional kinetic deficit persists with first order and grows.
+Halving the timestep barely changes either observation. Keep the
+unprojected defaults. Any candidate fix must retain conservative pair
+updates and pass both the local reversal and full wave-budget checks.
+See the paired boundary checkout at
+`results/meshless-gas-20261226/comparison.md`.
+
 #### E.0 Why, and what kind of bet it is
 
 MFM / MFV are the other branch of the SPH-vs-meshless fork (Hopkins 2015; GIZMO, SWIFT, OpenGadget3; FIRE-2/3 run MFM

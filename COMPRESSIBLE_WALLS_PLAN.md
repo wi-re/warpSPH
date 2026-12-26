@@ -43,13 +43,12 @@ Both orders ran on CUDA. Geometry reuse now restores the requested
 wall placement after another stage moves shared elements. Repeating both
 moving-disc runs preserved all saved gas fields.
 
-The periodic Sod control reproduces the early kinetic energy deficit
-and reverse velocity ahead of the shock. Refinement reduces the energy
-error. Individual rows at a flat wall still have opposing transverse
-forces in uniform gas. Keep side-wall and disc containment open. Assess
-the discrete gas-face and wall-area mismatch separately from the periodic
-gas error. See `results/meshless-dynamics-20261226/comparison.md` and
-`results/meshless-walls-20261226/comparison.md` in curvatureBoundaries.
+[Track E](COMPRESSIBLE_SPH_PLAN.md#track-e--mfm--mfv-migrating-from-warpsphcore-into-the-frontend)
+records the wall-free shock investigation. At a flat wall, neighbouring
+rows still have opposing transverse accelerations in uniform gas. Keep
+the wall-area mismatch and containment open independently of the
+gas-only error. See `results/meshless-dynamics-20261226/comparison.md`
+and `results/meshless-walls-20261226/comparison.md` in curvatureBoundaries.
 
 ## CRKSPH analytic wall review
 
