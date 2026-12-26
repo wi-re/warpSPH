@@ -7,7 +7,7 @@ from nd21_2d_athena import interpolateTargets
 from nd21_2d_sensitivity import score, verifyPerturbation
 from nd21_2d_reference import CASES, VORTEX, inputs
 from nd21_2d_scores import coarseMap, gridError, interpolate, stencil
-from validate_nd21_2d import metric, waveError
+from validate_nd21_2d import clockSelection, metric, waveError
 
 
 def test_controls_preserve_every_unselected_input_line():
@@ -45,6 +45,19 @@ def test_wraps_only_apply_to_positions():
     x, y = np.array([-.499, .1]), np.array([.499, .1])
     assert metric(x, y, 1.)['peak'] == pytest.approx(.002)
     assert metric(x, y)['peak'] == pytest.approx(.998)
+
+
+def test_selected_clock_accounts_for_output_clipping_and_ignores_unused_proposals():
+    trace = dict(time=np.array([0., 0., .125, .25, .375, .5]),
+                 dt=np.array([0., .125, .125, .125, .125, 0.]),
+                 dtCourant=np.array([1., .5, .5, .25, .5, 1.]),
+                 dtForce=np.array([0., .5, .75, 1., .5, 0.]))
+    dumps = dict(step=np.array([0, 3, 5]), time=trace['time'][[0, 3, 5]])
+    result = clockSelection(trace, dumps, .5)
+    assert result == dict(minForceToCourant=.5, forceBelowCourant=3, forceShortensStep=1,
+                          peakForceStepReduction=.125, peakSelectedDtError=0.)
+    trace['dt'][1] += .0625
+    assert clockSelection(trace, dumps, .5)['peakSelectedDtError'] == .0625
 
 
 def test_periodic_interpolation_and_grid_measures():

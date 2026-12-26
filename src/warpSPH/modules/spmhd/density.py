@@ -14,9 +14,11 @@ from ..adaptiveSupport.residentMonaghan import (
 )
 from ..density.moments import gatherDensityMoments
 
-from .neighbors import SUPPORT_EXCEEDED, KernelTable, SPMHDNeighbors, kernelValueGradient, pairGeometry, warpView
+from .neighbors import (
+    PARTICLE_BLOCK_SIZE, SUPPORT_EXCEEDED, KernelTable, SPMHDNeighbors, kernelValueGradient, pairGeometry, warpView,
+)
 
-wp.set_module_options({'enable_backward': False, 'fuse_fp': False})
+wp.set_module_options({'block_dim': PARTICLE_BLOCK_SIZE, 'enable_backward': False, 'fuse_fp': False})
 
 _EPSILON = 2.220446049250313e-16 if scalar_t == wp.float64 else 1.1920928955078125e-7
 _vec2 = wp.types.vector(length=2, dtype=scalar_t)
@@ -217,7 +219,7 @@ class SPMHDDensity(ResidentMonaghan):
     def sweep(self, positions, fields, adjacency, velocity, psi):
         cfg, neighbors = self.config, self.neighbors
         x = warpView(positions, wp.types.vector(length=cfg.dim, dtype=scalar_t))
-        wp.launch(_sweep, self.n, device=self.device,
+        wp.launch(_sweep, self.n, block_dim=PARTICLE_BLOCK_SIZE, device=self.device,
                   inputs=[x, velocity, fields, self.work, psi, neighbors.table, neighbors.domain,
                           adjacency, neighbors.status, scalar_t(cfg.hfact), scalar_t(cfg.tolh),
                           scalar_t(cfg.psep), scalar_t(neighbors.maxSupport), self.maxIterations,

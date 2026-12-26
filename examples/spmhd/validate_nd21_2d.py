@@ -108,6 +108,24 @@ def trajectoryPrefix(a, b, lengths, fields):
                 maxTimeError=float(timeError[:count].max()), maxUsedDtError=float(dtError[:count-1].max(initial=0.)))
 
 
+def clockSelection(trace, dumps, courantFactor):
+    """Measure the NDSPMHD decision on intervals that advance time."""
+    # Row 0 bootstraps with dt=0. The final row has no outgoing interval.
+    used = slice(1, -1)
+    force = .25 * trace['dtForce'][used]
+    courant = courantFactor * trace['dtCourant'][used]
+    nextDump = np.searchsorted(dumps['step'], np.arange(1, len(trace['time'])-1), side='right')
+    remaining = dumps['time'][nextDump] - trace['time'][used]
+    withoutForce = np.minimum(courant, remaining)
+    selected = np.minimum(force, withoutForce)
+    ratio = force / courant
+    return dict(minForceToCourant=float(ratio.min()),
+                forceBelowCourant=int(np.count_nonzero(force < courant)),
+                forceShortensStep=int(np.count_nonzero(force < withoutForce)),
+                peakForceStepReduction=float((withoutForce-selected).max()),
+                peakSelectedDtError=float(np.abs(selected-trace['dt'][used]).max()))
+
+
 def budget(trace, dumps, deck, active):
     m, rho, u = trace['m'], trace['rho'], trace['u']
     t = trace['time']
@@ -137,12 +155,8 @@ def budget(trace, dumps, deck, active):
                        dampingFraction=float(loss/energy[0]),
                        accountedEnergyChange=float((energy[-1]+cleaning[-1]+loss)/energy[0]-1),
                        cleaningBoundSmaller=int(np.count_nonzero(trace['dtClean'] < trace['dtCourant'])))
-    # dtForce and dtCourant are raw candidate limits. Keep the strict
-    # absolute clock test and report which restriction actually mattered.
     if not active:
-        ratio = .25 * trace['dtForce'][1:] / (deck.courant * trace['dtCourant'][1:])
-        results['minForceToCourant'] = float(ratio.min())
-        results['forceBelowCourant'] = int(np.count_nonzero(ratio < 1.))
+        results.update(clockSelection(trace, dumps, deck.courant))
     profiles = []
     for step in dumps['step']:
         point = dict(time=float(t[step]), mean=float(mean[step]), peak=float(div[step].max()),

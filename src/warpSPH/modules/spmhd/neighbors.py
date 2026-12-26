@@ -19,7 +19,12 @@ from warpSPHCore.type_config import index_t, offset_t, scalar_t, vecArray_t
 
 from ...configurations.spmhd import spmhdDomain
 
-wp.set_module_options({'enable_backward': False, 'fuse_fp': False})
+# Two warps per block distribute the long, independent neighbor rows over
+# more SMs. Use one launch size throughout these modules so Warp need not
+# compile separate variants of the particle kernels for setup and stepping.
+PARTICLE_BLOCK_SIZE = 64
+
+wp.set_module_options({'block_dim': PARTICLE_BLOCK_SIZE, 'enable_backward': False, 'fuse_fp': False})
 
 CAPACITY_EXCEEDED = 1
 SUPPORT_EXCEEDED = 2
@@ -90,7 +95,8 @@ def makeKernelTable(dim, ikernel, device):
     table.step = step
     table.inverseStep = 1. / step
     table.w0 = norm * (66. if quintic else 1.)
-    wp.launch(_fillTable, _TABLE_BINS + 1, inputs=[table, dim, quintic, scalar_t(norm)], device=device)
+    wp.launch(_fillTable, _TABLE_BINS + 1, block_dim=PARTICLE_BLOCK_SIZE,
+              inputs=[table, dim, quintic, scalar_t(norm)], device=device)
     return table
 
 
@@ -366,16 +372,19 @@ class SPMHDNeighbors:
         self._candidateSupports = (
             wp.full(self.n, self.maxSupport, dtype=scalar_t, device=self.device) if boundedCandidates else None
         )
-        wp.launch(_initializeOffsets, self.n, inputs=[self.adjacency.neighborOffsets, self.capacity], device=self.device)
+        wp.launch(_initializeOffsets, self.n, block_dim=PARTICLE_BLOCK_SIZE,
+                  inputs=[self.adjacency.neighborOffsets, self.capacity], device=self.device)
 
     def buildGrid(self, positions, supports):
         """Build the static-shape spatial lookup once for this stage geometry."""
         self.status.zero_()
         if self.dim == 1:
-            wp.launch(_pack1D, self.n, inputs=[positions, self.slots.positions, self._left, self._right,
-                                               self.domain, self.reflecting], device=self.device)
+            wp.launch(_pack1D, self.n, block_dim=PARTICLE_BLOCK_SIZE,
+                      inputs=[positions, self.slots.positions, self._left, self._right,
+                              self.domain, self.reflecting], device=self.device)
         else:
-            wp.launch(_packPeriodic, (self.n, self.dim), inputs=[positions, self.slots.positions, self.domain],
+            wp.launch(_packPeriodic, (self.n, self.dim), block_dim=PARTICLE_BLOCK_SIZE,
+                      inputs=[positions, self.slots.positions, self.domain],
                       device=self.device)
         wp.copy(self.slots.supports, supports)
         buildFixed(self.slots, backend='warp')
@@ -389,7 +398,7 @@ class SPMHDNeighbors:
     def collect(self, supports):
         """Refresh directed row counts using current supports without reallocating."""
         slots = self.slots
-        wp.launch(self._collector, self.n,
+        wp.launch(self._collector, self.n, block_dim=PARTICLE_BLOCK_SIZE,
                   inputs=[self._positions, self._sortedPositions, slots.sortIndex, self._offsets, slots.numCellsT,
                           *self._seams, self._hashTable, self._cellTable, slots.hCell, self.gridDomain, slots.status,
                           supports, scalar_t(self.maxSupport), self._left, self._right, self.reflecting,

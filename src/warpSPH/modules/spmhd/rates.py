@@ -14,14 +14,14 @@ from ..eos._warp_ideal_gas import idealGasPressure, idealGasSoundSpeed
 from ..pressure.wp_perSidePressure import weightedPerSideGradient
 from ..reconstruction import rawPairVelocity
 
-from .neighbors import KernelTable, kernelValueGradient, pairGeometry
+from .neighbors import PARTICLE_BLOCK_SIZE, KernelTable, kernelValueGradient, pairGeometry
 from .pair_rates import (
     fastWaveSpeed, negativeCleaningGradient, ohmicPair, pairDissipation, pairSignalSpeeds,
     phantomDissipation, phantomTensileFraction, physicalNormal, pressureAndMagneticForce, vec3,
 )
 
 
-wp.set_module_options({'fuse_fp': False})
+wp.set_module_options({'block_dim': PARTICLE_BLOCK_SIZE, 'fuse_fp': False})
 
 
 _mat33 = matrix(shape=(3, 3), dtype=scalar_t)
@@ -506,7 +506,7 @@ def launchPhantomViscosityTarget(state, config, adjacency, priorAcceleration, dr
     stream = wp.get_stream(device) if state.positions.is_cuda else None
     view = castTorchToWarpAsBuiltins
     h = state.smoothingLengths if evaluatedH is None else evaluatedH
-    wp.launch(_phantomViscosityTarget, dim=len(state.positions), device=device, stream=stream,
+    wp.launch(_phantomViscosityTarget, dim=len(state.positions), block_dim=PARTICLE_BLOCK_SIZE, device=device, stream=stream,
               inputs=[view(state.positions), view(state.velocities), view(priorAcceleration), view(state.masses),
                       view(state.densities), view(h), view(state.internalEnergies),
                       view(drhodt), adjacency.adjacency, adjacency.domain, adjacency.table,
@@ -562,12 +562,14 @@ def launchRates(state, config, adjacency, out, *, rowCount=None, ghostViscosity=
     parameters.fixedPeriodicGhosts = config.fixedX and ghostViscosity is not None
     ghostAlpha = view(ghostViscosity) if parameters.fixedPeriodicGhosts else alpha
     if config.imagforce == 2 or config.idivbzero == 2:
-        wp.launch(_resetReduction, dim=1, inputs=[reduction, scalar_t(config.backgroundBx)],
+        wp.launch(_resetReduction, dim=1, block_dim=PARTICLE_BLOCK_SIZE,
+                  inputs=[reduction, scalar_t(config.backgroundBx)],
                   device=device, stream=stream)
     if config.imagforce == 2:
-        wp.launch(_maximumStress, dim=count, inputs=[field, rho, thermal, parameters, reduction],
+        wp.launch(_maximumStress, dim=count, block_dim=PARTICLE_BLOCK_SIZE,
+                  inputs=[field, rho, thermal, parameters, reduction],
                   device=device, stream=stream)
-    wp.launch(_gatherRates, dim=count,
+    wp.launch(_gatherRates, dim=count, block_dim=PARTICLE_BLOCK_SIZE,
               inputs=[view(state.positions), kinds, velocity, field, mass, rho, h, omega, thermal, alpha,
                       ghostAlpha, alphaU, alphaB, cleaning, adjacency.adjacency, adjacency.domain, adjacency.table, parameters,
                       view(out.drhodt), view(out.dhdt), reduction, view(out.dxdt), view(out.dvdt), view(out.dbdt),
@@ -577,5 +579,5 @@ def launchRates(state, config, adjacency, out, *, rowCount=None, ghostViscosity=
                       view(out.cleaningDamping)],
               device=device, stream=stream)
     if config.idivbzero == 2:
-        wp.launch(_legacyCleaningRate, dim=count,
+        wp.launch(_legacyCleaningRate, dim=count, block_dim=PARTICLE_BLOCK_SIZE,
                   inputs=[kinds, reduction, scalar_t(config.psidecayfact), h, cleaning, divB, dphi], device=device, stream=stream)

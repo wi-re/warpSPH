@@ -26,6 +26,50 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Runner discrepancies and performance, 26 December 2026
+
+Following the user's request, first investigate the five strict misses in
+the normal runner matrix. Check the first diverging Phantom correction,
+localization and propagation of the planar shock discrepancy and the raw
+force bound versus the selected intervals. Keep release settings, strict
+limits and the earlier controls fixed. Then isolate GPU integration,
+accepted-step observation, validation and rendering costs on matched inputs.
+Compare timing distributions on the same device and verify any change
+against the saved trajectories. Use [local evidence](reports/spmhd/audit26/README.md).
+
+**Verdict.** Keep Phantom v1.0’s half-kick before drift in the position
+adapter. Keep NDSPMHD’s separate position additions and the shared
+leapfrog driver. The independent [Alfvén check](reports/spmhd/audit26/alfven/README.md)
+eliminated all 141 original FP32 correction differences. A diagnostic
+intervention on just the first rounded value had the same effect. No
+reference state or particle-specific override enters the implementation.
+[All 21 Phantom comparisons](reports/spmhd/audit26/controls.md) passed,
+including both seeded resolutions, three cleaning modes and both
+Courant factors. The earlier failed run remains the pre-change baseline.
+
+Keep the original [clock tests](reports/spmhd/audit26/clocks/README.md)
+and report actual timestep selection separately. Swapping or omitting the
+force bound left all 2,760 advancing intervals per code exactly unchanged.
+The three clock-only cases still miss their strict raw bounds. Planar
+[Brio–Wu](reports/spmhd/audit26/brio/README.md) also fails the state and
+rate tests. In paired one-ULP controls the fixed-strip drift amplifies
+edge differences in both codes. Suppressing that drift in both leaves a
+7.73e−7 central velocity difference. Keep the drifting release boundary.
+Next isolate the central wave on the same intervals using the first
+interior rate crossing, including transverse row structure and neighbor
+order, before considering a change.
+
+Keep 64-thread blocks for the independent particle kernels. The
+[alternating A/B trials](reports/spmhd/audit26/performance.md) reduced
+median CUDA step time by 13–44% on the RTX PRO 6000 Blackwell across
+11 cases. Startup and video are separate costs. All [35 full histories](reports/spmhd/audit26/histories.md)
+retained identical arrays, indices and rates through 12,600 accepted
+graph replays without fallback. These comprise 14 NDSPMHD and 21
+Phantom runs. Of these, 31 pass all external checks, including 13 of the
+original 17. This is an experimental result on one GPU. The targeted
+[test runs](reports/spmhd/audit26/tests-and-output.log) passed 568 checks
+in FP64 and 122 in FP32. The external comparisons used FP64.
+
 ## Conservative stress on the sheet, 26 December 2026
 
 The [stress comparison](reports/spmhd/sheet-stress/README.md) adds

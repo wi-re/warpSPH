@@ -89,6 +89,45 @@ def test_standard_stage_can_be_used_without_preprocess(fixture):
     assertUnchanged(state, original)
 
 
+@pytest.mark.parametrize('phantom', (False, True))
+def test_shared_driver_uses_release_position_rounding(phantom, monkeypatch):
+    state, rates, config = makeFixture('cpu')
+    if phantom:
+        from warpSPH.modules.spmhd import viscosity
+
+        # Only the drift is under test. Keep the shared driver and isolate
+        # the unrelated viscosity kernel and endpoint derivatives.
+        monkeypatch.setattr(viscosity, 'predictViscosity', lambda stage, *_: stage.viscosity)
+        state.positions = state.velocities.clone()
+        config = replace(config, dim=3, xmin=(-.5,)*3, xmax=(.5,)*3,
+                         ikernel=3, ihvar=3, imhd=1, hfact=1., cleanSigma=1.)
+
+    state.positions.fill_(.25)
+    epsilon = torch.finfo(state.positions.dtype).eps
+    state.velocities.fill_(epsilon)
+    rates.dvdt.fill_(16. * epsilon)
+    system = systemFor(state, rates, config, .125)
+    start = state.clone()
+    nextFloat = torch.nextafter(start.positions, torch.ones_like(start.positions))
+    # Each separate term is half an ULP of x. Half-kick first combines
+    # the terms before either can round back to x.
+    expected = nextFloat if phantom else start.positions
+    prior = system.priorStep(config)
+    endpoint = replace(rates, dvdt=torch.zeros_like(rates.dvdt))
+
+    def rhs(stage, halfDt, **kwargs):
+        assert torch.equal(stage.state.positions, expected)
+        return endpoint, None, stage.state
+
+    step = get_scheme('leapFrog').function
+    result = step(system, system.dt, rhs, schemeConfig=config, borrowStageFields=True, priorStep=prior)
+    assert torch.equal(result.state.state.positions, expected)
+    assert result.stages[0].update is prior.update
+    assert torch.equal(prior.update.dxdt, start.velocities[:, :config.dim])
+    system.accept(result)
+    assert torch.equal(state.positions, expected)
+
+
 @pytest.mark.parametrize('hMode', (2, 3))
 def test_shared_driver_endpoint_and_corrector(fixture, hMode):
     state, rates, config = fixture

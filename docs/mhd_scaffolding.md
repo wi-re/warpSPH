@@ -151,6 +151,10 @@ specialize on the Core scalar type. Release comparisons require FP64.
   status failures stop advancement. The [verification
   exporter](../examples/spmhd/cuda_history.py) reads a bounded block of
   snapshots outside the solver. Full adaptive trajectories are forward-only.
+- The SPMHD neighbor, density and particle-rate modules share a CUDA
+  launch size of 64 threads per block. Each thread visits one particle’s
+  neighbors in the same order. The shared grid builder, tiled reductions
+  and integration driver keep their own launch policies.
 
 Use the monitored CLI below to run whole trajectories. The [matrix
 driver](../examples/spmhd/matrix_cuda.py) can also score multiple
@@ -227,7 +231,16 @@ Startup evaluates derivatives twice before raising the viscosity coefficient
 to the local target. The [viscosity predictor](../src/warpSPH/modules/spmhd/viscosity.py)
 uses immediate growth and implicit decay with the predicted sound speed.
 The [shared leapfrog](../src/warpSPH/schemes/experimental/spmhd.py) starts with a positive
-interval here. The release stores reciprocal Ω, div v and the switch
+interval here. The [position adapter](../src/warpSPH/systems/spmhd.py)
+uses the release's [half velocity kick](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/step_leapfrog.F90#L167-L191)
+before the [position drift](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/step_leapfrog.F90#L484-L492).
+The shared position update adds Δt (v + ½ Δt a) to x. NDSPMHD instead
+adds Δt v and then ½ Δt² a separately. These expressions are algebraically
+equivalent. Their different rounding can change which FP32 reciprocal
+support correction the next density solve saves. The prior derivative
+in the stage file retains the original velocity.
+
+The release stores reciprocal Ω, div v and the switch
 coefficients in FP32 even in its double build. The velocity criterion in
 [step_leapfrog.F90](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/step_leapfrog.F90)
 divides the maximum squared velocity correction by the RMS speed.
@@ -476,6 +489,16 @@ Include scalar `gamma=2` and `mu=1` alongside the primitive arrays and time.
   stays at the predictor sum. The [clock](../src/warpSPH/modules/timestep/spmhd.py)
   uses the release force and Courant constraints and clips to each
   scheduled output. The AV limit is recorded separately.
+
+For uncleaned 2D NDSPMHD runs, the [validator](../examples/spmhd/validate_nd21_2d.py)
+reports the strict raw clock test alongside the effect on the proposed
+interval. It excludes the zero-duration bootstrap and the unused final
+proposal when counting decisions. `forceShortensStep` counts reductions
+relative to the minimum of the Courant bound and time to the next dump.
+`peakSelectedDtError` compares the reconstructed three-way minimum with
+the actual interval. A large raw force-clock difference can occur when
+the residual acceleration is close to zero, even with identical selected
+intervals.
 
 
 ## Matching the Ryu–Jones and Tóth inflow tubes

@@ -147,7 +147,14 @@ class SPMHDSystem(BaseSystem):
     def apply_position_update(self, update, spec, **kwargs):
         # The shared position helper needs acceleration with the same dimension
         # as x. MHD still integrates three velocity components.
-        projected = BaseSystemUpdate(update.dxdt, update.driftAcceleration)
+        velocity = update.dxdt
+        config = self.schemeConfig
+        if config is not None and config.phantom and spec.update_velocity_dt is not None:
+            # Phantom v1.0 step_leapfrog.F90 rounds the half kick into v
+            # before step_extern_sph drifts x with that velocity.
+            velocity = velocity + (0.5 * spec.derivative_dt) * update.driftAcceleration
+            spec = replace(spec, update_velocity_dt=None)
+        projected = BaseSystemUpdate(velocity, update.driftAcceleration)
         return super().apply_position_update(projected, spec, **kwargs)
 
     def apply_quantity_update(self, update, spec, **kwargs):
