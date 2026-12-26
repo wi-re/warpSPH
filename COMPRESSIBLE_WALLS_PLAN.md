@@ -39,11 +39,17 @@ On 26 December the user authorized geometry changes in a separate linked
 Core worktree. [MFM and MFV](docs/meshless.md#reflected-analytic-walls)
 now complete the raw moments and gas slopes, retain the prescribed wall
 motion and apply impermeable pressure work to the conserved state.
-Both orders ran on CUDA. The closed-box volume defect is resolved.
-Gas centres cross the flat side walls in the shock case even at half
-the meshless CFL factor. Centres also enter the moving disc. Keep containment and
-local pressure accuracy open. See the paired boundary checkout under
-`results/meshless-walls-20261226/comparison.md`.
+Both orders ran on CUDA. Geometry reuse now restores the requested
+wall placement after another stage moves shared elements. Repeating both
+moving-disc runs preserved all saved gas fields.
+
+The periodic Sod control reproduces the early kinetic energy deficit
+and reverse velocity ahead of the shock. Refinement reduces the energy
+error. Individual rows at a flat wall still have opposing transverse
+forces in uniform gas. Keep side-wall and disc containment open. Assess
+the discrete gas-face and wall-area mismatch separately from the periodic
+gas error. See `results/meshless-dynamics-20261226/comparison.md` and
+`results/meshless-walls-20261226/comparison.md` in curvatureBoundaries.
 
 ## CRKSPH analytic wall review
 
