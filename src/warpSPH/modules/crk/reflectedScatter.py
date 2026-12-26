@@ -182,6 +182,21 @@ def completeVelocityGradient(gradient, state, domain, kernel, volumes, crk, cont
     return gradient
 
 
+@wp.func
+def scatterReach(rows: fb.InteractionRows, gas: adjacencyData, i: int, candidates: int,
+                 penetration: scalar_t) -> scalar_t:
+    if candidates == 0 or (candidates == 1 and fb.image_count(rows) == 1):
+        return scalar_t(wp.inf)
+    # If the largest live donor support misses this map, every donor misses.
+    # Use the same signed-contact margin as the individual donor test.
+    maximum_support = scalar_t(0)
+    start = gas.neighborOffsets[i]
+    for k in range(gas.numNeighbors[i]):
+        j = int(gas.neighborList[start + offset_t(k)])
+        maximum_support = wp.max(maximum_support, rows.supports[j])
+    return maximum_support + penetration
+
+
 _vec8 = wp.types.vector(length=8, dtype=scalar_t)
 
 
@@ -201,12 +216,13 @@ def _complete_moments_2d(
     di0, di1, di2 = vec2(d0[i]), mat22(d1[i]), _vec8(d2[i])
     count = wp.int32(num_neighbors[i])
     penetration = depth[0]
+    reach = scatterReach(rows, gas, i, candidates, penetration)
     start = gas.neighborOffsets[i]
     for neighbor in range(candidates):
         hit = fb.element_interaction(rows, i, neighbor)
         for image_index in range(fb.image_count(rows)):
             geometry = fb.image_geometry(rows, hit, image_index)
-            if not geometry.active:
+            if not geometry.active or geometry.distance >= reach:
                 continue
             for k in range(gas.numNeighbors[i]):
                 j = int(gas.neighborList[start + offset_t(k)])
@@ -256,12 +272,13 @@ def _accumulate_density_2d(
     mass_sum, volume_sum = scalar_t(numerator[i]), scalar_t(denominator[i])
     ai, bi = a[i], b[i]
     penetration = depth[0]
+    reach = scatterReach(rows, gas, i, candidates, penetration)
     start = gas.neighborOffsets[i]
     for neighbor in range(candidates):
         hit = fb.element_interaction(rows, i, neighbor)
         for image_index in range(fb.image_count(rows)):
             geometry = fb.image_geometry(rows, hit, image_index)
-            if not geometry.active:
+            if not geometry.active or geometry.distance >= reach:
                 continue
             for k in range(gas.numNeighbors[i]):
                 j = int(gas.neighborList[start + offset_t(k)])
@@ -303,6 +320,7 @@ def _complete_velocity_gradient_2d(
     velocity = velocities[i]
     ai, bi, dai, dbi = a[i], b[i], da[i], db[i]
     penetration = depth[0]
+    reach = scatterReach(rows, gas, i, candidates, penetration)
     start = gas.neighborOffsets[i]
     for neighbor in range(candidates):
         hit = fb.element_interaction(rows, i, neighbor)
@@ -310,7 +328,7 @@ def _complete_velocity_gradient_2d(
         wall_velocity = vec2(body_velocities[body, 0], body_velocities[body, 1])
         for image_index in range(fb.image_count(rows)):
             geometry = fb.image_geometry(rows, hit, image_index)
-            if not geometry.active:
+            if not geometry.active or geometry.distance >= reach:
                 continue
             for k in range(gas.numNeighbors[i]):
                 j = int(gas.neighborList[start + offset_t(k)])
