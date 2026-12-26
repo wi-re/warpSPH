@@ -15,6 +15,7 @@ checks a moving disc and a fixed box. Keep sampled walls as the default.
 
 The opt-in setting on the experimental branch is
 `--wallRepresentation reflected --supportMode KernelMeanSymmetric`.
+For conserved MFM and MFV rates see [meshless walls](meshless.md#reflected-analytic-walls).
 Use `--scheme CompSPH`, `Monaghan`, `PESPH` (pressure-energy), `GSPH` or
 `CRKSPH`. The Gaussian convolution of Inutsuka GSPH is outside
 this B7 implementation. The shared interface admits a single ideal gas,
