@@ -19,23 +19,20 @@ rows described the pre-implementation survey and are obsolete.
 
 ## Analytic wall extensions
 
-**Matched volume trial, 26 December.** The user approved using the existing
-apparent CRK area for all 2D reflected force, reaction and work. Preserve
-incident density, pressure, support, gas laws and sampled defaults.
-Compare the first transverse impulse, containment, pressure, conservation,
-moving-wall work and cost with the density-area baseline at a466f109.
-Check time-step sensitivity. Keep qualification open for any regression.
+**Matched volume trial, 26 December.** The approved 2D reflected CRKSPH
+trial uses the existing apparent area for force, reaction and work.
+Against the density-area control at a466f109, observed outer-box exits
+disappeared in the Sod runs but obstacle penetration increased. Moving
+disc work closes. The CUDA FP32 bow-shock side torque fails its resolved
+signal check. Keep sampled defaults. See the [wall model](docs/crk-analytic-wall-model.md#polygon-obstacles)
+and the paired boundary checkout's measurements and videos in `results/crk-sidewalls-20261226/matched.md`.
 
 **Merge criterion, 26 December.** The user selected 2D polygon obstacles
-and deferred 3D. The [Sod case](docs/crk-analytic-wall-model.md#polygon-obstacles)
-accepts one strictly convex obstacle. All seven reflected schemes finished
-the wedge. CRKSPH also ran a custom pentagon, with matched sampled controls
-for both shapes. PESPH briefly entered the wedge and CRKSPH briefly
-entered the pentagon. Investigate the early transverse force and donor
-scan cost. Check rejection of unsupported polygons before the first
-search and the availability of reflected donors in narrow gaps.
-The paired boundary checkout holds the measurements in
-`results/crk-polygons-20261226/comparison.md`.
+and deferred 3D. All seven reflected schemes finished the wedge. CRKSPH
+also ran a pentagon with sampled and reflected walls. The solver checks
+the placed convex loop before search. The tighter donor scan preserves
+the recorded wedge trajectory. Containment, cost and inverse donors in
+thin passages remain open. Keep obstacles isolated.
 
 On 26 December the user requested CompSPH, Monaghan and PESPH first,
 then Godunov SPH, MFM and finally MFV. This supersedes the original
