@@ -1,6 +1,6 @@
 # Compressible walls — current plan
 
-Updated 25 December 2026. Index: [PLANS.md](PLANS.md).
+Updated 26 December 2026. Index: [PLANS.md](PLANS.md).
 
 ## Existing support and limitation
 
@@ -34,9 +34,13 @@ Leave a possible analogue of noPenShift for later evaluation.
 **Current result.** Reflected supports, loads and work continue through
 zero gap. The sampled Sedov wall delivers more impulse before the first
 reflected crossing and fails later with non-finite velocities. The
-moving disc has separate startup and wake penetrations. Containment
+moving disc has separate startup and wake penetrations. After recovery,
+gas pressure removes less energy from the two particles closest to the rear
+of the disc. The direct wall term cools both. The velocity gradient reports
+more compression than the density history supports. Investigate that
+discrepancy before attributing the heating to penetration. Containment
 remains open. See the paired boundary checkout's
-`results/crk-signed-20261225/README.md`.
+`results/crk-signed-20261225/README.md` and `docs/derivations/crk-wake-work.md`.
 
 **Wall crossing.** A real gas particle centre passes from the gas side
 or the surface into the solid. Use the physical surface at the same
