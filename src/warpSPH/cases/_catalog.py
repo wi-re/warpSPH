@@ -61,7 +61,7 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'columnCollapse': 'Water-column collapse in a closed tank (2D): a released column oscillates '
                    'under gravity.',
  'cylinderCompression': 'Shock-free axial piston compression of ideal gas in a unit-area cylinder (1D).',
- 'cylinderWake': 'Periodic delta-SPH wake past a stationary sampled no-slip disc.',
+ 'cylinderWake': 'Periodic delta-SPH wake past a stationary no-slip disc.',
  'dambreak': 'Dam break with optional obstacle (2D), weakly compressible deltaSPH.',
  'drivenSquare': 'Square rigid body driven back and forth through fluid (2D), weakly compressible '
                  'deltaSPH.',
