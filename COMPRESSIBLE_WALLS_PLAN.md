@@ -27,6 +27,20 @@ Compare smooth compression with the exact solution, then shock and
 moving-disc cases. Check work, containment and positivity before
 considering any production recommendation. Keep sampled defaults.
 
+The four additional SPH schemes ran the three registered examples on
+CUDA. The [shared derivation](docs/crk-analytic-wall-model.md#other-compressible-sph-consumers)
+and [pressure-energy sums](docs/pesph.md#reflected-analytic-walls) describe
+the implemented physics. The paired curvatureBoundaries checkout holds
+the measurements under `results/compressible-walls-20261226/comparison.md`.
+Disc crossings occurred on every scheme. Monaghan and PESPH also finished
+the shock case with gas centres outside the box. Keep containment open.
+
+MFM and MFV cannot yet consume the reflected moments. Core inverts the
+gas-only sums inside `MeshlessWarp.build`. A registered closed-box check
+found a 38.2% first-cell volume excess. The next decision concerns access
+to sums before inversion, with Core retaining ownership of the inverse.
+No meshless scheme is admitted for element walls.
+
 ## CRKSPH analytic wall review
 
 **Scope confirmed 25 December.** Evaluate analytic walls with the
@@ -79,8 +93,8 @@ A rejected midpoint is a trial penetration. Discrete observations
 alone do not establish the exact crossing time.
 
 On 21 December 2026 the user requested work on separate branches in
-warpSPH and curvatureBoundaries, starting in 1D where feasible. Keep
-Godunov for later and leave MFM and MFV out of this pass. Follow the
+warpSPH and curvatureBoundaries, starting in 1D where feasible. The
+26 December direction above supersedes the initial deferral. Follow the
 boundary repository's active plan on both branches. On 22 December the
 user directed that separate worktrees and dedicated experimental branches
 continue clear follow-ups after each review, including investigating failures.
