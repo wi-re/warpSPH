@@ -111,7 +111,7 @@ def test_reuse_rejects_binary_from_another_setup(tmp_path):
 
 @pytest.mark.parametrize('options', [dict(perturb=True), dict(diagnosticHook=lambda _: None)])
 def test_reuse_rejects_additional_source_changes(tmp_path, options):
-    with pytest.raises(ValueError, match='unmodified release setup'):
+    with pytest.raises(ValueError, match='without custom source hooks'):
         planar.build(tmp_path/'target', tmp_path, planar.WAVE, True, reuseBuild=tmp_path/'source', **options)
 
 

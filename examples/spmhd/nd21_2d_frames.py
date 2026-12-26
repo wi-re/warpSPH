@@ -21,13 +21,14 @@ class Frames:
         self.loop = deck.name == 'jadvect'
         self.equilibrium = deck.equilibrium is not None
         self.wave = deck.wave and not self.equilibrium
-        fourPanels = self.rotor or self.blast
+        self.layer = deck.layer
+        fourPanels = self.rotor or self.blast or self.layer
         self.offsets = [(0, 0), (363, 0), (0, 435), (363, 435)] if fourPanels else [
             (0, 0), (363, 0), (726, 0)]
         self.canvas = scene.SceneCanvas(size=(746, 946) if fourPanels else (1110, 510),
                                         bgcolor='#102036', show=False)
         parent = self.canvas.scene
-        self.heading = self.label('', 32, 31, font_size=17, anchor_x='left')
+        self.heading = self.label('', 32, 31, font_size=14 if self.layer else 17, anchor_x='left')
         self.colors = Colormap(['#293a6d', '#256e99', '#1aa99d', '#a2d58d', '#ffe596'])
         self.diverging = Colormap(['#55bbdd', '#172a41', '#ffb153'])
         self.arrays = [scene.visuals.Markers(parent=parent) for _ in self.offsets]
@@ -41,6 +42,9 @@ class Frames:
             captions = ('Density', 'Gas pressure', 'Mach number', 'Magnetic pressure')
         if self.blast:
             captions = ('Density', 'Gas pressure (log10)', 'Magnetic pressure', 'Divergence error')
+        if self.layer:
+            captions = ('Density', 'Normal velocity', 'Total pressure' if deck.contact else 'Transverse field',
+                        'Divergence error')
         if fourPanels:
             for markers in self.arrays:
                 markers.set_gl_state('translucent', depth_test=False)
@@ -65,6 +69,10 @@ class Frames:
         if self.equilibrium:
             lattice = 'perturbed' if deck.perturbed else 'ordered'
             case = f'force {deck.imagforce}   /   beta {deck.equilibrium:g}   /   {lattice}'
+        if self.layer:
+            case = f'Contact αu={deck.alphaUMin:g}' if deck.contact else f'KH Bx={deck.layerBx:g}'
+            if deck.unseeded:
+                case += ' unseeded'
         self.heading.text = f"{self.title}   /   {case}   /   t = {row['time']:.4f}   /   step {step}"
         lo, hi = deck.bounds
         pos = (np.column_stack((row['x'], row['y'])) - lo) / (hi-lo)
@@ -73,7 +81,16 @@ class Frames:
         size = 1.1 * np.sqrt(height*width / len(xy))
         if self.rotor:
             size = max(2.5, size)
-        if self.equilibrium:
+        if self.layer:
+            third = row['By']
+            limit = .15*deck.layerBx
+            low, high, cmap = -limit, limit, self.diverging
+            if deck.contact:
+                third = row['p'] + .5*sum(row[k]**2 for k in ('Bx', 'By', 'Bz'))
+                low, high, cmap = 2.125, 3.125, self.colors
+            fields = [(0, row['rho'], .75, 2.25, self.colors), (1, row['vy'], -.1, .1, self.diverging),
+                      (2, third, low, high, cmap)]
+        elif self.equilibrium:
             size *= .65
             fields = [(0, row['rho'], .95, 1.05, self.colors), (1, row['vx'], -.05, .05, self.diverging)]
         elif self.wave:
@@ -104,7 +121,7 @@ class Frames:
                 fields = [(0, row['rho'], 0., .65, self.colors), (1, pressure, 0., .18, self.colors)]
         divergencePanel = None
         if not self.rotor:
-            divergencePanel = 3 if self.blast else 2
+            divergencePanel = len(self.arrays)-1
             err = row['h'] * np.abs(row['divB']) / 1.e-3 if self.loop else divergence(row)
             fields.append((divergencePanel, np.log10(np.maximum(err, 1.e-12)), -6., -1., self.colors))
         for i, data, low, high, cmap in fields:

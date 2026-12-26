@@ -14,6 +14,7 @@ import numpy as np
 from nd21_reference import (COLUMNS, EXTRA, RESISTIVITY_CONTROLS, TRACE, instrument, record, resistivityInputs,
                             resistivityLabel, reuseBinary, run, unpack)
 from nd21_blast_setup import BLAST_PAPER, blastSetup
+from nd21_layer_setup import KH_BX, LAYER_INPUT, LAYER_SETUP, layerMetadata, layerSetup
 from nd21_tensile_setup import equilibriumOptions, equilibriumSetup
 
 
@@ -29,6 +30,11 @@ class Deck:
     perturbed: bool = False
     alphaBMin: float | None = None
     iavlimB: int = 0
+    contact: bool = False
+    layerBx: float = KH_BX
+    iavlim: int = 1
+    alphaUMin: float = 1.
+    unseeded: bool = False
 
     @property
     def key(self):
@@ -55,9 +61,13 @@ class Deck:
         return self.name == 'jadvect'
 
     @property
+    def layer(self):
+        return self.name == 'kh'
+
+    @property
     def imagforce(self):
         return {'mshk1': 2, 'mstable': 6, 'munstable': 3,
-                'morstang': 6, 'mrotor': 6, 'mblast': 6, 'jadvect': 2}[self.name]
+                'morstang': 6, 'mrotor': 6, 'mblast': 6, 'jadvect': 2, 'kh': 2}[self.name]
 
     @property
     def template(self):
@@ -65,6 +75,8 @@ class Deck:
 
     @property
     def path(self):
+        if self.layer:
+            return Path('ndspmhd-examples') / Path(LAYER_INPUT).parent
         directory = {
             'mshk1': 'test1.1-2Dbriowu-shock', 'mstable': 'test4-2.5Dalfvenwave',
             'morstang': 'test6-2Dorszag-tang-vortex', 'mrotor': 'test5-2Dmhdrotor',
@@ -78,7 +90,7 @@ class Deck:
 
     @property
     def evolvesRatio(self):
-        return self.wave or self.blast or self.name == 'mrotor'
+        return self.wave or self.blast or self.layer or self.name == 'mrotor'
 
     @property
     def bounds(self):
@@ -98,6 +110,10 @@ VORTEX = Deck('morstang', 1./128, 1., .01)
 ROTOR = Deck('mrotor', .005, .15, .01)
 LOOP = Deck('jadvect', .02, 10., .1)
 BRIO2D = Deck('mshk1', .000705, .08, .01)
+KH = Deck('kh', 1./256, 3.5, .035, courant=.4)
+LAYER_RESOLUTIONS = (32, 64, 96)
+LAYER_END = 6*.035
+KH_FIELDS = (('', KH_BX), ('-weak', .05), ('-strong', 1.))
 
 
 def equilibriumDeck(beta, perturbed, force, *, courant=.3):
@@ -108,6 +124,16 @@ def equilibriumDeck(beta, perturbed, force, *, courant=.3):
 
 CASES = {
     'mshk1-2d': BRIO2D,
+    **{f'kh{nx}{tag}': replace(KH, psep=1./nx, end=LAYER_END, layerBx=bx)
+       for tag, bx in KH_FIELDS for nx in LAYER_RESOLUTIONS},
+    'kh256': replace(KH, end=LAYER_END),
+    **{f'kh96{tag}-unseeded': replace(KH, psep=1./96, end=LAYER_END, layerBx=bx, unseeded=True)
+       for tag, bx in KH_FIELDS},
+    'kh64-half': replace(KH, psep=1./64, end=LAYER_END, courant=.2),
+    'kh64-av2': replace(KH, psep=1./64, end=LAYER_END, iavlim=2),
+    **{f'contact{nx}{tag}': replace(KH, psep=1./nx, end=LAYER_END, contact=True, alphaUMin=minimum)
+       for tag, minimum in (('', 1.), ('-nocond', 0.)) for nx in LAYER_RESOLUTIONS},
+    'contact64-half': replace(KH, psep=1./64, end=LAYER_END, courant=.2, contact=True),
     'mrotor': ROTOR,
     **{f'blast{nx}': Deck('mblast', 1./nx, .02, .002) for nx in (32, 64, 128)},
     'blast64-half': Deck('mblast', 1./64, .02, .002, courant=.15),
@@ -152,10 +178,16 @@ GAMMA = 1.66666667
 
 def deckMetadata(deck):
     metadata = asdict(deck)
+    if not deck.unseeded:
+        del metadata['unseeded']
     if deck.equilibrium is None:
         del metadata['equilibrium'], metadata['perturbed']
     if deck.alphaBMin is None:
         del metadata['alphaBMin'], metadata['iavlimB']
+    if deck.layer:
+        metadata.update(layerMetadata(contact=deck.contact, bx=deck.layerBx, unseeded=deck.unseeded))
+    else:
+        del metadata['contact'], metadata['layerBx'], metadata['iavlim'], metadata['alphaUMin']
     if deck.blast:
         metadata.update(initialConditions=BLAST_PAPER, numericalDeck='NDSPMHD v2.1 mrotor',
                         pressureDensity='Reimpose prescribed pressure after summing startup density')
@@ -164,18 +196,23 @@ def deckMetadata(deck):
 
 def inputs(text, deck):
     """Only change declared controls, checking the unmodified deck first."""
-    original = CASES[deck.key if deck.name == 'mshk1' else deck.template]
+    original = KH if deck.layer else CASES[deck.key if deck.name == 'mshk1' else deck.template]
     controls = (('psep', 'psep'), ('C_cour', 'courant'), ('tmax', 'end'),
                 ('tout', 'interval'), ('idivbzero', 'cleaning'), ('imagforce', 'imagforce'))
     if deck.blast:
         controls += (('gamma', 'gamma'),)
-    for key, attr in controls:
+    if deck.layer:
+        controls += (('iavlim', 'iavlim'), ('alphaumin', 'alphaUMin'))
+    values = [(key, getattr(original, attr), getattr(deck, attr)) for key, attr in controls]
+    if deck.layer:
+        values.append(('imhd', 0, 1))
+    for key, old, new in values:
         pattern = rf'(?m)^( *{key} *= *)(\S+)'
         tokens = re.findall(pattern, text)
-        if len(tokens) != 1 or float(tokens[0][1]) != getattr(original, attr):
+        if len(tokens) != 1 or float(tokens[0][1]) != old:
             raise ValueError(f'Unexpected original {key}')
-        if getattr(deck, attr) != getattr(original, attr):
-            text = re.sub(pattern, rf'\g<1>{getattr(deck, attr)}', text)
+        if new != old:
+            text = re.sub(pattern, rf'\g<1>{new}', text)
     if deck.alphaBMin is not None:
         text = resistivityInputs(text, (deck.alphaBMin, deck.iavlimB), originalSwitch=0)
     return text
@@ -232,10 +269,16 @@ def perturbVelocity(path, *, randomSigns=False, wave=False):
 def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False, diagnosticHook=None,
           reuseEquilibrium=None, reuseBuild=None):
     if reuseBuild is not None and (reuseEquilibrium is not None or perturb or diagnosticHook is not None):
-        raise ValueError('Reusable binaries require an unmodified release setup or standard equilibrium capture')
+        raise ValueError('Build reuse requires a standard capture without custom source hooks')
     if reuseEquilibrium is not None and (deck.equilibrium is None or perturb or diagnosticHook is not None):
         raise ValueError('Reusable binaries are available for standard equilibrium captures')
     unpack(root, archives)
+    if deck.layer:
+        path = root / 'ndspmhd/src' / LAYER_SETUP
+        source = path.read_text()
+        patched = layerSetup(source, contact=deck.contact, bx=deck.layerBx, unseeded=deck.unseeded)
+        if patched != source:
+            path.write_text(patched)
     if deck.blast:
         path = root / 'ndspmhd/src/setup_rotor2D_mhd.f90'
         path.write_text(blastSetup(path.read_text()))

@@ -1,0 +1,25 @@
+--- a/src/pgen/kh.cpp
++++ b/src/pgen/kh.cpp
+@@ -84,11 +84,14 @@
+         for (int i=is; i<=ie; i++) {
+-          phydro->u(IDN,k,j,i) = 1.0;
+-          phydro->u(IM1,k,j,i) = vflow + amp*(ran2(&iseed) - 0.5);
+-          phydro->u(IM2,k,j,i) = amp*(ran2(&iseed) - 0.5);
++          // NDSPMHD v2.1 setup_kelvinhelmholtz2D.f90, equal-mass default.
++          const Real y = pcoord->x2v(j);
++          const Real x = pcoord->x1v(i);
++          const bool inner = std::abs(y) < 0.25;
++          const Real density = inner ? drat : 1.0;
++          Real vy = 0.0;
++          if (std::abs(std::abs(y) - 0.25) < 0.025)
++            vy = (y < 0.0 ? amp : -amp) * std::sin(2.0 * 3.1415926536 * (x + 0.5) * 6.0);
++          phydro->u(IDN,k,j,i) = density;
++          phydro->u(IM1,k,j,i) = density*(inner ? -vflow : vflow);
++          phydro->u(IM2,k,j,i) = density*vy;
+           phydro->u(IM3,k,j,i) = 0.0;
+-          if (std::abs(pcoord->x2v(j)) < 0.25) {
+-            phydro->u(IDN,k,j,i) = drat;
+-            phydro->u(IM1,k,j,i) = -drat*(vflow + amp*(ran2(&iseed) - 0.5));
+-            phydro->u(IM2,k,j,i) = drat*amp*(ran2(&iseed) - 0.5);
+-          }
+           // Pressure scaled to give a sound speed of 1 with gamma=1.4

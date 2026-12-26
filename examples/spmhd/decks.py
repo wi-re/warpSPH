@@ -46,7 +46,12 @@ def configuration(case, cleanSigma=None):
             'mblast': dict(imhd=1, tolh=.001, alphaBMin=1.),
             'jadvect': dict(tolh=.001, imagforce=2, iavlimu=1, alphaUMin=0., alphaBMin=0.),
         }
-        active = options[d.key]
+        if d.layer:
+            active = dict(ihvar=3, imhd=1, imagforce=2, tolh=.001, alphaMin=0., alphaBMin=0.,
+                          iavlim=d.iavlim, alphaUMin=d.alphaUMin, layerBx=d.layerBx, contact=d.contact,
+                          unseeded=d.unseeded)
+        else:
+            active = options[d.key]
         if d.alphaBMin is not None:
             active.update(alphaBMin=d.alphaBMin, iavlimB=d.iavlimB)
         return SPMHDConfig(case=d.key, dim=2, xmin=tuple(lo), xmax=tuple(hi),
@@ -77,6 +82,11 @@ def settings(case, config):
     if config.equilibriumBeta is None:
         record['config'].pop('equilibriumBeta')
         record['config'].pop('perturbed')
+    if not config.unseeded:
+        record['config'].pop('unseeded')
+    if config.layerBx is None:
+        record['config'].pop('layerBx')
+        record['config'].pop('contact')
     if case in PLANE:
         record['deck'] = deckMetadata(PLANE[case])
     elif case in LINE:

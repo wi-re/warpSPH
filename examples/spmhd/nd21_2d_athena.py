@@ -17,17 +17,20 @@ from nd21_athena import COLUMNS, runAthena
 
 _FIELDS = dict(COLUMNS, y='x2v')
 _FACE_FIELDS = dict(BxFace='B1', ByFace='B2', BzFace='B3')
-_DECKS = {'vortex': replace(VORTEX, end=.5, courant=.4), 'blast': CASES['blast64']}
-_GENERATORS = {'vortex': 'orszag_tang', 'blast': 'blast'}
-_RESOLUTIONS = {'vortex': (128, 256), 'blast': (256, 512)}
+_LAYERS = ('kh64', 'kh64-weak', 'kh64-strong')
+_DECKS = {'vortex': replace(VORTEX, end=.5, courant=.4), 'blast': CASES['blast64'],
+          **{k: CASES[k] for k in _LAYERS}}
+_GENERATORS = {'vortex': 'orszag_tang', 'blast': 'blast', **dict.fromkeys(_LAYERS, 'kh')}
+_RESOLUTIONS = {'vortex': (128, 256), 'blast': (256, 512), **dict.fromkeys(_LAYERS, (128, 256))}
+_KH_SHA = 'dd6422a9edf3234a7d157990679bd8ce08a6328a0a81d088b57a8b7a5c0b5cef'
 _BLAST_INPUT = dict(radius=.125, ramp=0., pamb=1., prat=100., damb=1., drat=1.,
                     b0=10., angle=0., x1_0=0., x2_0=0., x3_0=0.)
 
 
 def athenaInput(nx, case='vortex'):
-    """Single periodic FP64 table block using an unmodified Athena++ generator."""
+    """Single periodic FP64 table block for a pinned Athena++ generator."""
     deck = _DECKS[case]
-    variable = 'prim,b' if deck.blast else 'prim'
+    variable = 'prim,b' if deck.blast or deck.layer else 'prim'
     sections = {
         'job': dict(problem_id=deck.name),
         'output1': dict(file_type='tab', variable=variable, data_format='%24.16e', dt=deck.interval),
@@ -40,6 +43,8 @@ def athenaInput(nx, case='vortex'):
     }
     if deck.blast:
         sections['problem'] = _BLAST_INPUT
+    if deck.layer:
+        sections['problem'] = dict(iprob=1, vflow=.5, drat=2., amp=.025, b0=deck.layerBx)
     return '\n\n'.join(
         f'<{section}>\n' + '\n'.join(f'{key} = {value}' for key, value in entries.items())
         for section, entries in sections.items()) + '\n'
@@ -87,6 +92,21 @@ def checkBlastInitial(row):
         raise ValueError('Athena++ blast initial snapshot differs from the prescribed state')
 
 
+def checkLayerInitial(row, deck):
+    """Reject a stock random-seed run or a mismatched parallel field."""
+    x, y = row['x'], row['y']
+    inner = np.abs(y) < .25
+    signed = np.where(y < 0., .025, -.025)
+    vy = np.where(np.abs(np.abs(y)-.25) < .025, signed*np.sin(2.*3.1415926536*(x+.5)*6.), 0.)
+    if (not np.array_equal(row['rho'], np.where(inner, 2., 1.))
+            or not np.array_equal(row['vx'], np.where(inner, -.5, .5))
+            or not np.allclose(row['vy'], vy, atol=1.e-14, rtol=0.)
+            or not np.allclose(row['p'], 2.5, atol=1.e-14, rtol=0.)
+            or any(np.any(row[k] != deck.layerBx) for k in ('Bx', 'BxFace'))
+            or any(np.any(row[k]) for k in ('By', 'Bz', 'ByFace', 'BzFace', 'vz'))):
+        raise ValueError('Athena++ shear setup differs from the prescribed layer')
+
+
 def interpolateTargets(times, targets, snapshots, *, gamma=VORTEX.gamma):
     """Linearly interpolate primitive snapshots using the exact logged times."""
     if (times.ndim != 1 or not np.all(np.diff(times) > 0.)
@@ -108,12 +128,13 @@ def capture(root, nx, clocks, case='vortex'):
     from warpSPH.runner.media import encodeFrames
 
     deck = _DECKS[case]
-    title = f'Athena++ CT {nx}²' if deck.blast else f'Athena++ HLLD / CT   {nx}×{nx}'
+    useFaces = deck.blast or deck.layer
+    title = f'Athena++ CT {nx}²' if useFaces else f'Athena++ HLLD / CT   {nx}×{nx}'
     view = Frames(root, deck, title)
     steps, times, snapshots = [], [], []
     try:
         for path in sorted(root.glob('*.block0.*.tab')):
-            step, headerTime, frame = readGrid(path, nx, gamma=deck.gamma, faceFields=deck.blast)
+            step, headerTime, frame = readGrid(path, nx, gamma=deck.gamma, faceFields=useFaces)
             if not ((step == 0 if not steps else steps[-1] < step) and step < len(clocks)):
                 raise ValueError(f'Unexpected Athena++ output cycle {step}')
             t = clocks[step]
@@ -126,6 +147,8 @@ def capture(root, nx, clocks, case='vortex'):
                     checkBlastInitial(frame)
                     expectedSpeed = np.sqrt((deck.gamma*_BLAST_INPUT['pamb'] + _BLAST_INPUT['b0']**2)
                                             / _BLAST_INPUT['damb'])
+                if deck.layer:
+                    checkLayerInitial(frame, deck)
                 alarm = 100 * max(expectedSpeed, speed)
                 x, y = frame['x'], frame['y']
             if speed > alarm:
@@ -141,9 +164,9 @@ def capture(root, nx, clocks, case='vortex'):
         raise RuntimeError('Athena++ endpoint table is missing')
     times = np.asarray(times)
     fields = {k: np.stack([frame[k] for frame in snapshots]) for k in snapshots[0]}
-    targetTimes = deck.times if deck.blast else np.array([0., .1, .15, deck.end])
+    targetTimes = deck.times if useFaces else np.array([0., .1, .15, deck.end])
     targets = interpolateTargets(times, targetTimes, fields, gamma=deck.gamma)
-    divergenceOperator = 'faceCenteredCT' if deck.blast else 'centeredDifference'
+    divergenceOperator = 'faceCenteredCT' if useFaces else 'centeredDifference'
     np.savez(root / 'reference.npz', x=x, y=y, time=times, step=steps, nx=nx, gamma=deck.gamma, mu=1.,
              case=deck.name, divergenceOperator=divergenceOperator, **fields, **targets)
     if not encodeFrames(str(root), framerate=10, gif=False):
@@ -154,7 +177,7 @@ def capture(root, nx, clocks, case='vortex'):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', choices=_DECKS, default='vortex')
-    parser.add_argument('--nx', type=int, help='vortex: 128 or 256; blast: 256 or 512')
+    parser.add_argument('--nx', type=int, help='128 or 256 for vortex and shear, 256 or 512 for blast')
     parser.add_argument('--exportRoot', type=Path, required=True)
     parser.add_argument('--executable', type=Path, required=True)
     args = parser.parse_args()
@@ -175,7 +198,9 @@ def main():
     (root / 'configure.log').write_text(configuration)
     (root / 'athinput').write_text(athenaInput(nx, args.case))
     tree = executable.parent.parent
-    sourceInput = 'blast' if deck.blast else 'orszag-tang'
+    if deck.layer and hashlib.sha256((tree/'src/pgen/kh.cpp').read_bytes()).hexdigest() != _KH_SHA:
+        raise ValueError('Build Athena++ at 5756e631 with examples/spmhd/athena_kh.patch')
+    sourceInput = 'orszag-tang' if args.case == 'vortex' else generator
     for item in ('build-command.txt', 'build.log', f'src/pgen/{generator}.cpp', f'inputs/mhd/athinput.{sourceInput}'):
         source = tree / item
         if source.is_file():

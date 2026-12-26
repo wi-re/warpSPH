@@ -39,6 +39,7 @@ class RateParameters:
     compression: scalar_t
     thermalFloor: scalar_t
     fixedPeriodicGhosts: wp.bool
+    saturatingViscositySource: wp.bool
     conductivitySwitch: wp.bool
     resistivitySwitch: int
     nativeRatio: wp.bool
@@ -320,7 +321,11 @@ def _gatherRates(
     cleanSpeed = wp.sqrt(wave2)
     decay = (params.decay * cleanSpeed) / h
     alpha = viscosity[i]
-    compression = wp.max(drho * inverseRho, zero) * (scalar_t(2.) - alpha)
+    # NDSPMHD iavlim=1 uses the Morris–Monaghan compression source.
+    # Mode 2 also weights it by the distance to the source saturation level.
+    compression = wp.max(drho * inverseRho, zero)
+    if params.saturatingViscositySource:
+        compression *= scalar_t(2.) - alpha
     dalpha = (params.alphaMin - alpha) * decay + params.compression * compression
     dalphaU = zero
     if params.conductivitySwitch:
@@ -511,6 +516,7 @@ def _parameters(config):
     params.decay = config.avdecayconst
     params.compression = math.log(4.) / math.log((config.gamma + 1.) / (config.gamma - 1.))
     params.thermalFloor = torch.finfo(get_torch_precision()).eps
+    params.saturatingViscositySource = config.iavlim == 2
     params.conductivitySwitch = config.iavlimu == 1
     params.resistivitySwitch = config.iavlimB
     params.nativeRatio = config.imhd == 1

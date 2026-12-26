@@ -95,6 +95,7 @@ def _magnetic(state, config):
     _config(imhd=11, alphaUMin=1., alphaBMin=.1),
     _config(imhd=11, iavlimu=1, alphaUMin=0., alphaBMin=0.),
     _config(imagforce=2, backgroundBx=.75),
+    _config(imhd=1, imagforce=2, alphaMin=0., iavlim=1),
     _config(1, imagforce=5, iavlimB=2),
     _config(1, imhd=1, imagforce=2, backgroundBx=1.410474, alphaBMin=.75),
 ])
@@ -160,8 +161,10 @@ def test_pair_rates_match_force_induction_and_dissipation(device, config):
     _assert(result.symmetricDivergence, rho * m.flip(0) * signs * symmetricWeight)
     decay = config.avdecayconst * wave2.sqrt()/h
     compression = math.log(4.)/math.log((config.gamma+1.)/(config.gamma-1.))
-    _assert(result.dalphadt, (config.alphaMin-state.viscosity)*decay +
-            compression*(result.drhodt/rho).clamp_min(0.)*(2.-state.viscosity))
+    source = compression * (result.drhodt/rho).clamp_min(0.)
+    if config.iavlim == 2:
+        source *= 2.-state.viscosity
+    _assert(result.dalphadt, (config.alphaMin-state.viscosity)*decay + source)
     if config.iavlimu:
         distance = (state.positions[0]-state.positions[1]).norm()
         laplacian = (m/rho).flip(0) * (u - u.flip(0)) * gradient / distance

@@ -49,6 +49,9 @@ class SPMHDConfig:
     alphaMax: float = 1.
     equilibriumBeta: float | None = None
     perturbed: bool = False
+    layerBx: float | None = None
+    contact: bool = False
+    unseeded: bool = False
 
     @property
     def phantom(self):
@@ -94,9 +97,11 @@ class SPMHDConfig:
             raise ValueError('Invalid SPMHD physical or timestep controls')
         if self.ikernel not in (0, 3) or self.ihvar not in (2, 3) or self.imhd not in (1, 11):
             raise ValueError('Unsupported kernel, smoothing length or induction choice')
-        if (self.iav != 2 or self.iavlim != 2 or self.iavlimu not in (0, 1) or self.iavlimB not in (0, 1, 2, 3)
+        if (self.iav != 2 or self.iavlim not in (1, 2) or self.iavlimu not in (0, 1) or self.iavlimB not in (0, 1, 2, 3)
                 or (self.iavlimu and self.dim != 2)):
             raise ValueError('Unsupported dissipation switches')
+        if self.iavlim == 1 and self.phantom:
+            raise ValueError('The NDSPMHD viscosity source is unavailable on Phantom decks')
         if self.fixedX and (self.dim != 2 or self.iavlimu or self.iavlimB
                             or self.idivbzero or self.cleanSigma is not None):
             raise ValueError('Fixed x strips require a 2D slab with fixed conductivity, resistivity and no cleaning')
@@ -121,6 +126,16 @@ class SPMHDConfig:
             raise ValueError('The periodic planar equilibrium requires a positive plasma beta')
         if self.perturbed and self.equilibriumBeta is None:
             raise ValueError('The alternating column perturbation requires an equilibrium')
+        if self.case == 'kh':
+            if (self.dim != 2 or self.xmin != (-.5, -.5) or self.xmax != (.5, .5) or self.fixedX
+                    or self.layerBx is None or not math.isfinite(self.layerBx) or self.layerBx < 0.):
+                raise ValueError('The planar layers require a periodic unit square and a finite layer field')
+            if self.contact and self.layerBx != .5:
+                raise ValueError('The pressure-balanced contact requires an exterior field of 0.5')
+            if self.contact and self.unseeded:
+                raise ValueError('The unseeded control requires a shear layer')
+        elif self.layerBx is not None or self.contact or self.unseeded:
+            raise ValueError('Layer initial conditions require the kh deck')
         if self.cleanSigma is not None and (
                 self.idivbzero or not math.isfinite(self.cleanSigma) or self.cleanSigma < 0.):
             raise ValueError('Constrained cleaning requires sigma >= 0 and the native switch off')

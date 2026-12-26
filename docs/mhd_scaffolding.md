@@ -554,6 +554,112 @@ transverse induction and momentum balances. A separate linear fit to
 the half-density contour in the last five dumps tests mass independently.
 
 
+## Magnetic pressure balance and shear layers
+
+The [layer cases](../examples/spmhd/nd21_2d_reference.py) turn on
+`imhd=1` in NDSPMHD v2.1 `HYDRO/test6-2Dkhinstability/kh.in`. The
+shipped input is hydrodynamic even though its setup assigns Bx = 0.5.
+The nominal magnetic input retains the Fortran setup byte for byte.
+[Price (2008), Eq. 41](https://arxiv.org/pdf/0709.2772#page=19)
+specifies the mode-six perturbation. The horizontal velocities have
+opposite signs in the release compared with the description in that
+paper. Use the release values, +0.5 outside |y| < 0.25 and −0.5 inside.
+The corresponding densities are 1 and 2, gas pressure is 2.5 and
+γ = 1.66666667. The two interfaces have opposite transverse perturbations
+of peak 0.025 in strips of half-width 0.025. The initial square is
+periodic with unit side length and centered at zero.
+
+[Warp sampling](../src/warpSPH/sample/spmhd_layer.py) fills three
+hexagonal regions in release order. The release imposes periodicity
+after the fill, so retain the integer row counts even when odd. Equal
+mass comes from the lower strip. The total discrete mass can differ
+from 1.5. The same two density passes as the rotor case reimpose the
+assigned gas pressures. The second pass leaves small pressure changes.
+
+| Controls | Difference from the magnetic input |
+|---|---|
+| `kh32`, `kh64`, `kh96`, `kh256` | Outer spacing 1/N. Only 256 uses the original spacing. All stop at six output intervals, t ≈ 0.21. |
+| `-weak`, `-strong` | At N = 32, 64 or 96 change only Bx to 0.05 or 1. |
+| `-unseeded` | At N = 96, remove the transverse seed at each field strength. |
+| `kh64-half`, `kh64-av2` | Separately halve the Courant factor or select viscosity source 2. |
+| `contact32`, `contact64`, `contact96` | Keep both densities, remove velocities, prescribe (P, Bx) = (1.5, 1.5) inside and (2.5, 0.5) outside. |
+| `contact64-half`, `contact{32,64,96}-nocond` | Halve the Courant factor or turn off artificial thermal conductivity. |
+
+For the static tangential discontinuity the normal field and normal
+velocity vanish, and P + B²/2 = 2.625 on both sides. The ideal solution
+remains stationary. The release uses a gas-pressure jump in the
+conductivity signal, so this equilibrium still drives artificial heat
+transfer. [Contact diagnostics](../examples/spmhd/layer_metrics.py)
+include area-weighted errors in total pressure, velocity and acceleration,
+10–90% thickness in binned density and the displacement and spread of
+the two initially adjacent particle rows. Nonunique or unsupported
+crossings remain missing. A negative projected gap signals overlap in
+y and does not establish particle crossings at fixed x.
+
+The [viscosity rate](../src/warpSPH/modules/spmhd/rates.py) follows
+`ratesND_mhd.f90` lines 701–706. The [Morris & Monaghan (1997)](https://doi.org/10.1006/jcph.1997.5690)
+source uses compression C = max(ρ̇/ρ, 0). In the release, multiply C
+by log(4)/log[(γ + 1)/(γ − 1)] in both modes, and by (2 − α) only
+for `iavlim=2`. Both use the release decay speed, floor and integrator
+cap. The local Spheral implementation at 116c71f2e uses separate linear
+and quadratic multipliers, velocity divergence and saturation in its
+hydrodynamic switch. It does not supply the matched magnetic operator.
+
+The [mode diagnostic](../examples/spmhd/layer_metrics.py) adapts
+[McNally et al. (2012), Eqs. 14–17](https://arxiv.org/pdf/1111.1764#page=4).
+For each interface, weight vy exp[ik(x + 0.5)] by (m/ρ) exp(−k|y−y₀|)
+on its half of the box with k = 12π. Multiply the normalized complex
+mean by two. Reverse the upper seed sign before combining interfaces.
+Report the modulus, phase, median pairwise log slope, and transverse
+kinetic energy independently. This finite window includes the seed
+transient. The projection can miss displaced layers and other modes.
+
+### Reproducing the interface comparisons
+
+Use the pinned releases and FP64 environment above. In a fresh
+[Athena++ 5756e631 checkout](https://github.com/PrincetonUniversity/athena/tree/5756e631ad52016aa6b8a27995c7cd955963a145),
+apply [the setup patch](../examples/spmhd/athena_kh.patch) with
+`git apply`, then run `python3 configure.py --prob=kh -b --flux=hlld`
+and `make`. This replaces the random perturbations in problem 1 with
+the two deterministic strips. The evolution remains second-order VL2,
+HLLD and constrained transport. Set `athena` to the resulting binary.
+The grid reader checks the patched source, initial data and face fields.
+
+```bash
+set -eu
+ex=examples/spmhd
+out=reports/spmhd/layers-local
+for group in base weak strong contact unseeded; do
+    case "$group" in
+        base) cases=(kh32 kh64 kh96 kh256 kh64-half kh64-av2) ;;
+        contact) cases=(contact{32,64,96} contact64-half contact{32,64,96}-nocond) ;;
+        unseeded) cases=(kh96-unseeded kh96-weak-unseeded kh96-strong-unseeded) ;;
+        *) cases=(kh32-$group kh64-$group kh96-$group) ;;
+    esac
+    reuse=()
+    for c in "${cases[@]}"; do
+        xvfb-run -a python -u "$ex/nd21_2d_reference.py" --case "$c" --archives "$archives" \
+            --exportRoot "$out/reference/$c" "${reuse[@]}"
+        if [[ "$group" != unseeded ]]; then reuse=(--reuseBuild "$out/reference/${cases[0]}"); fi
+    done
+done
+for n in 128 256; do
+    for c in kh64 kh64-weak kh64-strong; do
+        xvfb-run -a python -u "$ex/nd21_2d_athena.py" --case "$c" --nx "$n" \
+            --executable "$athena" --exportRoot "$out/grid/$n/$c"
+    done
+done
+xvfb-run -a python -u "$ex/layer_matrix.py" --references "$out/reference" \
+    --exportRoot "$out/cuda" --replayFailures --athena "$out/grid/128" "$out/grid/256"
+```
+
+For smaller subsets select `--cases` in the [matrix driver](../examples/spmhd/layer_matrix.py).
+Use `--scoreOnly` to repeat offline comparisons. The grid histories
+interpolate primitives to the scheduled intermediate times and retain
+the original brackets. Both endpoints are sampled directly. Grid
+comparisons apply only to seeded shear. The unseeded cases provide
+a separate check on spurious transverse motion.
+
 ## Periodic magnetic blast
 
 The [Tricco & Price (2012) §5.4.1 setup](https://www.cs.mun.ca/~tstricco/papers/TriccoPrice2012.pdf#page=14)

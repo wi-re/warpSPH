@@ -203,6 +203,9 @@ def checkConfiguration(settings, deck):
     for key in ('xmin', 'xmax'):
         candidate[key] = tuple(candidate[key])
     candidate.setdefault('equilibriumBeta', None)
+    candidate.setdefault('contact', False)
+    candidate.setdefault('unseeded', False)
+    candidate.setdefault('layerBx', None)
     candidate.setdefault('perturbed', False)
     if settings['deck'] != deckMetadata(deck) or candidate != expected:
         raise ValueError('Candidate does not match requested controls')
@@ -245,7 +248,7 @@ def compare(reference, candidate):
     physical = [k for k in (*STATE, 'alphaU', 'p', 'divB') if k in outputs]
     snapshots = compareRows(outputs, public, physical, slice(None))
     diagnostic = {}
-    if not active and (deck in (WAVE, UNSTABLE) or deck.blast or deck.equilibrium is not None):
+    if not active and (deck in (WAVE, UNSTABLE) or deck.blast or deck.layer or deck.equilibrium is not None):
         diagnostic['prefix'] = trajectoryPrefix(a, b, lengths, fields)
     return dict(**diagnostic, case=case, cleanSigma=settings['cleanSigma'], gates=gates, startup=startup,
                 trajectory=trajectory, outputErrors=snapshots, warpSPH=budget(a, outputs, deck, active),

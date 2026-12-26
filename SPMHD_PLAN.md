@@ -26,6 +26,36 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Ohmic diffusion, 26 December 2026
+
+The [protocol](reports/spmhd/ohmic/criteria.md) selects the explicit
+NDSPMHD v2.1 operator and a force-free mode. Track Joule heat and
+diffusion stability independently of trajectory agreement.
+
+## Magnetic interfaces and shear, 26 December 2026
+
+The [paired benchmark](reports/spmhd/layers/README.md) uses the
+magnetic field assigned by the v2.1 Kelvin–Helmholtz setup with MHD
+enabled in its hydrodynamic input. The [controls](docs/mhd_scaffolding.md#magnetic-pressure-balance-and-shear-layers)
+include the release spacing, three field strengths, unseeded runs and
+a separate stationary contact. All 154 public dump pairs were identical
+across the two reference builds. Of 22 CUDA comparisons, 21 passed
+every [strict gate](reports/spmhd/layers/criteria.md).
+
+At 113,546 particles, the first rate miss involved two particles at
+step 214. One conductive interaction accounted for most of the
+difference. All 378 [restored CUDA steps](reports/spmhd/layers/replay.md)
+passed. Keep the independent trajectory failure. The final mode-six
+amplitudes were 0.00037952 and 0.00037998 for CUDA and NDSPMHD.
+
+The [six Athena++ grids and particle histories](reports/spmhd/layers/tables.md)
+leave the growth rate unresolved. At 96 columns the unseeded run
+produced comparable transverse kinetic energy with mode amplitude
+below 2e−13. At the static contact the release conductivity reduced
+the final RMS pressure error from 0.186 to 0.0612 but broadened the
+lower density transition from 0.0275 to 0.0685. Retain the matched
+options and both diagnostics. No default changes.
+
 ## Magnetized blast, 26 December 2026
 
 The [matched blast](reports/spmhd/blast/README.md) uses the periodic
@@ -44,8 +74,7 @@ columns, halving Courant moved both mean radii by less than 0.00006.
 The fine SPH runs lost 0.54% of total energy and reached peak
 h|div B|/|B| = 0.0404. Keep the [controls](docs/mhd_scaffolding.md#periodic-magnetic-blast)
 for implementation and resolution checks. The paper's full-resolution
-cleaning study remains open. Next match a pressure-balanced magnetic
-discontinuity.
+cleaning study remains open.
 
 ## Artificial resistivity, 26 December 2026
 
@@ -258,8 +287,8 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 | Perturbed low-β equilibrium and tensile instability | [Ordered and alternating-column controls](#tensile-stability-26-december-2026) at β = 0.1, 1 and 10 passed state and rate checks. Retain inactive clock failures. Random disorder remains open. |
 | Artificial dissipation | Matched fixed and switched NDSPMHD artificial resistivity on waves, loops and shocks. Separate gradient switches, signal speeds, viscosity and conductivity remain open where specified. |
 | Magnetized blast wave | [Four NDSPMHD controls passed](#magnetized-blast-26-december-2026). Compared directional pressure contours and profiles with 256² and 512² Athena++ grids. Full-resolution cleaning remains open. |
-| Pressure-balanced magnetic discontinuity | Pending. Check preservation of total pressure, spurious interface forces and contact broadening. |
-| Magnetized Kelvin–Helmholtz instability | Pending. Compare mode growth and magnetic suppression for the specified shear layer and field. |
+| Pressure-balanced magnetic discontinuity | [Seven matches](#magnetic-interfaces-and-shear-26-december-2026). Conductivity reduces pressure errors while broadening the density jump. |
+| Magnetized Kelvin–Helmholtz instability | [Fourteen strict matches in fifteen comparisons](#magnetic-interfaces-and-shear-26-december-2026). The original spacing passes isolated replay. Growth is resolution sensitive. |
 
 ### Longer-term applications and non-ideal physics
 
