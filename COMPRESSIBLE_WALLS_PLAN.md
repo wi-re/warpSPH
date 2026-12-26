@@ -37,9 +37,11 @@ the shock case with gas centres outside the box. Keep containment open.
 
 MFM and MFV cannot yet consume the reflected moments. Core inverts the
 gas-only sums inside `MeshlessWarp.build`. A registered closed-box check
-found a 38.2% first-cell volume excess. The next decision concerns access
-to sums before inversion, with Core retaining ownership of the inverse.
-No meshless scheme is admitted for element walls.
+found a 38.2% first-cell volume excess. On 26 December the user authorized geometry
+changes in a separate linked Core worktree. Complete the raw sums before
+the existing inverse. Exercise MFM first, then MFV. Use prescribed work,
+zero wall mass flux and stage-time poses. Check the registered resting
+column, piston, stationary cylinder and moving disc.
 
 ## CRKSPH analytic wall review
 
