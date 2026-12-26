@@ -191,7 +191,8 @@ def crkSPH_step(
         from ...modules.compressibleWall.crkTraction import crkUnitForce, evaluateWallTraction
         unitForce = crkUnitForce(currentState, config, schemeConfig, adjacency, stage) if config.domain.dim == 1 else None
         wallAcceleration, wallHeating, wallPower, boundary, loads = evaluateWallTraction(
-            currentSystem, config, schemeConfig, continuation, unitForce)
+            currentSystem, config, schemeConfig, continuation, unitForce,
+            volumes=stage.volumes if config.domain.dim == 2 else None)
         dvdt = dvdt + wallAcceleration
         dudt = dudt + wallHeating
 

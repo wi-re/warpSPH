@@ -2,8 +2,10 @@
 
 import json
 import math
+from bisect import bisect_left, bisect_right
 from dataclasses import replace
 
+import mpmath as mp
 import pytest
 import torch
 
@@ -75,6 +77,96 @@ def test_sod_wedge_sampled_and_reflected_start_on_the_same_gas_lattice(runtime):
     assert report['inObstacle'] == 0 and report['minObstacleGap'] >= 0
 
 
+def _b7_finite_trace(distance, lower, upper, layers):
+    """Dimensionless finite B7 profile integral from curvatureBoundaries Maple 129."""
+    total = mp.mpf(0)
+    for knot, weight in layers:
+        if distance >= knot:
+            continue
+        limit = mp.sqrt(knot**2 - distance**2)
+        left, right = max(lower, -limit), min(upper, limit)
+        if right <= left:
+            continue
+        integrals = []
+        for end in (left, right):
+            radius = mp.sqrt(end**2 + distance**2)
+            moments = [end, (end * radius + distance**2 * mp.asinh(end / distance)) / 2]
+            for degree in range(2, 7):
+                moments.append((end * radius**degree + degree * distance**2 * moments[-2]) / (degree + 1))
+            integrals.append(mp.fsum(math.comb(6, degree) * (-1)**degree * knot**(6 - degree) * moment
+                                     for degree, moment in enumerate(moments)))
+        total += weight * (integrals[1] - integrals[0])
+    return total
+
+
+def _assert_matched_bottom_wall_reaction(ctx, gas, reaction):
+    # At t=0 the registered wedge is well above the bottom support band.
+    # Enumerate the full rectangular lattice there, and include its left,
+    # right and bottom reflections. The Cartesian product includes both
+    # corner images, as checked by curvatureBoundaries Maple 129.
+    assert not gas.velocities.any() and not gas.bodyVelocities.any()
+    positions = gas.positions.tolist()
+    supports = gas.supports.tolist()
+    widest = max(supports)
+    with mp.workdps(40):
+        length = mp.mpf(ctx.spec.L)
+        bottom = -length / 4
+        assert bottom + 2 * widest < -mp.mpf('0.075') * length
+        band = {(mp.mpf(x), mp.mpf(y)) for x, y in positions if y < bottom + 2 * widest}
+        band_x = sorted({x for x, _ in band})
+        band_y = sorted({y for _, y in band})
+        assert len(band_x) == ctx.spec.nx
+        assert len(band) == len(band_x) * len(band_y)
+        assert 0 < band_x[0] < band_x[-1] < length and band_y[0] > bottom
+        image_x = sorted([*band_x, *[-x for x in band_x], *[2 * length - x for x in band_x]])
+        image_y = sorted([*band_y, *[2 * bottom - y for y in band_y]])
+        layers = tuple((mp.mpf(knot) / 7, weight) for knot, weight in ((7, 1), (5, -7), (3, 21), (1, -35)))
+        normalisation = mp.mpf(5764801) / (113149 * mp.pi)
+
+        forces, moments, legacy_forces = [], [], []
+        for (x0, y0), h0, p0, m0, rho0 in zip(positions, supports, gas.pressures.tolist(),
+                                              gas.masses.tolist(), gas.densities.tolist(), strict=True):
+            y, h = mp.mpf(y0), mp.mpf(h0)
+            if y - bottom >= h:
+                continue
+            x, pressure = mp.mpf(x0), mp.mpf(p0)
+            radius_x = image_x[bisect_left(image_x, x - h):bisect_right(image_x, x + h)]
+            radius_y = image_y[bisect_left(image_y, y - h):bisect_right(image_y, y + h)]
+            values = []
+            for donor_x in radius_x:
+                for donor_y in radius_y:
+                    q = mp.sqrt((x - donor_x)**2 + (y - donor_y)**2) / h
+                    if q < 1:
+                        values.append(mp.fsum(weight * (knot - q)**6 for knot, weight in layers if q < knot))
+            # Maple 129 gives the reciprocal gather number density as the
+            # apparent area and the trace from the two clipped endpoints.
+            # The stationary wall has mirror pressure p_i.
+            area = h**2 / (normalisation * mp.fsum(values))
+            line = normalisation / h * _b7_finite_trace((y - bottom) / h, -x / h, (length - x) / h, layers)
+            force = -2 * pressure * area * line
+            forces.append(force)
+            moments.append((x - length / 2) * force)
+            legacy_forces.append(-2 * pressure * (mp.mpf(m0) / mp.mpf(rho0)) * line)
+
+        expected_force = float(mp.fsum(forces))
+        expected_moment = float(mp.fsum(moments))
+        legacy_force = float(mp.fsum(legacy_forces))
+    eps = torch.finfo(gas.positions.dtype).eps
+    force_scale = abs(expected_force)
+    assert force_scale > ctx.param('right_pressure') * ctx.spec.L
+    # Match the existing Maple 113 accumulation budgets for a resolved
+    # force and an absolute torque error scaled by the physical lever.
+    force_error = 4 * len(forces) * eps * force_scale
+    moment_error = 8 * len(forces) * eps * force_scale * (ctx.spec.L / 2)
+    measured_force = reaction[1].item()
+    # The two complete edge loads are close. Resolve their physical
+    # difference as well as the magnitude of the bottom-wall force.
+    assert 4 * abs(measured_force - expected_force) < abs(measured_force - legacy_force), (
+        measured_force, expected_force, legacy_force)
+    torch.testing.assert_close(reaction[:2], reaction.new_tensor([0, expected_force]), rtol=0, atol=force_error)
+    assert reaction[2].item() == pytest.approx(expected_moment, abs=moment_error)
+
+
 @pytest.mark.parametrize('scheme', ['CRKSPH', 'CompSPH', 'Monaghan', 'PESPH', 'GSPH', 'MFM', 'MFV'])
 def test_sod_wedge_resolves_each_pressure_reaction_and_balances_gas_momentum(runtime, scheme):
     ctx, system = _sod_wedge(runtime, 'reflected', '--scheme', scheme)
@@ -98,6 +190,11 @@ def test_sod_wedge_resolves_each_pressure_reaction_and_balances_gas_momentum(run
     eps = torch.finfo(gas.positions.dtype).eps
     tangent = reference.roll(1, dims=1) * reference.new_tensor([-1, 1])
     assert ((wedge_forces * tangent).sum(dim=1).abs() <= 512 * eps * reference.square().sum(dim=1)).all()
+
+    if scheme == 'CRKSPH':
+        # The clockwise box starts at the top-left vertex, making its
+        # bottom edge the third face in the shared polygon group.
+        _assert_matched_bottom_wall_reaction(ctx, gas, loads.elements[channel]['polygons'][2].double())
 
     if scheme in ('MFM', 'MFV'):
         momentum_rate = stage.update.dQdt[:, 1:3].double().sum(dim=0)
