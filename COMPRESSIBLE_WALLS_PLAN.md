@@ -24,7 +24,9 @@ and deferred 3D. The [Sod case](docs/crk-analytic-wall-model.md#polygon-obstacle
 accepts one strictly convex obstacle. All seven reflected schemes finished
 the wedge. CRKSPH also ran a custom pentagon, with matched sampled controls
 for both shapes. PESPH briefly entered the wedge and CRKSPH briefly
-entered the pentagon. Outer-wall crossings and cost remain open.
+entered the pentagon. Investigate the early transverse force and donor
+scan cost. Check rejection of unsupported polygons before the first
+search and the availability of reflected donors in narrow gaps.
 The paired boundary checkout holds the measurements in
 `results/crk-polygons-20261226/comparison.md`.
 
