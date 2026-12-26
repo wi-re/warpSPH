@@ -55,6 +55,22 @@ These controls give no reason to alter the physical scheme or enforce
 pairwise summation order. Revisit if a restored-input discrepancy exceeds
 the reference arithmetic variation or a resolved wave quantity disagrees.
 
+The user requested a plotting-library performance branch on 26 December.
+Investigate scene construction and first draw in the separate
+`warpSPHPlotting` worktree on `codex/vispy-startup`. Verify on the same
+Orszag–Tang and 3D seed presets with the normal runner and viewer.
+Preserve the original camera, scales, labels and frame schedule.
+
+The [plotting branch report](../warpSPHPlotting/reports/VISPY_STARTUP.md)
+records the result for `warpSPHPlotting` commit `915bf17` against
+`d491b4f`. Four runs per case and revision reduced median setup from
+4.204 to 1.552 s for ot32 and 2.125 to 1.081 s for seed16. All 288
+candidate frames matched the baseline pixel for pixel. Whole-run elapsed
+time fell 40% and 36%. No solver code or dependency pin changed. To try
+the branch in this checkout, prepend the plotting worktree's `src` to
+`PYTHONPATH`. Keep the runner's compatibility path for older versions
+until the new library is a supported dependency.
+
 ## Runner discrepancies and performance, 26 December 2026
 
 Following the user's request, first investigate the five strict misses in
