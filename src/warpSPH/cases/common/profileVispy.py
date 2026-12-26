@@ -6,6 +6,8 @@ import numpy as np
 
 
 class VispyProfiles:
+    _tickFractions = (0., .5, 1.)
+
     def __init__(self, panels, xlim, *, columns=3, paper=False, appBackend=None,
                  xLabel='x'):
         from vispy import app, scene
@@ -23,30 +25,34 @@ class VispyProfiles:
         parent = self._canvas.scene
         self.title = scene.visuals.Text('', pos=(47, 30), anchor_x='left',
                                         font_size=17, color='white', parent=parent)
+        # VisPy builds a glyph atlas and a shader for each text visual.
+        # Batch labels with the same style and draw the grid in one call.
+        origins = [(103 + 460 * (i % columns), 88 + 191 * (i // columns))
+                   for i in range(len(panels))]
+        fractions = self._tickFractions
+        tickPositions = [(x, y + 128 * (1 - f)) for x, y in origins for f in fractions]
+        grid = [(x + dx, y) for x, y in tickPositions for dx in (0, 347)]
+        scene.visuals.Line(pos=np.asarray(grid, dtype='f'), connect='segments',
+                           color='#405467', parent=parent)
+        scene.visuals.Text([label for _, label, _ in panels],
+                           pos=[(x, y - 19) for x, y in origins], anchor_x='left',
+                           color='white', parent=parent)
+        self.ticks = scene.visuals.Text('',
+                                        pos=[(x - 10, y) for x, y in tickPositions], anchor_x='right',
+                                        color='#ccdbe8', parent=parent)
+        labels = [f'{xlim[0] + f * (xlim[1] - xlim[0]):g}' for f in fractions]
+        scene.visuals.Text(labels * len(panels),
+                           pos=[(x + 347 * f, y + 146) for x, y in origins for f in fractions],
+                           color='#ccdbe8', parent=parent)
         self.panels = []
-        for index, (key, label, limits) in enumerate(panels):
-            row, col = divmod(index, columns)
-            x0, y0 = 103 + 460 * col, 88 + 191 * row
-            scene.visuals.Text(label, pos=(x0, y0 - 19), anchor_x='left',
-                               color='white', parent=parent)
-            ticks = []
-            for fraction in (0., .5, 1.):
-                y = y0 + 128 * (1 - fraction)
-                scene.visuals.Line(pos=np.array([[x0, y], [x0 + 347, y]], dtype='f'),
-                                   color='#405467', parent=parent)
-                ticks.append(scene.visuals.Text('', pos=(x0 - 10, y), anchor_x='right',
-                                                color='#ccdbe8', parent=parent))
+        for (key, _, limits), (x0, y0) in zip(panels, origins, strict=True):
             points = scene.visuals.Markers(parent=parent)
             line = scene.visuals.Line(color='#ffbc70' if paper else '#e0e8ef',
                                       width=2 if paper else 1, parent=parent)
             points.set_gl_state('translucent', depth_test=False)
             if paper:
                 line.set_gl_state('translucent', depth_test=False)
-            self.panels.append((key, x0, y0, limits, ticks, points, line))
-            for fraction in (0., .5, 1.):
-                x = xlim[0] + fraction * (xlim[1] - xlim[0])
-                scene.visuals.Text(f'{x:g}', pos=(x0 + 347 * fraction, y0 + 146),
-                                   color='#ccdbe8', parent=parent)
+            self.panels.append((key, x0, y0, limits, points, line))
         scene.visuals.Text(xLabel, pos=(width / 2, height - 32), color='#ccdbe8', parent=parent)
 
     def update(self, profile, title, reference=None):
@@ -54,7 +60,8 @@ class VispyProfiles:
         x = profile['x']
         inRange = (x >= xMin) & (x <= xMax)
         self.title.text = title
-        for key, x0, y0, limits, ticks, points, referenceLine in self.panels:
+        labels = []
+        for key, x0, y0, limits, points, referenceLine in self.panels:
             visible = inRange & np.isfinite(profile[key])
             values = profile[key][visible]
             lo, hi = limits or (np.inf, -np.inf)
@@ -69,8 +76,7 @@ class VispyProfiles:
             halfSpan = max(abs(midpoint) * .01, 1e-12)
             if hi - lo < 2 * halfSpan:
                 lo, hi = midpoint - halfSpan, midpoint + halfSpan
-            for tick, value in zip(ticks, np.linspace(lo, hi, len(ticks)), strict=True):
-                tick.text = f'{value:.3g}'
+            labels.extend(f'{value:.3g}' for value in np.linspace(lo, hi, len(self._tickFractions)))
 
             def coordinates(abscissa, ordinate):
                 return np.column_stack((x0 + 347 * (abscissa - xMin) / (xMax - xMin),
@@ -83,6 +89,8 @@ class VispyProfiles:
             referenceLine.visible = reference is not None
             if reference is not None:
                 referenceLine.set_data(pos=coordinates(reference['x'], ref))
+
+        self.ticks.text = labels
 
     def show(self):
         self._canvas.show()

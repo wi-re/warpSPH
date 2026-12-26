@@ -26,6 +26,35 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Startup and central shock, 26 December 2026
+
+The user requested a breakdown of the startup cost and continued work
+on the central Brio–Wu discrepancy. Separate viewer setup, initial output,
+graph setup and first integration on the same three runner presets.
+Compare the central wave with matched intervals and restored step inputs.
+Check transverse structure and the effect of accumulation order without
+changing the benchmark, physical settings or acceptance limits.
+
+**Outcome.** The [startup breakdown](reports/spmhd/followup26/README.md)
+attributes 98–99.6% of warm first-step latency to scene setup and frame
+zero. Keep batched VisPy text and grid lines for the shared 1D profiles.
+On `mshk7` warm median plot setup fell from 2.76 s to 0.506 s with identical
+pixels. A per-canvas glyph atlas helped the external 2D and 3D renderer in
+an isolated probe. Leave integration of that option to warpSPHPlotting.
+Do not intercept VisPy constructors in the runner.
+
+The [central wave](reports/spmhd/followup26/central/README.md) still
+fails strictly. Fortran-only variations in the clock or in floating-point
+contraction also cross both tolerances. At the matched-interval crossing,
+the full dBx difference is 1.27e−5 and the restored-parent difference is
+1.42e−14. [Swapping the actual addition orders](reports/spmhd/followup26/pairs/README.md)
+leaves rounding-scale residuals. All 16 sampled neighbor sets agree.
+The relative RMS difference between the mean central velocity profiles at
+the endpoint is 1.29e−8. Keep the original failure, clock and boundary.
+These controls give no reason to alter the physical scheme or enforce
+pairwise summation order. Revisit if a restored-input discrepancy exceeds
+the reference arithmetic variation or a resolved wave quantity disagrees.
+
 ## Runner discrepancies and performance, 26 December 2026
 
 Following the user's request, first investigate the five strict misses in

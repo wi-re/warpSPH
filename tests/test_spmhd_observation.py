@@ -5,6 +5,7 @@ import json
 from threading import Lock
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import torch
 
@@ -111,6 +112,27 @@ def test_shared_vispy_profile_reads_full_1d_field(monkeypatch):
     physical *= 2
     magnetic.updatePlot(ctx, system, plotter, 1)
     assert len(calls) == 2 and ctx.scratch['plotBackend'] == 'vispy'
+
+
+def test_profile_ticks_keep_panel_order_across_frames(monkeypatch):
+    from warpSPH.cases.common.profileVispy import VispyProfiles
+
+    scene = pytest.importorskip('vispy.scene')
+    # Exercise real VisPy visuals without requiring an EGL context on the test host.
+    monkeypatch.setattr('vispy.app.use_app', lambda *args: None)
+    monkeypatch.setattr(scene, 'SceneCanvas', lambda **kwargs: SimpleNamespace(scene=scene.Node()))
+    panels = [('xv', 'Velocity', None), ('by', 'By', (-1., 1.)), ('rho', 'Density', None)]
+    handle = VispyProfiles(panels, (0., 1.), columns=2)
+    frame = dict(x=np.array([0., 1., 2.]), xv=np.array([1., 3., 7.]),
+                 by=np.array([0., 0., 0.]), rho=np.array([5., 7., 9.]))
+    handle.update(frame, 'First')
+    assert handle.ticks.text == ['1', '2', '3', '-1', '0', '1', '5', '6', '7']
+    np.testing.assert_array_equal(handle.ticks.pos[:, :2],
+                                  [[x, y + dy] for x, y in [(93, 88), (553, 88), (93, 279)]
+                                   for dy in (128, 64, 0)])
+    frame['by'] = np.array([-4., 2., 0.])
+    handle.update(frame, 'Second', reference=frame)
+    assert handle.ticks.text == ['1', '4', '7', '-4', '-1', '2', '5', '7', '9']
 
 
 def test_native_viewer_captures_completed_magnetic_fields(tmp_path, monkeypatch):

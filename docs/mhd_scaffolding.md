@@ -64,6 +64,16 @@ per accepted step. When plotting, the render thread transfers the display
 columns together before VisPy filters particles for each panel. Restart, reordered particles and
 a different integrator are outside the supported release path.
 
+For timing, distinguish the first accepted step from steady integration.
+With video enabled, the runner waits for the VisPy scene and its first
+frame before entering the step loop. Each run creates a new canvas. The
+[1D renderer](../src/warpSPH/cases/common/profileVispy.py) groups labels by
+style so ticks can share glyphs. The 2D and 3D scenes use the particle
+renderer in warpSPHPlotting. The runner's CUDA integration events omit
+plot setup, viewer registration, graph capture and video encoding. Those
+costs are included in whole-run elapsed time measured around the viewer
+adapter. For NDSPMHD the first accepted step is the zero-time bootstrap.
+
 To compare with a release, [run_cuda.py](../examples/spmhd/run_cuda.py)
 attaches a full-history recorder and the native viewer to these same
 cases. It writes the numeric histories and a copy of the runner movie
