@@ -11,7 +11,8 @@ import subprocess
 
 import numpy as np
 
-from nd21_reference import COLUMNS, EXTRA, TRACE, instrument, record, run, unpack
+from nd21_reference import (COLUMNS, EXTRA, RESISTIVITY_CONTROLS, TRACE, instrument, record, resistivityInputs,
+                            resistivityLabel, reuseBinary, run, unpack)
 from nd21_tensile_setup import equilibriumOptions, equilibriumSetup
 
 
@@ -25,6 +26,8 @@ class Deck:
     cleaning: int = 0
     equilibrium: float | None = None
     perturbed: bool = False
+    alphaBMin: float | None = None
+    iavlimB: int = 0
 
     @property
     def key(self):
@@ -39,6 +42,10 @@ class Deck:
     @property
     def wave(self):
         return self.name in ('mstable', 'munstable')
+
+    @property
+    def loop(self):
+        return self.name == 'jadvect'
 
     @property
     def imagforce(self):
@@ -66,7 +73,7 @@ class Deck:
     def bounds(self):
         if self.name == 'mshk1':
             return np.array([[-.5-6*self.psep, 0.], [.5+6*self.psep, 24*self.psep]])
-        if self.name == 'jadvect':
+        if self.loop:
             return np.array([[-1., -.5], [1., .5]])
         if self.wave:
             angle = 30. * 3.1415926536 / 180.
@@ -94,6 +101,9 @@ CASES = {
     'jadvect': LOOP,
     'mstable': WAVE,
     'munstable': UNSTABLE,
+    **{f'{deck.name}-ar-{tag}': replace(deck, end=end, alphaBMin=minimum, iavlimB=switch)
+       for deck, end in ((WAVE, WAVE.end), (LOOP, 1.))
+       for tag, (minimum, switch) in RESISTIVITY_CONTROLS.items()},
     **{f'eq{tag}-{lattice}-f{force}': equilibriumDeck(beta, lattice == 'perturbed', force)
        for tag, beta in (('10', 10.), ('1', 1.), ('01', .1))
        for lattice in ('ordered', 'perturbed')
@@ -113,6 +123,14 @@ CASES = {
     'ot32-half': Deck('morstang', 1./32, .5, .01, .15),
     'ot64-early': Deck('morstang', 1./64, .1, .01),
 }
+for switch in (2, 3):
+    for base in ('mstable', 'jadvect'):
+        name = f'{base}-ar-s{switch}'
+        nominal = CASES[name]
+        CASES[name+'-half'] = replace(nominal, courant=.5*nominal.courant)
+        if nominal.wave:
+            CASES[name+'-coarse'] = replace(nominal, psep=2.*nominal.psep)
+
 HISTORY = TRACE + EXTRA + 'y psi dpsi divB gradPsiX gradPsiY gradPsiZ'.split()
 CLOCKS = ('time', 'dt', 'dtCourant', 'dtForce', 'dtAV')
 PUBLIC = ['x', 'y', *COLUMNS[1:]]
@@ -123,6 +141,8 @@ def deckMetadata(deck):
     metadata = asdict(deck)
     if deck.equilibrium is None:
         del metadata['equilibrium'], metadata['perturbed']
+    if deck.alphaBMin is None:
+        del metadata['alphaBMin'], metadata['iavlimB']
     return metadata
 
 
@@ -137,6 +157,8 @@ def inputs(text, deck):
             raise ValueError(f'Unexpected original {key}')
         if getattr(deck, attr) != getattr(original, attr):
             text = re.sub(pattern, rf'\g<1>{getattr(deck, attr)}', text)
+    if deck.alphaBMin is not None:
+        text = resistivityInputs(text, (deck.alphaBMin, deck.iavlimB), originalSwitch=0)
     return text
 
 
@@ -189,7 +211,9 @@ def perturbVelocity(path, *, randomSigns=False, wave=False):
 
 
 def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False, diagnosticHook=None,
-          reuseEquilibrium=None):
+          reuseEquilibrium=None, reuseBuild=None):
+    if reuseBuild is not None and (reuseEquilibrium is not None or perturb or diagnosticHook is not None):
+        raise ValueError('Reusable binaries require an unmodified release setup or standard equilibrium capture')
     if reuseEquilibrium is not None and (deck.equilibrium is None or perturb or diagnosticHook is not None):
         raise ValueError('Reusable binaries are available for standard equilibrium captures')
     unpack(root, archives)
@@ -203,25 +227,20 @@ def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False,
         source = 'setup_alfvenwaveND.f90' if deck.wave else 'setup_orszagtang2D_mhd.f90'
         perturbVelocity(root / 'ndspmhd/src' / source, randomSigns=randomSigns, wave=deck.wave)
     if diagnostic:
-        instrument(root / 'ndspmhd/src/evolve.f90', deck, planar=True, conductivity=deck == LOOP)
+        instrument(root / 'ndspmhd/src/evolve.f90', deck, planar=True, conductivity=deck.loop)
     if diagnosticHook is not None:
         if not diagnostic:
             raise ValueError('A diagnostic hook requires the recorder')
         diagnosticHook(root / 'ndspmhd/src')
-    if reuseEquilibrium is None:
+    previous = reuseEquilibrium if reuseEquilibrium is not None else reuseBuild
+    if previous is not None:
+        reuseBinary(root, previous, deck.path, '2DSPMHD')
+    else:
         env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
         with (root / 'build.log').open('w') as log:
             subprocess.run(['make', '2D'], cwd=root / deck.path, stdout=log, stderr=subprocess.STDOUT,
                            env=env, check=True)
         shutil.copy2(root / deck.path / '2DSPMHD', root / '2DSPMHD')
-    else:
-        for name in ('setup_alfvenwaveND.f90', 'evolve.f90'):
-            source = Path('ndspmhd/src') / name
-            if (root / source).read_bytes() != (reuseEquilibrium / source).read_bytes():
-                raise ValueError(f'Reused equilibrium binary has different frozen {name}')
-        for name in ('2DSPMHD', 'build.log'):
-            shutil.copy2(reuseEquilibrium / name, root / name)
-        (root / 'binary-source.txt').write_text(str(reuseEquilibrium.resolve()) + '\n')
     if deck == BRIO2D:
         shutil.copy2(root / deck.path / 'mshk1.shk', root / 'mshk1.shk')
     file = deck.name + '.in'
@@ -245,7 +264,7 @@ def readDump(path, deck):
 
 
 def traceColumns(deck):
-    return HISTORY + (['alphaU', 'dalphaU'] if deck == LOOP else [])
+    return HISTORY + (['alphaU', 'dalphaU'] if deck.loop else [])
 
 
 def capture(root, steps, deck):
@@ -281,7 +300,10 @@ def makeFrames(root, deck, label):
 def render(root, deck, steps, dumps, *, control=False, label=None):
     from warpSPH.runner.media import encodeFrames
     title = 'NDSPMHD 1 ULP control' if control else 'NDSPMHD v2.1'
-    frames = makeFrames(root, deck, label or title)
+    title = label or title
+    if deck.alphaBMin is not None:
+        title += '   /   ' + resistivityLabel(deck.alphaBMin, deck.iavlimB)
+    frames = makeFrames(root, deck, title)
     try:
         for i, step in enumerate(steps):
             frames.draw({k: v[i] for k, v in dumps.items()}, step)
@@ -296,8 +318,11 @@ def main():
     parser.add_argument('--archives', type=Path, required=True)
     parser.add_argument('--case', choices=CASES, required=True)
     parser.add_argument('--exportRoot', type=Path, required=True)
-    parser.add_argument('--reuseEquilibrium', type=Path,
-                        help='Reuse release and diagnostic binaries from a completed equilibrium reference capture')
+    reusePaths = parser.add_mutually_exclusive_group()
+    reusePaths.add_argument('--reuseEquilibrium', type=Path,
+                            help='Reuse both binaries from a completed equilibrium reference capture')
+    reusePaths.add_argument('--reuseBuild', type=Path,
+                            help='Reuse both binaries from a completed reference capture with the same setup')
     perturbations = parser.add_mutually_exclusive_group()
     perturbations.add_argument('--ensemble', action='store_true', help='Eight one-ULP morstang controls')
     perturbations.add_argument('--perturbVelocity', action='store_true',
@@ -306,6 +331,8 @@ def main():
     deck = CASES[args.case]
     if args.reuseEquilibrium is not None and deck.equilibrium is None:
         parser.error('--reuseEquilibrium requires an equilibrium case')
+    if (args.reuseBuild is not None or args.reuseEquilibrium is not None) and (args.ensemble or args.perturbVelocity):
+        parser.error('Build reuse requires a standard reference capture')
     clean, trace = (args.exportRoot / name for name in ('release', 'diagnostic'))
     if args.ensemble:
         if deck != VORTEX:
@@ -320,8 +347,9 @@ def main():
         render(root, deck, steps, capture(root, steps, deck), control=True)
         return
     for root in (clean, trace):
-        reuse = args.reuseEquilibrium / root.name if args.reuseEquilibrium is not None else None
-        build(root, args.archives, deck, root == trace, reuseEquilibrium=reuse)
+        equilibriumSource = args.reuseEquilibrium / root.name if args.reuseEquilibrium is not None else None
+        reuse = args.reuseBuild / root.name if args.reuseBuild is not None else None
+        build(root, args.archives, deck, root == trace, reuseEquilibrium=equilibriumSource, reuseBuild=reuse)
         (root / 'case.json').write_text(json.dumps(deckMetadata(deck)) + '\n')
         steps = run(root, deck, binary='2DSPMHD', timeout=300.)
         dumps = capture(root, steps, deck)

@@ -28,7 +28,8 @@ def tensors(system):
 
 
 @pytest.mark.parametrize('case,sigma', [('mshk1', None), ('mshk3', None), ('mshk7', None),
-                                        ('munstable', None), ('eq01-perturbed-f6', None),
+                                        ('mshk3-ar-s1', None), ('jadvect-ar-s2', None),
+                                        ('mstable-ar-s3', None), ('munstable', None), ('eq01-perturbed-f6', None),
                                         ('wave16', None), ('ot32-psi', None), ('ot16', .3),
                                         ('fast16', None), ('slow16', None), ('fast22', None),
                                         ('alfven16', None), ('seed16', None), ('seed16', 0.), ('seed16', 1.),

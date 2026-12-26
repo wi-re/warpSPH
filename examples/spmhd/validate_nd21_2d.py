@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from nd21_2d_frames import divergence, wavePhase
-from nd21_2d_reference import BRIO2D, CASES, CLOCKS, LOOP, PUBLIC, UNSTABLE, WAVE, deckMetadata, inputs, readDump, traceColumns
+from nd21_2d_reference import BRIO2D, CASES, CLOCKS, PUBLIC, UNSTABLE, WAVE, deckMetadata, inputs, readDump, traceColumns
 from validate_nd21 import load
 
 
@@ -156,7 +156,7 @@ def budget(trace, dumps, deck, active):
             columns = np.tile(np.arange(nx), ny)
         results['tensile'] = tensileMetrics(dumps, deck.bounds, deck.psep, wave=deck.equilibrium is None,
                                             gamma=deck.gamma, columns=columns)
-    if deck == LOOP:
+    if deck.loop:
         from nd21_loop_scores import loopProfiles
         results['loopProfiles'] = loopProfiles(dumps, deck)
     if deck == BRIO2D:
@@ -238,7 +238,7 @@ def compare(reference, candidate):
         if matched:
             trajectory = compareRows(a, b, fields+list(CLOCKS), slice(None))
             gates['clocks'] = max(trajectory[k]['peak'] for k in CLOCKS) < 1.e-10
-            states = STATE + (['alphaU'] if deck == LOOP else [])
+            states = STATE + (['alphaU'] if deck.loop else [])
             gates['states'] = max(trajectory[k]['scaled'] for k in states) < 1.e-7
             gates['statesAndRates'] = max(trajectory[k]['scaled'] for k in fields) < 1.e-7
     physical = [k for k in (*STATE, 'alphaU', 'p', 'divB') if k in outputs]

@@ -75,6 +75,9 @@ def run(exportRoot, case, *, cleanSigma=None, courant=None, block=16, video=True
     setup = time.perf_counter()-start
     frames = viewer = None
     label = 'Warp CUDA' if cleanSigma is None else f'Warp CUDA   /   constrained σ={cleanSigma:g}'
+    if '-ar-' in case:
+        from nd21_reference import resistivityLabel
+        label += '   /   ' + resistivityLabel(config.alphaBMin, config.iavlimB)
     if plot:
         if config.phantom:
             from phantom_frames import WaveFrames
@@ -86,7 +89,7 @@ def run(exportRoot, case, *, cleanSigma=None, courant=None, block=16, video=True
             from brio_wu_plot import BrioWuProfiles
             frames = BrioWuProfiles(root, {}, paper=True, tube=deck.name)
             frames.caseTitle = f'{label}   /   {deck.title}   /   N = {len(kinds)}'
-    if config.phantom or (config.dim == 2 and deck.wave) or case in ('morstang', 'mrotor', 'jadvect', 'mshk1-2d'):
+    if config.dim >= 2 or '-ar-' in case:
         from nd21_2d_viewer import Viewer
         viewer = Viewer(root, config, label+' / '+case, kinds=kinds)
     # The release writes at nonuniform step numbers. Use the runner's

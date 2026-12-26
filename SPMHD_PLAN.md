@@ -26,6 +26,30 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Artificial resistivity, 26 December 2026
+
+The [matched comparison](reports/spmhd/resistivity/README.md) covers
+five NDSPMHD v2.1 options each on the Alfvén wave, current loop and
+Ryu–Jones shock, plus six resolution or timestep checks. The Warp rate
+operator uses the [release source terms](docs/mhd_scaffolding.md#ndspmhd-artificial-resistivity)
+with their tenfold divergence weight. No physical resistivity was added.
+
+All 641 public dumps agreed byte for byte across the original and
+instrumented reference builds. All 21 independent CUDA runs passed
+state, rate and accepted clock checks across 11,993 steps. Fourteen
+passed every [gate](reports/spmhd/resistivity/criteria.md). The seven
+loop runs missed the raw force proposal tolerance, including in replay.
+That limit was at least 1,128 times the Courant limit. No threshold
+changed. The [tables](reports/spmhd/resistivity/tables.md) retain
+timings, viewer receipts, budgets and all 3,352 restored transitions.
+
+Fixed αB = 0.5 retained 26.1% of wave amplitude after five periods and
+24.6% of loop energy after one crossing. Switch 3 retained 95.7% and
+99.97% respectively. Fixed resistivity broadened the left fast shock
+from 0.00548 to 0.00655 and reduced density undershoot from 6.09% to
+3.50% relative to disabling it. Keep the explicit reference options.
+No universal default or convergence order follows from this comparison.
+
 ## Tensile stability, 26 December 2026
 
 The [matched benchmark](reports/spmhd/tensile/README.md) covers two
@@ -52,9 +76,6 @@ half Courant. The [actual force laws](docs/mhd_scaffolding.md#tensile-instabilit
 differ in field projections as well as subtraction. Keep both as explicit
 reference options. No default change. Random disorder, spatial refinement
 and an isolated subtraction comparison remain open.
-
-Next compare artificial resistivity options on a named wave or loop and
-shock input with the release's corresponding dissipation switches.
 
 ## Seeded divergence, 26 December 2026
 
@@ -214,7 +235,7 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 | True 3D oblique Alfvén and linear fast and slow magnetosonic waves | The [paper-era Phantom executable](reports/spmhd/matched26/phantom/README.md) completed the 1,440-particle fast and slow reference cases. The [reconstructed SPLASH field norms](reports/spmhd/matched26/phantom/norms.md) differ from the archived tables. Keep this runnable release separate from the historical targets. The [3D implementation](#three-dimensional-implementation-26-december-2026) covers fast and slow modes at three resolutions. Only the slow series holds its numerical controls fixed. The oblique series also covers three resolutions. Rotation and temporal convergence controls remain open. |
 | Seeded magnetic divergence | [All 12 weak-mode comparisons passed](#seeded-divergence-26-december-2026). Separate off, wave-only and damped controls cover both force operators and energy transfer. Strongly varying cleaning speeds remain open. |
 | Perturbed low-β equilibrium and tensile instability | [Ordered and alternating-column controls](#tensile-stability-26-december-2026) at β = 0.1, 1 and 10 passed state and rate checks. Retain inactive clock failures. Random disorder remains open. |
-| Artificial dissipation | Some deck options exercised. Match published constant and switched artificial resistivity, signal speeds, viscosity and conductivity where specified. Check wave and loop decay against shock width, heating and entropy. |
+| Artificial dissipation | Matched fixed and switched NDSPMHD artificial resistivity on waves, loops and shocks. Separate gradient switches, signal speeds, viscosity and conductivity remain open where specified. |
 | Magnetized blast wave | Pending. Compare directional shock radii, anisotropy, positivity and divergence against a matched run and a refined independent solution. |
 | Pressure-balanced magnetic discontinuity | Pending. Check preservation of total pressure, spurious interface forces and contact broadening. |
 | Magnetized Kelvin–Helmholtz instability | Pending. Compare mode growth and magnetic suppression for the specified shear layer and field. |

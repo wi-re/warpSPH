@@ -40,7 +40,7 @@ class RateParameters:
     thermalFloor: scalar_t
     fixedPeriodicGhosts: wp.bool
     conductivitySwitch: wp.bool
-    resistivitySwitch: wp.bool
+    resistivitySwitch: int
     nativeRatio: wp.bool
     force: int
     legacyCleaning: wp.bool
@@ -107,7 +107,8 @@ def _pairSums(
     if params.conductivitySwitch:
         alphaUI = conductivity[i]
     alphaBI = resistivity[i]
-    resistivityEnabled = params.resistivitySwitch or params.alphaB != zero
+    switchResistivity = params.resistivitySwitch != 0
+    resistivityEnabled = switchResistivity or params.alphaB != zero
     gasOverRho2I = pressureI * inverseSquareI
     fieldOverRho2I = field2I * inverseSquareI
 
@@ -170,7 +171,7 @@ def _pairSums(
                     alphaJ = ghostViscosity[j]
             alpha = half * (alphaI + alphaJ)
             alphaB = params.alphaB
-            if params.resistivitySwitch:
+            if switchResistivity:
                 alphaB = half * (alphaBI + resistivity[j])
             massJ = mass[j]
             alphaU = params.alphaU
@@ -224,7 +225,7 @@ def _pairSums(
             divergence -= (massJ * projectedJumpB) * gradMean
             difference -= (massJ * projectedJumpB) * gradI
             symmetric += massJ * tensile
-            if params.resistivitySwitch:
+            if switchResistivity:
                 curl += (massJ * wp.cross(jumpB, normal)) * gradMean
             if params.legacyCleaning or params.constrainedCleaning:
                 psiJ = cleaning[j]
@@ -328,12 +329,19 @@ def _gatherRates(
             sourceU = (h * wp.abs(thermalLaplacian)) / wp.sqrt(thermal[i])
         dalphaU = (params.alphaU - conductivity[i]) * decay + sourceU
     dalphaB = zero
-    if params.resistivitySwitch:
+    if params.resistivitySwitch != 0:
         current = curl * inverseRho
         sourceJ = safe_sqrt(wp.dot(current, current) * inverseRho)
+        # NDSPMHD weights the divergence source ten times as strongly as the curl.
         sourceDivB = scalar_t(10.) * wp.abs(divB) * wp.sqrt(inverseRho)
         alphaB = resistivity[i]
-        dalphaB = (params.alphaB - alphaB) * decay + wp.max(sourceJ, sourceDivB) * (scalar_t(2.) - alphaB)
+        sourceB = wp.max(sourceJ, sourceDivB)
+        if params.resistivitySwitch == 2:
+            sourceB *= scalar_t(2.) - alphaB
+        elif params.resistivitySwitch == 3:
+            compressionB = wp.max(drho * inverseRho, zero) * (scalar_t(2.) - alphaB)
+            sourceB = safe_sqrt(compressionB * sourceB)
+        dalphaB = (params.alphaB - alphaB) * decay + sourceB
 
     dphi = zero
     dtClean = unbounded
@@ -504,7 +512,7 @@ def _parameters(config):
     params.compression = math.log(4.) / math.log((config.gamma + 1.) / (config.gamma - 1.))
     params.thermalFloor = torch.finfo(get_torch_precision()).eps
     params.conductivitySwitch = config.iavlimu == 1
-    params.resistivitySwitch = config.iavlimB == 2
+    params.resistivitySwitch = config.iavlimB
     params.nativeRatio = config.imhd == 1
     params.force = config.imagforce
     params.legacyCleaning = config.idivbzero == 2

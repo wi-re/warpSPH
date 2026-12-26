@@ -72,6 +72,13 @@ for key in tuple(CASES):
         CASES[key + suffix] = CASES[key]
 
 
+RESISTIVITY_CONTROLS = {'off': (0., 0), 'fixed': (.5, 0), 's1': (0., 1), 's2': (0., 2), 's3': (0., 3)}
+SHOCK_RESISTIVITY = {f'{RYU.name}-ar-{tag}': values for tag, values in RESISTIVITY_CONTROLS.items()}
+for key in SHOCK_RESISTIVITY:
+    SHOCKS[key] = RYU
+    CASES[key] = CASES[RYU.name]
+
+
 def evolvesRatio(case):
     return SHOCKS[case].imhd == 1 and not case.endswith('-direct')
 
@@ -153,8 +160,29 @@ end subroutine capture_nd21
     path.write_text(source)
 
 
+def resistivityLabel(minimum, switch):
+    if switch:
+        return f'AR switch {switch}'
+    if minimum:
+        return f'Fixed AR {minimum:g}'
+    return 'AR off'
+
+
+def resistivityInputs(text, settings, *, originalSwitch):
+    for key, expected, value in zip(('alphaBmin', 'iavlimB'), (0., originalSwitch), settings, strict=True):
+        pattern = rf'(?m)^( *{key} *= *)(\S+)'
+        tokens = re.findall(pattern, text)
+        if len(tokens) != 1 or float(tokens[0][1]) != expected:
+            raise ValueError(f'Unexpected original {key}')
+        if value != expected:
+            text = re.sub(pattern, rf'\g<1>{value}', text)
+    return text
+
+
 def inputs(text, case):
-    """Change one line per labelled sensitivity control."""
+    """Apply the selected control to the frozen archived inputs."""
+    if case in SHOCK_RESISTIVITY:
+        return resistivityInputs(text, SHOCK_RESISTIVITY[case], originalSwitch=2)
     if case.endswith('-morris'):
         baseline = inputs(text, case.removesuffix('-morris'))
         changed, count = re.subn(r'(?m)^( *imagforce *= *)2(?=\s)', r'\g<1>5', baseline)
@@ -188,15 +216,39 @@ def unpack(root, archives):
             tar.extractall(root, filter='data')
 
 
-def build(root, archives, diagnostic, case):
+def reuseBinary(root, previous, casePath, binary):
+    """Reuse a binary built from the same archived setup and frozen sources."""
+    setupBinary = casePath / binary
+    original = previous / binary
+    if (not original.is_file() or not (previous / setupBinary).is_file()
+            or original.read_bytes() != (previous / setupBinary).read_bytes()):
+        raise ValueError(f'Reused binary must come from the same {casePath.name} setup')
+    release = Path('ndspmhd')
+    sources = [release / 'Makefile', casePath / 'Makefile']
+    sources.extend(path.relative_to(root) for path in (root / release / 'src').rglob('*') if path.is_file())
+    for source in sources:
+        if not (previous / source).is_file() or (root / source).read_bytes() != (previous / source).read_bytes():
+            raise ValueError(f'Reused binary has different frozen {source}')
+    for name in (binary, 'build.log'):
+        shutil.copy2(previous / name, root / name)
+    shutil.copy2(root / binary, root / setupBinary)
+    (root / 'binary-source.txt').write_text(str(previous.resolve()) + '\n')
+
+
+def build(root, archives, diagnostic, case, *, reuseBuild=None):
     unpack(root, archives)
     shock = SHOCKS[case]
     if diagnostic:
         instrument(root / 'ndspmhd/src/evolve.f90', shock)
-    env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
-    with (root / 'build.log').open('w') as f:
-        subprocess.run(['make', '1D'], check=True, cwd=root / shock.path, env=env, stdout=f, stderr=subprocess.STDOUT)
-    for name in ('1DSPMHD', shock.name + '.in', shock.name + '.shk'):
+    binary = '1DSPMHD'
+    if reuseBuild is None:
+        env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
+        with (root / 'build.log').open('w') as f:
+            subprocess.run(['make', '1D'], check=True, cwd=root / shock.path, env=env, stdout=f, stderr=subprocess.STDOUT)
+        shutil.copy2(root / shock.path / binary, root / binary)
+    else:
+        reuseBinary(root, reuseBuild, shock.path, binary)
+    for name in (shock.name + '.in', shock.name + '.shk'):
         shutil.copy2(root / shock.path / name, root / name)
     if case != shock.name:
         path = root / (shock.name + '.in')
@@ -265,11 +317,13 @@ def capture(root, steps, shock, case):
         np.savez(root / 'trace.npz', **trace)
 
 
-def render(root, shock):
+def render(root, shock, *, case=None):
     from brio_wu_plot import BrioWuProfiles
     from warpSPH.runner.media import encodeFrames
     frames = BrioWuProfiles(root, {}, paper=True, tube=shock.name)
     frames.caseTitle = f'NDSPMHD v2.1   /   {shock.title}'
+    if case in SHOCK_RESISTIVITY:
+        frames.caseTitle += '   /   ' + resistivityLabel(*SHOCK_RESISTIVITY[case])
     try:
         with np.load(root / 'dumps.npz') as fields:
             for i, t in enumerate(fields['time']):
@@ -286,14 +340,17 @@ def main():
     parser.add_argument('--archives', type=Path, required=True)
     parser.add_argument('--exportRoot', type=Path, required=True)
     parser.add_argument('--case', choices=CASES, default='mshk1')
+    parser.add_argument('--reuseBuild', type=Path,
+                        help='Reuse both binaries from a completed reference capture with the same setup')
     args = parser.parse_args()
     shock = SHOCKS[args.case]
     clean = args.exportRoot / 'release'
     trace = args.exportRoot / 'diagnostic'
     for root in (clean, trace):
-        build(root, args.archives, root == trace, args.case)
+        reuse = args.reuseBuild / root.name if args.reuseBuild is not None else None
+        build(root, args.archives, root == trace, args.case, reuseBuild=reuse)
         capture(root, run(root, shock), shock, args.case)
-        render(root, shock)
+        render(root, shock, case=args.case)
     for path in clean.glob(shock.name + '_*.dat'):
         if path.read_bytes() != (trace / path.name).read_bytes():
             raise RuntimeError(f'Trace altered {path.name}')

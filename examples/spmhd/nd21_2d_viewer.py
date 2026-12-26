@@ -1,4 +1,4 @@
-"""Publish completed multidimensional SPMHD states through warpSPHRemote's native adapter."""
+"""Publish completed SPMHD states through warpSPHRemote's native adapter."""
 
 from dataclasses import dataclass
 import json

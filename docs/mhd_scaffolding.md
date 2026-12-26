@@ -554,6 +554,108 @@ transverse induction and momentum balances. A separate linear fit to
 the half-density contour in the last five dumps tests mass independently.
 
 
+## NDSPMHD artificial resistivity
+
+The [Warp rate operator](../src/warpSPH/modules/spmhd/rates.py) supports
+`iavlimB` 0–3 in the 1D tubes and periodic 2D cases. The fixed-x slab
+retains fixed resistivity. The Phantom options are unchanged. The
+controls all use `iresist=0`, so they measure artificial dissipation.
+They do not implement a prescribed physical magnetic diffusivity.
+
+[Price & Monaghan (2005), §5.2, Eqs. 42–43](https://arxiv.org/pdf/astro-ph/0509083#page=7)
+evolve a separate resistivity coefficient with a source proportional
+to the larger of the curl and divergence magnitudes. In NDSPMHD v2.1,
+`ratesND_mhd.f90` lines 695–745 instead give the divergence ten times
+the weight and provide three source options. These controls implement
+the executable. The normalized field-gradient switch in
+[Tricco & Price (2013), Eqs. 8–10](https://arxiv.org/pdf/1309.5437#page=2)
+is a different prescription.
+
+With μ = 1, let S = max(|curl B|, 10 |div B|)/√ρ and
+C = max((dρ/dt)/ρ, 0). Use the mean corrected pair gradient for the
+curl and divergence. Each switched coefficient obeys
+dαB/dt = (αB,min − αB) D + Q, with
+D = avdecayconst √(cₛ² + B²/ρ)/h. The archived leapfrog caps αB
+at one in both predictor and corrector. It does not clip it at the floor.
+
+| Control suffix | iavlimB | αB,min | Evolution |
+|---|---:|---:|---|
+| `-ar-off` | 0 | 0 | Constant zero |
+| `-ar-fixed` | 0 | 0.5 | Constant Brio–Wu value |
+| `-ar-s1` | 1 | 0 | Q = S |
+| `-ar-s2` | 2 | 0 | Q = S (2 − αB) |
+| `-ar-s3` | 3 | 0 | Q = √(C (2 − αB) S) |
+
+At zero compression the last source is zero. Tiny positive compression
+can cause a measurable rate even for an essentially incompressible wave.
+The [offline diagnostic](../examples/spmhd/resistivity_metrics.py)
+uses the original curl and divergence and each solver's measured initial
+density rate to test this effect without altering the evolution.
+
+The [pair dissipation](../src/warpSPH/modules/spmhd/pair_rates.py) uses
+the arithmetic mean of switched coefficients with the same induction,
+thermal work and signal speed as the fixed branch. The resistive speed
+is the mean directional fast speed plus the magnitude of the projected
+relative velocity. [Pair tests](../examples/spmhd/test_resistivity.py)
+check the cancellation of magnetic work against heat at fixed density.
+Whole-trajectory thermal and entropy changes include all operators.
+
+### Reproducing the resistivity matrix
+
+Use the FP64 environment and pinned archives from the Brio–Wu instructions.
+The following Bash commands build each setup once per recorder choice.
+`--reuseBuild` checks the original executable in its example directory
+and the frozen sources before copying binaries. Every solver invocation
+uses a fresh case directory.
+
+```bash
+set -eu
+out=reports/spmhd/resistivity-local
+for base in mstable jadvect mshk3; do
+    driver=examples/spmhd/nd21_2d_reference.py
+    modes=(off fixed s1 s2 s3)
+    case "$base" in
+        mstable) modes+=(s2-half s3-half s2-coarse s3-coarse) ;;
+        jadvect) modes+=(s2-half s3-half) ;;
+        mshk3) driver=examples/spmhd/nd21_reference.py ;;
+    esac
+    reuse=()
+    for mode in "${modes[@]}"; do
+        c="$base-ar-$mode"
+        xvfb-run -a python -u "$driver" --archives "$archives" --case "$c" \
+            --exportRoot "$out/reference/$c" "${reuse[@]}"
+        reuse=(--reuseBuild "$out/reference/$base-ar-off")
+    done
+done
+xvfb-run -a python -u examples/spmhd/resistivity_matrix.py \
+    --references "$out/reference" --exportRoot "$out/cuda" --replayFailures
+```
+
+The [matrix driver](../examples/spmhd/resistivity_matrix.py) runs all
+21 cases serially. Select a subset with `--cases` or re-evaluate with
+`--scoreOnly`. Use fresh directories for new trajectories and replays.
+The command exits nonzero after reporting all strict mismatches. Read
+each `comparison.json` for accepted clocks, raw proposals, budgets,
+histories and coefficient diagnostics. `--replayFailures` additionally
+tests every transition from its own reference input.
+
+The wave uses five periods, the current loop one crossing and the shock
+t = 0.2. Original settings correspond to `mstable-ar-off`, the first
+crossing of `jadvect` in `jadvect-ar-off`, and `mshk3-ar-s2`.
+The original `jadvect` case still runs ten crossings. The supplementary
+`-half` suffix halves the Courant factor and `-coarse` doubles the wave
+spacing. Assess the wave by complex fundamental amplitude and phase,
+and the loop by magnetic energy, field RMS error, divergence and leakage
+beyond its initial radius in the advecting frame.
+
+Ryu–Jones widths use 10% and 90% crossings between measured adjacent
+plateaus. The seven front speeds and eight target states come from the
+[checked SPLASH calculation](../examples/spmhd/nd21_riemann.py).
+The transverse field is projected along the ideal field jump. The scorer
+rejects an unresolved plateau, a missing crossing or a quantity with no
+ideal jump by leaving its width null. Boundary work and impulse use the
+moving interval as in the inflow comparison.
+
 ## Rotor, current loop and planar Brio–Wu
 
 Use the same v2.1 archives and CUDA FP64 environment as the line tests.

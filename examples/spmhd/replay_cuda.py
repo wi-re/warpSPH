@@ -1,4 +1,4 @@
-"""Replay each planar CUDA step from its own saved Fortran input."""
+"""Replay each CUDA step from its own saved Fortran input."""
 
 import argparse
 import json
@@ -12,6 +12,7 @@ from warpSPHCore import get_torch_precision
 from cuda_history import History, fields
 from decks import configuration, settings
 from nd21_2d_reference import CASES, CLOCKS, VORTEX, deckMetadata, traceColumns
+from nd21_reference import RYU, SHOCK_RESISTIVITY, columns as shockColumns, inputs, resistivityLabel
 from run_cuda import build
 from signed_replay import SignedReplay
 from validate_nd21_2d import STATE, metric
@@ -21,11 +22,22 @@ from stepper import SPMHDGraph
 MEASURES = dict(state='scaled', rates='scaled', clocks='peak')
 
 
-def openReference(root, deck=VORTEX):
+def replayColumns(deck):
+    return shockColumns(deck) if deck == RYU else traceColumns(deck)
+
+
+def openReference(root, deck=VORTEX, *, case=None):
     diagnostic = root / 'diagnostic'
-    metadata = json.loads((diagnostic / 'case.json').read_text())
-    if metadata.pop('gamma', deck.gamma) != deck.gamma or metadata != deckMetadata(deck):
-        raise ValueError(f'Expected the {deck.key} release')
+    if deck == RYU:
+        path = diagnostic/deck.path
+        if (case not in SHOCK_RESISTIVITY
+                or (diagnostic/'mshk3.in').read_text() != inputs((path/'mshk3.in').read_text(), case)
+                or (diagnostic/'mshk3.shk').read_bytes() != (path/'mshk3.shk').read_bytes()):
+            raise ValueError('Expected the specified Ryu–Jones control')
+    else:
+        metadata = json.loads((diagnostic / 'case.json').read_text())
+        if metadata.pop('gamma', deck.gamma) != deck.gamma or metadata != deckMetadata(deck):
+            raise ValueError(f'Expected the {deck.key} release')
     with np.load(diagnostic / 'dumps.npz', allow_pickle=False) as dumps:
         outputs, outputTimes = dumps['step'], dumps['time']
         n = dumps['x'].shape[1]
@@ -33,7 +45,7 @@ def openReference(root, deck=VORTEX):
             or outputs[0] != 0 or np.any(np.diff(outputs) <= 0)):
         raise ValueError('Invalid reference output indices')
     path = diagnostic / 'accepted.bin'
-    count, width = int(outputs[-1]) + 1, len(CLOCKS) + len(traceColumns(deck)) * n
+    count, width = int(outputs[-1]) + 1, len(CLOCKS) + len(replayColumns(deck)) * n
     if path.stat().st_size != 8 * count * width:
         raise ValueError('Unexpected reference trace size')
     raw = np.memmap(path, dtype='<f8', mode='r', shape=(count, width))
@@ -47,10 +59,10 @@ def openReference(root, deck=VORTEX):
 
 
 def referenceRow(record, n, deck=VORTEX):
-    columns = traceColumns(deck)
+    columns = replayColumns(deck)
     row = dict(zip(CLOCKS, record[:len(CLOCKS)], strict=True))
     row.update(zip(columns, record[len(CLOCKS):].reshape(len(columns), n), strict=True))
-    if deck.evolvesRatio:
+    if deck != RYU and deck.evolvesRatio:
         for key in ('Bx', 'By', 'Bz'):
             row[key+'OverRho'] = row[key]
             row[key] = row[key]*row['rho']
@@ -98,7 +110,7 @@ class Restore:
 
 
 def compare(actual, expected, config):
-    lengths = dict(zip(('x', 'y'), np.subtract(config.xmax, config.xmin), strict=True))
+    lengths = dict(zip('xy'[:config.dim], np.subtract(config.xmax, config.xmin), strict=True))
     groups = {key: {} for key in MEASURES}
     for key, want in expected.items():
         got = actual[key]
@@ -111,7 +123,7 @@ def compare(actual, expected, config):
         else:
             group = 'state' if key in STATE or key == 'alphaU' or key.endswith('OverRho') else 'rates'
             i, = error.pop('worst')
-            error.update(particle=i, position=[float(expected[axis][i]) for axis in ('x', 'y')],
+            error.update(particle=i, position=[float(expected[axis][i]) for axis in lengths],
                          actual=float(got[i]), expected=float(want[i]))
         groups[group][key] = error
     return groups
@@ -131,10 +143,10 @@ def replay(reference, output, *, signedOutput=None, case='morstang', exportRoot=
         raise ValueError('Signed and existing replay reports require distinct paths')
     if not torch.cuda.is_available() or get_torch_precision() != torch.float64:
         raise RuntimeError('The replay requires CUDA and warpSPHCore_PRECISION=float64')
-    deck = CASES[case]
+    deck = RYU if case in SHOCK_RESISTIVITY else CASES[case]
     if signedOutput is not None and deck != VORTEX:
         raise ValueError('Signed replay is specific to the nominal vortex')
-    raw, outputs, n = openReference(reference, deck)
+    raw, outputs, n = openReference(reference, deck, case=case)
     config = configuration(case)
     startup = time.perf_counter()
     system = build(config)
@@ -142,17 +154,25 @@ def replay(reference, output, *, signedOutput=None, case='morstang', exportRoot=
         raise ValueError('Reference and independent sampler particle counts differ')
     recorder = History(system, config, block=1)
     graph = SPMHDGraph(system, config)
-    restore = Restore(system, config)
+    restore = Restore(system, config, columns=replayColumns(deck))
     indices = np.searchsorted(outputs, np.arange(len(raw)), side='right') - 1
     setupSeconds = time.perf_counter() - startup
     records = []
-    periods = dict(zip(('x', 'y'), np.subtract(config.xmax, config.xmin), strict=True))
+    periods = dict(zip('xy'[:config.dim], np.subtract(config.xmax, config.xmin), strict=True))
     signed = SignedReplay(periods) if signedOutput is not None else None
     frames = None
     if exportRoot is not None:
         from nd21_2d_reference import makeFrames
         exportRoot.mkdir(parents=True, exist_ok=False)
-        frames = makeFrames(exportRoot, deck, 'CUDA replay')
+        label = 'CUDA replay'
+        if '-ar-' in case:
+            label += '   /   ' + resistivityLabel(config.alphaBMin, config.iavlimB)
+        if deck == RYU:
+            from brio_wu_plot import BrioWuProfiles
+            frames = BrioWuProfiles(exportRoot, {}, paper=True, tube=deck.name)
+            frames.caseTitle = f'{label}   /   {deck.title}'
+        else:
+            frames = makeFrames(exportRoot, deck, label)
     start = time.perf_counter()
     failure = None
     try:
@@ -171,7 +191,10 @@ def replay(reference, output, *, signedOutput=None, case='morstang', exportRoot=
             if clock['invalid'] or got != metadata or clock['running'] != int(j != outputs[-1]):
                 raise RuntimeError(f'Invalid replay clock at step {j}: {clock}')
             if frames and clock['outputDue']:
-                frames.draw(actual, j)
+                if deck == RYU:
+                    frames.draw(actual, actual['time'], j)
+                else:
+                    frames.draw(actual, j)
             groups = compare(actual, expected, config)
             if signed is not None:
                 signed.add(j, actual, expected)
@@ -219,7 +242,7 @@ def replay(reference, output, *, signedOutput=None, case='morstang', exportRoot=
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--case', choices=CASES, default='morstang')
+    parser.add_argument('--case', choices=[*CASES, *SHOCK_RESISTIVITY], default='morstang')
     parser.add_argument('--reference', type=Path, required=True, help='Reference root containing diagnostic/')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--exportRoot', type=Path, help='VisPy video of restored transitions at public outputs')

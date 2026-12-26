@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from nd21_reference import BRIO, CASES, RYU, SHOCKS, STATE, columns, evolvesRatio, inputs, readDump
+from nd21_reference import BRIO, CASES, RYU, SHOCKS, SHOCK_RESISTIVITY, STATE, columns, evolvesRatio, inputs, readDump
 
 
 FIELDS = BRIO.fields
@@ -126,6 +126,10 @@ def compare(reference, candidate, athena=None):
     release, diagnostic = reference / 'release', reference / 'diagnostic'
     branch = json.loads((candidate / 'case.json').read_text())
     case = branch['case']
+    if case in SHOCK_RESISTIVITY:
+        from decks import configuration, settings
+        if branch != json.loads(json.dumps(settings(case, configuration(case)))):
+            raise ValueError('Candidate does not match the resistivity control')
     psep, courant = CASES[case]
     shock = SHOCKS[case]
     fields = shock.fields
@@ -146,12 +150,15 @@ def compare(reference, candidate, athena=None):
             raise ValueError('Reference inputs do not match the selected control')
     a, b = load(candidate / 'trace.npz'), load(diagnostic / 'trace.npz')
     outputs, public = load(candidate / 'dumps.npz'), load(release / 'dumps.npz')
+    checked = (*STATE, *fields, 'kind')
+    if case in SHOCK_RESISTIVITY:
+        checked += ('alphaB',)
     for i in range(len(shock.times)):
         name = f'{shock.name}_{i:05d}.dat'
         raw = readDump(release / name, shock)
         if ((release / name).read_bytes() != (diagnostic / name).read_bytes()
                 or raw['time'] != shock.times[i] or raw['n'] != n
-                or any(not np.array_equal(raw[k][:n], public[k][i]) for k in (*STATE, *fields, 'kind'))):
+                or any(not np.array_equal(raw[k][:n], public[k][i]) for k in checked)):
             raise ValueError(f'Mismatched reference capture {name}')
     checkTrace(a, outputs, n, case)
     checkTrace(b, public, n, case)

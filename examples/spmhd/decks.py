@@ -1,6 +1,6 @@
 """Numerical settings and domains of the NDSPMHD and Phantom release decks."""
 from dataclasses import asdict
-from nd21_reference import BRIO, RYU, TOTH, CASES as LINE, SHOCKS, evolvesRatio
+from nd21_reference import BRIO, RYU, TOTH, CASES as LINE, SHOCKS, SHOCK_RESISTIVITY, evolvesRatio
 from nd21_2d_reference import CASES as PLANE, deckMetadata
 from warpSPH.configurations.spmhd import PHANTOM_SEED_CASES, SPMHDConfig
 from warpSPH.sample.spmhd_phantom import phantomWaveResolution
@@ -45,19 +45,23 @@ def configuration(case, cleanSigma=None):
             'mrotor': dict(imhd=1, tolh=.001, alphaBMin=1.),
             'jadvect': dict(tolh=.001, imagforce=2, iavlimu=1, alphaUMin=0., alphaBMin=0.),
         }
+        active = options[d.key]
+        if d.alphaBMin is not None:
+            active.update(alphaBMin=d.alphaBMin, iavlimB=d.iavlimB)
         return SPMHDConfig(case=d.key, dim=2, xmin=tuple(lo), xmax=tuple(hi),
             psep=d.psep, gamma=d.gamma, courantFactor=d.courant, endTime=d.end,
             outputInterval=d.interval, idivbzero=d.cleaning, cleanSigma=cleanSigma,
-            **options[d.key])
+            **active)
     shock = SHOCKS[case]
     dx, courant = LINE[case]
     left, right, resistivity = {BRIO: (0., 0., .5), RYU: (1.2, 0., 0.),
                                 TOTH: (10., -10., .75)}[shock]
+    resistivity, switch = SHOCK_RESISTIVITY.get(case, (resistivity, 2 if shock == RYU else 0))
     return SPMHDConfig(case=shock.name, dim=1, psep=dx, gamma=shock.gamma,
         xmin=(-.5 - left*shock.end - 6*dx,), xmax=(.5 - right*shock.end + 6*dx,),
         endTime=shock.end, outputInterval=shock.interval, courantFactor=courant,
         backgroundBx=shock.bx, vxLeft=left, vxRight=right, alphaBMin=resistivity,
-        iavlimB=2 if shock == RYU else 0, imagforce=5 if case.endswith('-morris') else 2,
+        iavlimB=switch, imagforce=5 if case.endswith('-morris') else 2,
         imhd=1 if evolvesRatio(case) else 11, ihvar=3 if shock == TOTH else 2,
         tolh=.001 if shock == RYU else .0001, cleanSigma=cleanSigma)
 

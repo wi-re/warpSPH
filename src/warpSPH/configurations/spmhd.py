@@ -94,11 +94,12 @@ class SPMHDConfig:
             raise ValueError('Invalid SPMHD physical or timestep controls')
         if self.ikernel not in (0, 3) or self.ihvar not in (2, 3) or self.imhd not in (1, 11):
             raise ValueError('Unsupported kernel, smoothing length or induction choice')
-        if (self.iav != 2 or self.iavlim != 2 or self.iavlimu not in (0, 1) or self.iavlimB not in (0, 2)
+        if (self.iav != 2 or self.iavlim != 2 or self.iavlimu not in (0, 1) or self.iavlimB not in (0, 1, 2, 3)
                 or (self.iavlimu and self.dim != 2)):
             raise ValueError('Unsupported dissipation switches')
-        if self.fixedX and (self.dim != 2 or self.iavlimu or self.idivbzero or self.cleanSigma is not None):
-            raise ValueError('Fixed x strips require a 2D slab without switched conductivity or cleaning')
+        if self.fixedX and (self.dim != 2 or self.iavlimu or self.iavlimB
+                            or self.idivbzero or self.cleanSigma is not None):
+            raise ValueError('Fixed x strips require a 2D slab with fixed conductivity, resistivity and no cleaning')
         if not self.phantom and self.alphaMax != 1.:
             raise ValueError('NDSPMHD uses a fixed viscosity cap of one')
         if self.phantom:
@@ -112,8 +113,8 @@ class SPMHDConfig:
         elif self.dim == 1:
             if self.imagforce not in (2, 5) or self.ikernel or self.idivbzero or self.cleanSigma is not None:
                 raise ValueError('Shock tubes require a cubic kernel, force 2 or 5 and no cleaning')
-        elif self.imagforce not in (2, 3, 6) or self.idivbzero not in (0, 2) or self.iavlimB:
-            raise ValueError('Planar decks require force 2, 3 or 6 and fixed resistivity')
+        elif self.imagforce not in (2, 3, 6) or self.idivbzero not in (0, 2):
+            raise ValueError('Planar decks require force 2, 3 or 6 and cleaning mode 0 or 2')
         if self.equilibriumBeta is not None and (
                 self.dim != 2 or self.case != 'mstable' or self.fixedX
                 or not math.isfinite(self.equilibriumBeta) or self.equilibriumBeta <= 0.):
