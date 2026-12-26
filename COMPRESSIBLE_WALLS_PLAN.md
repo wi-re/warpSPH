@@ -31,16 +31,19 @@ through contact. Preserve the real gas motion, physical support and
 traction. Measure penetration independently of numerical validity.
 Leave a possible analogue of noPenShift for later evaluation.
 
-**Current result.** Reflected supports, loads and work continue through
-zero gap. The sampled Sedov wall delivers more impulse before the first
-reflected crossing and fails later with non-finite velocities. The
-moving disc has separate startup and wake penetrations. After recovery,
-gas pressure removes less energy from the two particles closest to the rear
-of the disc. The direct wall term cools both. The velocity gradient reports
-more compression than the density history supports. Investigate that
-discrepancy before attributing the heating to penetration. Containment
-remains open. See the paired boundary checkout's
-`results/crk-signed-20261225/README.md` and `docs/derivations/crk-wake-work.md`.
+**Current result.** The reflected disc shows less pressure cooling at
+the rear. Changing only the image velocity in recorded force evaluations
+changes inferred compression much more than viscous work. In the flat
+Sedov case, the first pressure rise differs from the sampled control
+before penetration. The control later fails. Containment and the effect
+of penetration itself remain open.
+
+**Curvature comparison, 26 December.** The user suggested a triangular
+wedge. Its exterior corner has no unique single-face reflection and a
+wedge the size of the disc would mix face regions at the observed support.
+Use the flat Sedov faces as a separate loading check. See the paired
+boundary checkout's `docs/derivations/crk-wake-work.md` and
+`results/crk-wake-20261226/forces.md`.
 
 **Wall crossing.** A real gas particle centre passes from the gas side
 or the surface into the solid. Use the physical surface at the same
