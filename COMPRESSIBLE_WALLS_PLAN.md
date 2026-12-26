@@ -35,13 +35,15 @@ the measurements under `results/compressible-walls-20261226/comparison.md`.
 Disc crossings occurred on every scheme. Monaghan and PESPH also finished
 the shock case with gas centres outside the box. Keep containment open.
 
-MFM and MFV cannot yet consume the reflected moments. Core inverts the
-gas-only sums inside `MeshlessWarp.build`. A registered closed-box check
-found a 38.2% first-cell volume excess. On 26 December the user authorized geometry
-changes in a separate linked Core worktree. Complete the raw sums before
-the existing inverse. Exercise MFM first, then MFV. Use prescribed work,
-zero wall mass flux and stage-time poses. Check the registered resting
-column, piston, stationary cylinder and moving disc.
+On 26 December the user authorized geometry changes in a separate linked
+Core worktree. [MFM and MFV](docs/meshless.md#reflected-analytic-walls)
+now complete the raw moments and gas slopes, retain the prescribed wall
+motion and apply impermeable pressure work to the conserved state.
+Both orders ran on CUDA. The closed-box volume defect is resolved.
+Gas centres cross the flat side walls in the shock case even at half
+the meshless CFL factor. Centres also enter the moving disc. Keep containment and
+local pressure accuracy open. See the paired boundary checkout under
+`results/meshless-walls-20261226/comparison.md`.
 
 ## CRKSPH analytic wall review
 
