@@ -500,7 +500,10 @@ def buildRegionSystem(ctx: RunContext, regions: Sequence, *, ghostPlacement=None
 
 
 def attachElementObstacles(state, obstacles, *, wallKind):
-    """Attach element obstacles and containers to the rigid-body roster."""
+    """Attach element obstacles and containers to the rigid-body roster.
+
+    A polygon supplies its counter-clockwise rest vertices in place of a half-size.
+    """
     from warpSPHBoundaries.fluxbridge import Discretization
     from ...configurations.rigidBody import RigidBody
     from ...rigidBody import withRoster
@@ -523,6 +526,10 @@ def attachElementObstacles(state, obstacles, *, wallKind):
                 corners = corners.flip(0)  # The solid exterior is on the left.
             geometry = Discretization('polygons', torch.stack((corners, corners.roll(-1, 0)), dim=1))
             sdf = shapeSdf('box', (hx, hy), centre, invert=container)
+        elif shape == 'polygon':
+            corners = torch.as_tensor(halfSize, device=like.device, dtype=like.dtype)
+            geometry = Discretization('polygons', torch.stack((corners, corners.roll(-1, 0)), dim=1))
+            sdf = shapeSdf('polygon', corners, centre)
         else:
             raise ValueError(f'Unsupported element obstacle shape: {shape!r}')
         bodies.append(RigidBody(

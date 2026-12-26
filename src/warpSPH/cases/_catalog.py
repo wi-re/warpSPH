@@ -107,7 +107,7 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'sod': 'Sod shock tube (1D), compressible SPH.',
  'sod2d': 'Sod shock tube (2D slab), compressible SPH.',
  'sod3d': 'Sod shock tube (3D slab), compressible SPH.',
- 'sodCylinder': 'Sod shock hitting a fixed cylinder in a closed 2D channel.',
+ 'sodCylinder': 'Sod shock hitting a fixed disc or polygon in a closed 2D channel.',
  'squarePatch': 'Rotating square patch of fluid (2D), weakly compressible or incompressible.',
  'staticBlob': 'Static square blob in free space (2D, periodic): nothing should happen.',
  'stokesArray': 'Flow through a periodic square array of stationary no-slip cylinders.',

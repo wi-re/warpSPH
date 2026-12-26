@@ -3,6 +3,7 @@
 
     python examples/compressibleWalls/sodCylinder.py
     python examples/compressibleWalls/sodCylinder.py --wallRepresentation reflected
+    python examples/compressibleWalls/sodCylinder.py --obstacleShape polygon --wallRepresentation reflected
 """
 
 import sys
