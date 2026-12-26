@@ -14,6 +14,9 @@ The registered examples include `closedBox`, `piston`, `shockReflection`,
 nonperiodic geometry, free slip, constant translating bodies, `closure=none`
 and the standard time scheme for each method. The sampled cases keep their
 existing defaults. The reflected cases use no sampled wall particles.
+For a fixed wedge select `sodCylinder --obstacleShape polygon`. Use the
+[finite-edge share](crk-analytic-wall-model.md#polygon-obstacles) for $J$
+in the geometry and slope sums below. Pressure uses the actual edges.
 
 ### Geometry and reconstruction
 

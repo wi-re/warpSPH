@@ -36,8 +36,9 @@ Write $j'$ for a reflected donor, $J$ for its positive image measure,
 $\mathbf U$ for the wall velocity and $\mathbf n$ for a unit normal.
 For a single slip reflection set
 $\mathbf v_{j'}=\mathbf v_j-2\mathbf n[(\mathbf v_j-\mathbf U)\cdot\mathbf n]$.
-At a right-angle corner apply the two reflections. Use the current $h_j$
-and mass $m_j$ of the donor, with $J=1$ on a plane. The disc uses the
+At a rectangular container corner apply both reflections. Use the current $h_j$
+and mass $m_j$ of the donor, with $J=1$ on a container plane. Convex obstacles use the
+[finite-edge share](#polygon-obstacles) as $J$. The disc uses the
 [radial map](#reflected-walls-in-two-dimensions). The solid-side terms
 complete the Owen sums and the support-volume clamp wherever they apply.
 
@@ -395,6 +396,44 @@ load distribution open. The derivation, exact witnesses and commands
 are in `curvatureBoundaries/docs/derivations/crk-disc-reach.md`.
 See `curvatureBoundaries/results/crk-disc-20261222/README.md` for
 the paired CUDA and Maple checks.
+
+## Polygon obstacles
+
+Use the linked Warp builds and the registered
+[Sod shock case](../src/warpSPH/cases/compressibleWalls/sodCylinder.py).
+These two commands use identical gas data and a stationary triangular wedge.
+
+```sh
+python -m warpSPHRun sodCylinder --obstacleShape polygon --scheme CRKSPH --supportMode KernelMeanSymmetric --wallRepresentation sampled
+python -m warpSPHRun sodCylinder --obstacleShape polygon --scheme CRKSPH --supportMode KernelMeanSymmetric --wallRepresentation reflected
+```
+
+The default obstacle stays circular. With `--obstacleShape polygon` the
+default vertices are $(-1,0),(1,-1),(1,1)$, scaled by $0.075L$ and
+translated by $(0.625L,0)$. Supply a different loop through a CaseSpec
+file with `--config`, for example
+
+```json
+{"params": {"obstacleShape": "polygon", "obstacleVertices": [[-1, 0], [0, -1], [1, 0], [0, 1]]}}
+```
+
+Give distinct vertices once, in counter-clockwise order. Reflection
+requires a strictly convex loop inside the box. It uses the same B7
+consumer settings as the disc. PESPH, MFM and MFV require reflected
+walls. The case reports `minObstacleGap` and `inObstacle` separately
+from `outsideBox`. A negative gap means the centre of a gas particle
+is inside the physical obstacle.
+
+The box and obstacle share one group of directed edges. Only the box
+gets double reflections. For an interior point with depth $m$, give
+each edge a share proportional to $\max(0, 2m-r_e)$, where $r_e$
+is the distance to the finite segment. Normalize the shares at the
+image point, or at the donor if it crossed the surface. Apply that
+factor once to the reflected volume. Analytic pressure still integrates
+each finite edge directly. For maximum trial support $H$ and penetration
+$P$ the element reach is $3H+2P$. The real-pair reach is computed by
+Fluxbridge at each endpoint. See `docs/derivations/crk-planar-live.md`
+and Maple 128 in curvatureBoundaries for the derivation and exact cases.
 
 ## Reflected walls in two dimensions
 

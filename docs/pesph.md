@@ -44,11 +44,13 @@ The pressure-energy variant accepts `wallRepresentation='reflected'` on
 registered B7 wall cases. Setup requires a nonperiodic domain, gas rows, an
 unchunked Warp list, and free-slip element bodies that are stationary or
 translate at constant velocity. The admitted charts are two single-face 1D
-intervals and the planar rectangle and disc charts shared with CRKSPH.
+intervals and the planar rectangle, convex obstacle and disc charts shared with CRKSPH.
 
 For a query at $x_i$ with support radius $h_i$, write $W_{ij}=W(x_i-x_j,h_i)$.
 Each admitted image $b$ maps donor $j$ to $x^b_j$ with volume Jacobian $J^b_j$.
-A flat or corner reflection has $J^b_j=1$. A disc uses the Jacobian of the
+A container face or corner has $J^b_j=1$. A convex obstacle uses the
+[normalized edge share](crk-analytic-wall-model.md#polygon-obstacles).
+A disc uses the Jacobian of the
 existing radial reflection. The reflected gather uses
 
 $$
