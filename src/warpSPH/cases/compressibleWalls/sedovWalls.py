@@ -24,7 +24,7 @@ from ...runner import Case, Parameter, RunContext, caseMain, registerCase
 from ..compressible.common import (COMPRESSIBLE_DEFAULTS, COMPRESSIBLE_PARAMS,
                            compressibleDiagnostics, configureCompressible,
                            paramExtraData)
-from .common import configureReflected, WALL_PARAMS
+from .common import configureReflected, finishWallSystem, wallSamplerTypes, WALL_PARAMS
 from ..common.plotting import Field, particlePlot
 from ..compressible.sedov import goalTime, sedovSolution
 from ..compressible.sedov import setupPlot as sedovProfileSetup
@@ -92,7 +92,7 @@ def buildSystem(ctx: RunContext):
     ctx.spec = ctx.spec.merged(tLimit=goalTime(ctx, solution))
     nx, nw = ctx.spec.nx, ctx.param('wallLayers')
     system = buildSedov(
-        ctx.SimulationSystem, ctx.SimulationState,
+        *wallSamplerTypes(ctx),
         config=ctx.config,
         nx=nx, dim=ctx.spec.dim, domainExtent=2.0,
         periodicDomain=True,
@@ -110,7 +110,7 @@ def buildSystem(ctx: RunContext):
     else:
         _appendWalls(system.state, nx, nw, ctx.spec.dim)
     ctx.config.dx = 2.0 / nx
-    return system
+    return finishWallSystem(ctx, system)
 
 
 SEDOV_WALL_FIELDS = [

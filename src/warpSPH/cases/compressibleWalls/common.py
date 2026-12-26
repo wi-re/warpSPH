@@ -10,6 +10,7 @@ from typing import Callable, Tuple
 import torch
 
 from ...configurations import CompressibleSPHConfig
+from ...configurations.meshless import MeshlessConfig
 from ...enumTypes import AdaptiveSupportScheme
 from ...modules import evaluateOptimalSupport, idealGasEOS
 from ...modules.timestep.compressible import computeTimestep
@@ -20,12 +21,16 @@ from warpSPHCore import SupportScheme
 __all__ = ['WALL_PARAMS', 'buildWalledSystem', 'fluidEdges', 'nearWallRows', 'fluidEnergies',
            'boxSDF', 'circleSDF', 'walledDomainBounds', 'buildWalledBox']
 
-REFLECTED_SCHEMES = ('CRKSPH', 'CompSPH', 'Monaghan', 'PESPH', 'GSPH')
+REFLECTED_SCHEMES = ('CRKSPH', 'CompSPH', 'Monaghan', 'PESPH', 'GSPH', 'MFM')
 
 
 def configureReflected(ctx):
     if ctx.scheme.name not in REFLECTED_SCHEMES:
         raise NotImplementedError(f'Reflected gas walls are not implemented for {ctx.scheme.name}')
+    if isinstance(ctx.schemeConfig, MeshlessConfig) and (
+            ctx.param('wallSlip') != 'freeSlip' or not ctx.param('wallRiemannState')
+            or ctx.param('wallLatticeSupport') != 'auto'):
+        raise NotImplementedError('Meshless element walls require free slip, wall-frame Riemann pressure and automatic support')
     if ctx.scheme.name == 'CRKSPH':
         ctx.schemeConfig.crkReflectGas = True
 
@@ -35,6 +40,24 @@ def configureReflected(ctx):
 #: (else the plain Shepard state) -- see `CompressibleSPHConfig` and modules/compressibleWall
 WALL_PARAMS = dict(wallLayers=16, wallProbeLayers=3, wallLatticeSupport='auto', wallSlip='freeSlip',
                    wallRiemannState=True)
+
+
+def wallSamplerTypes(ctx):
+    # Retain the existing compressible case sampler. Convert to Q only
+    # after all element bodies and prescribed velocities are present.
+    if isinstance(ctx.schemeConfig, MeshlessConfig):
+        if ctx.param('wallRepresentation', 'sampled') != 'reflected':
+            raise NotImplementedError('Meshless wall cases require --wallRepresentation reflected')
+        from ...systems.compressibleMonaghan import CompressibleSystem, CompressibleState
+        return CompressibleSystem, CompressibleState
+    return ctx.SimulationSystem, ctx.SimulationState
+
+
+def finishWallSystem(ctx, system):
+    if isinstance(ctx.schemeConfig, MeshlessConfig):
+        from ...caseUtils.meshless import toMeshlessSystem
+        return toMeshlessSystem(system, ctx.config, ctx.schemeConfig)
+    return system
 
 
 def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[torch.Tensor, ...]],
@@ -49,6 +72,7 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
     (left, right) leaves that many lattice cells empty outside each wall, room
     for a wall that moves outwards (a withdrawing piston)."""
     config, schemeConfig = ctx.config, ctx.schemeConfig
+    System, State = wallSamplerTypes(ctx)
     if ctx.scheme.name == 'PESPH' and ctx.param('wallRepresentation', 'sampled') != 'reflected':
         raise NotImplementedError('PESPH wall cases require --wallRepresentation reflected')
     nx, nw = ctx.spec.nx, ctx.param('wallLayers')
@@ -90,7 +114,7 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
     A, u, P, c = idealGasEOS(A=None, u=None, P=p, rho=rho, gamma=schemeConfig.gamma)
     ones = torch.ones_like(x)
     masses = rho * dx
-    state = ctx.SimulationState(
+    state = State(
         positions=pos, velocities=v.unsqueeze(-1).clone(),
         supports=ones * volumeToSupport(dx, config.targetNeighbors, 1),
         masses=masses, densities=rho.clone(),
@@ -113,10 +137,11 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
         for row, speed in enumerate(wallVelocity):
             state.bodyVelocities[row, 0] = speed
 
-    system = ctx.SimulationSystem(state=state, adjacency=None, domain=config.domain)
+    system = System(state=state, adjacency=None, domain=config.domain)
     config.dx = dx
-    config.dt = computeTimestep(system, config, schemeConfig, dt=config.dt)
-    return system
+    if not isinstance(schemeConfig, MeshlessConfig):
+        config.dt = computeTimestep(system, config, schemeConfig, dt=config.dt)
+    return finishWallSystem(ctx, system)
 
 
 def fluidEdges(ctx: RunContext, s) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -191,6 +216,7 @@ def buildWalledBox(ctx: RunContext, lo, hi, stateAt, solidSDF=None, wallVelocity
     their depth), on a lattice reaching `extendHi`; their normals come from
     the body alone (`-grad solidSDF`), since the box's walls are not theirs."""
     config, schemeConfig = ctx.config, ctx.schemeConfig
+    System, State = wallSamplerTypes(ctx)
     if ctx.scheme.name == 'PESPH' and ctx.param('wallRepresentation', 'sampled') != 'reflected':
         raise NotImplementedError('PESPH wall cases require --wallRepresentation reflected')
     dim, nw = len(lo), ctx.param('wallLayers')
@@ -238,7 +264,7 @@ def buildWalledBox(ctx: RunContext, lo, hi, stateAt, solidSDF=None, wallVelocity
     A, u, P, c = idealGasEOS(A=None, u=None, P=p, rho=rho, gamma=schemeConfig.gamma)
     ones = torch.ones(n, device=config.device, dtype=config.dtype)
     masses = rho * dx ** dim
-    state = ctx.SimulationState(
+    state = State(
         positions=x, velocities=v,
         supports=ones * volumeToSupport(dx ** dim, config.targetNeighbors, dim),
         masses=masses, densities=rho.clone(),
@@ -254,7 +280,8 @@ def buildWalledBox(ctx: RunContext, lo, hi, stateAt, solidSDF=None, wallVelocity
     rhoOpt, h, *_ = evaluateOptimalSupport(state, config, supportScheme=SupportScheme.Gather, compParams=adapt)
     state.supports, state.densities = h, rhoOpt
 
-    system = ctx.SimulationSystem(state=state, adjacency=None, domain=config.domain)
+    system = System(state=state, adjacency=None, domain=config.domain)
     config.dx = dx
-    config.dt = computeTimestep(system, config, schemeConfig, dt=config.dt)
+    if not isinstance(schemeConfig, MeshlessConfig):
+        config.dt = computeTimestep(system, config, schemeConfig, dt=config.dt)
     return system

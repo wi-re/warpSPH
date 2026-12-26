@@ -23,7 +23,7 @@ from ..compressible.common import (
     paramExtraData,
 )
 from ..compressible.sod import states
-from .common import configureReflected, REFLECTED_SCHEMES, WALL_PARAMS, buildWalledBox, circleSDF, fluidEnergies, walledDomainBounds
+from .common import configureReflected, finishWallSystem, REFLECTED_SCHEMES, WALL_PARAMS, buildWalledBox, circleSDF, fluidEnergies, walledDomainBounds
 from .shockCylinder import setupPlot, updatePlot
 
 __all__ = ['sodCylinderCase']
@@ -71,7 +71,7 @@ def buildSystem(ctx: RunContext):
         halfSize = (0.5 * (hi[0] - lo[0]), 0.5 * (hi[1] - lo[1]))
         obstacles = (('boxContainer', halfSize, (halfSize[0], 0.0)), ('circle', radius, centre))
         system.state = attachElementObstacles(system.state, obstacles, wallKind=BCType.freeSlip)
-    return system
+    return finishWallSystem(ctx, system)
 
 
 def diagnostics(ctx: RunContext, system) -> dict[str, float]:

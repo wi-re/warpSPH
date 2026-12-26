@@ -487,7 +487,7 @@ def _run(case: Case, spec: CaseSpec, startedAt: float, onVelocityAlarm=None) -> 
 
 _COMPRESSIBLE_ELEMENT_SCHEMES = (CompressibleSPHScheme.CRKSPH, CompressibleSPHScheme.CompSPH,
                                  CompressibleSPHScheme.Monaghan, CompressibleSPHScheme.PESPH,
-                                 CompressibleSPHScheme.GSPH)
+                                 CompressibleSPHScheme.GSPH, CompressibleSPHScheme.MFM)
 
 
 def _requireElementBodies(ctx, system):
@@ -522,7 +522,8 @@ def _requireElementTerms(ctx, system):
     if not hasElementBodies(system.state):
         return
     if ctx.scheme in _COMPRESSIBLE_ELEMENT_SCHEMES:
-        system.boundaryAdjacency = placeElementBodies(system.state)
+        if getattr(system, 'boundaryAdjacency', None) is None:
+            system.boundaryAdjacency = placeElementBodies(system.state)
         return
     if usesElementWalls(system.state):
         _requireActiveElementWalls(ctx, system.state)

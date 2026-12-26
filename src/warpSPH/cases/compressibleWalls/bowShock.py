@@ -28,7 +28,7 @@ from ...runner import Case, Parameter, RunContext, caseMain, registerCase
 from ..compressible.common import (COMPRESSIBLE_DEFAULTS, COMPRESSIBLE_PARAMS,
                            compressibleDiagnostics, compressibleTimestep,
                            configureCompressible, paramExtraData)
-from .common import configureReflected, WALL_PARAMS, buildWalledBox, circleSDF, walledDomainBounds
+from .common import configureReflected, finishWallSystem, WALL_PARAMS, buildWalledBox, circleSDF, walledDomainBounds
 from ..common.plotting import Field, particlePlot
 
 __all__ = ['bowShockCase', 'bowShockStates']
@@ -88,7 +88,7 @@ def buildSystem(ctx: RunContext):
         obstacles = (('boxContainer', halfSize, (halfSize[0], 0.0)), ('circle', R, start))
         system.state = attachElementObstacles(system.state, obstacles, wallKind=BCType.freeSlip)
         system.state.bodyVelocities[1, 0] = e['U']
-        return system
+        return finishWallSystem(ctx, system)
 
     def wallVelocity(x):
         # rows of the cylinder move, rows of the box do not
