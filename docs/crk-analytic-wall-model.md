@@ -16,7 +16,7 @@ checks a moving disc and a fixed box. Keep sampled walls as the default.
 The opt-in setting on the experimental branch is
 `--wallRepresentation reflected --supportMode KernelMeanSymmetric`.
 Use `--scheme CompSPH`, `Monaghan`, `PESPH` (pressure-energy), `GSPH` or
-`CRKSPH`. The two Gaussian convolutions of Inutsuka GSPH are outside
+`CRKSPH`. The Gaussian convolution of Inutsuka GSPH is outside
 this B7 implementation. The shared interface admits a single ideal gas,
 constant wall translation, free slip and nonperiodic geometry. For PESPH
 use eager execution. Sampled defaults remain in place on the schemes
@@ -48,7 +48,8 @@ $$
  \cdot\frac{\nabla_i W_{ij'}(h_i)+\nabla_i W_{ij'}(h_j)}{2}.
 $$
 
-Density uses the configured gather or kernel mean. Continuity follows the
+CompSPH gathers density. Monaghan and GSPH use the configured gather
+or kernel mean. Continuity follows the
 existing symmetric difference divergence, in which the query density
 cancels. These expressions use one unweighted lattice Owen iteration
 without grad-h. [PESPH](pesph.md#reflected-analytic-walls) has its own

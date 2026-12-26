@@ -121,13 +121,14 @@ def _reflected_density_and_rate(gas, rows, speeds=(0, 0), *, scheme='CRKSPH'):
 
     def reference(i):
         if scheme != 'CRKSPH':
-            # Ordinary SPH uses the mean of the two B7 kernels and their
-            # gradients. The query density cancels out of -rho_i div(v).
+            # CompSPH gathers density. Monaghan and GSPH use the kernel
+            # mean in this test. All three use the mean gradient, with
+            # the query density cancelling out of -rho_i div(v).
             rho = rate = Fraction(0)
             for j, pos, velocity in donors:
                 wi, di = kernel(pos - x[i], h[i])
                 wj, dj = kernel(pos - x[i], h[j])
-                rho += m[j] * (wi + wj) / 2
+                rho += m[j] * (wi if scheme == 'CompSPH' else (wi + wj) / 2)
                 rate -= m[j] * (velocity - v[i]) * (di + dj) / 2
             return float(rho), float(rate)
         stencil = []
@@ -232,6 +233,13 @@ def test_reflected_piston_wave_and_work(runtime, speed, scheme):
             assert first.update.drhodt[0].item() == pytest.approx(rate[0], rel=96 * eps)
             assert first.update.dEdt.sum().item() == pytest.approx(speed * pressure, rel=lattice_tol)
 
+        if scheme != 'CRKSPH':
+            # The midpoint predictor has unequal donor radii after the
+            # impulsive start, distinguishing gather from the kernel mean.
+            mid = step.stages[-1].aux[1]
+            rho, rate = _reflected_density_and_rate(mid, [0], (speed, 0), scheme=scheme)
+            assert mid.densities[0].item() == pytest.approx(rho[0], rel=96 * eps)
+            assert step.stages[-1].update.drhodt[0].item() == pytest.approx(rate[0], rel=96 * eps)
         _, _, boundary, loads = step.stages[-1].aux
         assert boundary.status.item() == 0
         faces = wp.to_torch(boundary.groups['intervals'].world_points)[:, 0, 0]
