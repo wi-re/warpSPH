@@ -44,13 +44,88 @@ vortex trajectory diagnostic with its original thresholds. Include
 physical budgets and resolution trends alongside sensitive trajectories.
 Keep local experiments separate from reference reproductions.
 
-The [NDSPMHD v2.1 examples](reports/spmhd/reference-survey-20261224/)
-include three further multidimensional targets. Proposed next comparisons
-are the rotor (test5, mrotor.in), current-loop advection (test7, jadvect.in)
-and 2D Brio–Wu (test1.1, mshk1.in and mshk1.shk). Verify the setup and
-executable for each before porting. For true 3D waves, first establish a
-reproducible reference with matching parameters and error definitions.
-The Phantom archive limitations are recorded below.
+## Benchmark and modelling inventory
+
+### Current NDSPMHD v2.1 comparisons
+
+The five decks below use the [same CUDA implementation](docs/mhd_scaffolding.md#warp-cuda-particle-solver)
+with case-specific options. The [measurements](#shared-implementation-and-measurements-25-december-2026)
+cover 31 independent trajectories and four separate cleaning controls.
+
+| Case and input | Reference comparison | Independent checks and open items |
+| --- | --- | --- |
+| 1D Brio–Wu, `mshk1.in` | Passed | Retain profiles and spacing and timestep controls. |
+| Ryu–Jones, `mshk3.in` | Passed, including Morris controls | Retain Riemann profiles and shock jumps. |
+| Tóth strong shock, `mshk7.in` | Passed, including direct B controls | Track shock heating and profile errors under refinement. |
+| Oblique circularly polarized Alfvén wave, `mstable.in` | Passed | Separate phase and amplitude. Nominal field RMS misses the 5% one-period target, refined run passes. |
+| Orszag–Tang, `morstang.in` | Strict 128² trajectory failed. All 910 restored steps passed. | Retain Athena++ comparison, spectra and arithmetic controls. Follow localized divergence and late momentum drift under refinement. |
+
+### Next released examples
+
+These inputs and their setup instructions are in the [v2.1 archive](reports/spmhd/reference-survey-20261224/).
+All three comparisons are pending. Build each reference with its own
+Makefile and check its initial dump before implementing missing options.
+
+| NDSPMHD directory under MHD | Input | Matched outputs and additional diagnostics |
+| --- | --- | --- |
+| `test5-2Dmhdrotor` | `mrotor.in` | Density, pressure, Mach number and magnetic pressure. Track angular momentum transfer and directional expansion. |
+| `test7-2Dcurrent-loop-advection` | `jadvect.in` | Compare the advected field loop after periodic crossings, its shape, magnetic energy loss and divergence. |
+| `test1.1-2Dbriowu-shock` | `mshk1.in` and `mshk1.shk` | Compare profiles at t = 0.1 and transverse particle motion. Score the Morris, quintic and vector-potential decks separately if pursued. |
+
+### Further cases and published model options
+
+These are candidates requiring a reproducible reference and specified
+parameters. The [survey](#survey-and-selection-22-december-2026) records
+alternative formulations. For each selected method reproduce the complete
+applicable reference first. Keep supplementary physical tests separately
+labelled. An analytic check alone cannot qualify a match to an executable.
+
+| Candidate | Status and comparison to establish |
+| --- | --- |
+| True 3D oblique Alfvén and linear fast and slow magnetosonic waves | Pending. Check the [Phantom archive](#reproducible-reference-options-24-december-2026), executable version, initial conditions and norm definitions. Measure directional speeds, phase, amplitude, rotational invariance and spatial and temporal convergence. Existing periodic cases have two spatial coordinates. |
+| Seeded magnetic divergence | Four vortex controls exist. Reproduce [variable-speed constrained cleaning](docs/mhd_scaffolding.md#magnetic-divergence-and-cleaning) on a dedicated reference case. Compare off, undamped and damped propagation, both cleaning and force divergence, stored energy and integrated damping. |
+| Perturbed low-β equilibrium and tensile instability | Pending. Compare ordered and disordered particles across plasma β, using the reference force subtraction choices. Measure pairing, clumping, spurious acceleration and momentum change. |
+| Artificial dissipation | Some deck options exercised. Match published constant and switched artificial resistivity, signal speeds, viscosity and conductivity where specified. Check wave and loop decay against shock width, heating and entropy. |
+| Magnetized blast wave | Pending. Compare directional shock radii, anisotropy, positivity and divergence against a matched run and a refined independent solution. |
+| Pressure-balanced magnetic discontinuity | Pending. Check preservation of total pressure, spurious interface forces and contact broadening. |
+| Magnetized Kelvin–Helmholtz instability | Pending. Compare mode growth and magnetic suppression for the specified shear layer and field. |
+
+### Longer-term applications and non-ideal physics
+
+These proposals have no selected executable comparison yet. They remain
+separate from the immediate NDSPMHD work. Each requires a named existing
+implementation and case before it enters the matched suite.
+
+| Candidate | Physical checks |
+| --- | --- |
+| Ohmic resistivity and magnetic diffusion | The [force-free decay reference](docs/mhd_scaffolding.md#implemented-independent-references) exists. Verify prescribed diffusivity, Joule heating, total energy and the diffusion timestep against a zero-resistivity control. |
+| Current sheet and reconnection | Track flux transfer and magnetic energy conversion. Quantify numerical diffusion before interpreting reconnection rates. |
+| Anisotropic thermal conduction | Check parallel and perpendicular heat transport and thermal energy balance. |
+| Ambipolar diffusion | Check magnetic drift, damping and heating in partially ionized gas. |
+| Hall MHD | Check dispersive wave propagation and timestep restrictions. |
+| Decaying 3D MHD turbulence | Compare spectra, energy transfer, decay and effective dissipation. |
+| Driven turbulence and turbulent dynamo | Match forcing and initial fields. Compare weak-field amplification, saturation and energy budgets. |
+| Magnetoconvection | Match thermal and magnetic boundary conditions, heat flux and magnetic response. Coordinate with the [driving and magnetoconvection work](docs/mhd_scaffolding.md#magnetic-driving-and-magnetoconvection). |
+
+### Implementation and verification work
+
+- Preserve the state, system, scheme and solver split. Reuse Core search,
+  periodicity, kernel evaluation, density machinery and shared integration.
+  Verify each added option against the paper and code, with Spheral checks
+  where applicable. Keep the published method, executable behavior and
+  local controls identifiable in the comparison.
+- Supply runnable examples, reference provenance, regression tests and
+  reproduction instructions. Retain failed comparisons, matched profiles,
+  time histories, videos and conservation, positivity and dissipation
+  diagnostics. Follow the repository run and viewer rules. Deliver
+  intermediate results in the experimental worktree.
+- Track the open [GPU cost investigation](#vortex-sensitivity-and-graph-cost-25-december-2026).
+  Repeat timings on an uncontended device. Record wall time, ms/step,
+  CUDA time, activities, copies and host synchronization. Preserve graph
+  replay and verify unchanged results after shared-driver optimizations.
+- Formal time order, full 3D support, checkpoint/restart equivalence and
+  production integration remain unverified. Keep public defaults unchanged
+  and review benchmark coverage before a later merge.
 
 ## Physical interpretation, 26 December 2026
 

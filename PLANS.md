@@ -25,7 +25,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 | Plan | State | Kind | Next step / limitation | Last worked | Last surveyed |
 |---|---|---|---|---|---|
-| [Smoothed particle magnetohydrodynamics](SPMHD_PLAN.md) | Experimental | ambitious | Reproduce each reference with its own parameters. Next proposed NDSPMHD decks are the rotor, current loop and 2D Brio–Wu. | 2026-12-26 | 2026-12-26 |
+| [Smoothed particle magnetohydrodynamics](SPMHD_PLAN.md) | Experimental | ambitious | [Case inventory](SPMHD_PLAN.md#benchmark-and-modelling-inventory) separates matched runs and candidates. Next reproduce the NDSPMHD rotor, current loop and 2D Brio–Wu with their own settings. | 2026-12-26 | 2026-12-26 |
 | [Forget your memory](DENSITY_MEMORY_PLAN.md) | Shear dataset and first fit complete | ambitious | One-frame Δv fit 99.01%; verified particle-frame equivariance. Cross-frame skill varies by launch. | 2026-12-14 | 2026-12-14 |
 | [Reference dataset for verification and training](REFERENCE_DATASET_PLAN.md) | 1D acoustic and Sod samples verified | ambitious | Review generator run settings before regenerating. Extend the two exact setups to a cross-scheme refinement matrix. | 2026-12-18 | 2026-12-18 |
 | [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | DDT gradients verified on CPU and CUDA. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-19 | 2026-12-14 |
