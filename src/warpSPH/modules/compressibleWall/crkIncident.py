@@ -17,7 +17,7 @@ def requireCRKWalls(state, config, scheme):
     from ...configurations.crkSPH import CRKSPHConfig
     from ...configurations.compSPHConfig import CompSPHConfig
     from ...configurations.pesph import PESPHConfig
-    from ...configurations.meshless import MeshlessConfig, resolve_temporal_scheme
+    from ...configurations.meshless import AUTO_TEMPORAL_SCHEME, MeshlessConfig, resolve_temporal_scheme
     from ...enumTypes import PESPHVariant
     dim = config.domain.dim
     crk = isinstance(scheme, CRKSPHConfig)
@@ -28,9 +28,10 @@ def requireCRKWalls(state, config, scheme):
         raise NotImplementedError('Element walls require nonperiodic B7 without lattice corrections')
     meshless = isinstance(scheme, MeshlessConfig)
     if meshless:
-        if (scheme.mode != 'MFM' or scheme.order != 1 or scheme.closure != 'none'
-                or scheme.materials is not None or resolve_temporal_scheme(scheme) != 'ssprk'):
-            raise NotImplementedError('Reflected meshless walls require single-gas MFM, order 1, closure none and SSPRK')
+        if (scheme.order != 1 or scheme.closure != 'none' or scheme.materials is not None
+                or resolve_temporal_scheme(scheme) != AUTO_TEMPORAL_SCHEME[scheme.mode]):
+            raise NotImplementedError('Reflected walls require single-gas order 1, closure none and the '
+                                      'standard time scheme (MFM SSPRK or MFV Hancock)')
     elif (scheme.materials is not None or scheme.backgroundPressure != 0 or scheme.boundaryConditions
             or not scheme.wallRiemannState or scheme.wallSlip != 'freeSlip' or scheme.wallLatticeSupport is not None):
         raise NotImplementedError('Element walls require free-slip Riemann traction and a single ideal gas')

@@ -21,7 +21,7 @@ from warpSPHCore import SupportScheme
 __all__ = ['WALL_PARAMS', 'buildWalledSystem', 'fluidEdges', 'nearWallRows', 'fluidEnergies',
            'boxSDF', 'circleSDF', 'walledDomainBounds', 'buildWalledBox']
 
-REFLECTED_SCHEMES = ('CRKSPH', 'CompSPH', 'Monaghan', 'PESPH', 'GSPH', 'MFM')
+REFLECTED_SCHEMES = ('CRKSPH', 'CompSPH', 'Monaghan', 'PESPH', 'GSPH', 'MFM', 'MFV')
 
 
 def configureReflected(ctx):

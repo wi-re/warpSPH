@@ -487,7 +487,8 @@ def _run(case: Case, spec: CaseSpec, startedAt: float, onVelocityAlarm=None) -> 
 
 _COMPRESSIBLE_ELEMENT_SCHEMES = (CompressibleSPHScheme.CRKSPH, CompressibleSPHScheme.CompSPH,
                                  CompressibleSPHScheme.Monaghan, CompressibleSPHScheme.PESPH,
-                                 CompressibleSPHScheme.GSPH, CompressibleSPHScheme.MFM)
+                                 CompressibleSPHScheme.GSPH, CompressibleSPHScheme.MFM,
+                                 CompressibleSPHScheme.MFV)
 
 
 def _requireElementBodies(ctx, system):
