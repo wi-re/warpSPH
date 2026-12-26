@@ -5,7 +5,8 @@ The 1D controls keep the VisPy strip and store interval loads in trajectories.
 sodCylinder records its stock diagnostics at every accepted time in accepted.csv.
 The 2D sedovWalls and bowShock probes take --exportRoot and write contact.csv there, with
 initial and accepted-step gas clearance and conservation diagnostics. Load
-columns report the latest RHS reaction, with wallSum the sum of the polygon
+columns report the integrator-weighted body reaction for meshless schemes
+and the latest RHS reaction for midpoint SPH, with wallSum the sum of the polygon
 force magnitudes for reflected walls or the signed normal reaction for the
 sampled Sedov midpoint when retained pair work is available. For the reflected
 bow shock, discGasPower is minus the disc reaction dotted with its prescribed
@@ -61,6 +62,12 @@ def _launch_planar(case, args):
     options, _ = parser.parse_known_args(args)
     output = options.exportRoot
     output.mkdir(parents=True, exist_ok=True)
+    def trajectory(ctx, system):
+        data = case.trajectoryData(ctx, system) if case.trajectoryData else {}
+        if ctx.scheme.name == 'MFV':
+            data = dict(data, gasMass=system.state.masses)
+        return data or None
+
     if case.name == 'sodCylinder':
         with (output / 'accepted.csv').open('w', newline='') as stream:
             records = None
@@ -74,7 +81,7 @@ def _launch_planar(case, args):
                 records.writerow(dict(t=ctx.readTime(system), **data))
                 return data
 
-            return runWithViewer(replace(case, diagnostics=record), lambda bound: caseMain(bound, args),
+            return runWithViewer(replace(case, diagnostics=record, trajectoryData=trajectory), lambda bound: caseMain(bound, args),
                                  output, name=f'Gas {output.name}')
     fields = 't gap n row uid vn h rho p u energy px py minU maxRho wallSum Fx Fy'.split()
     if case.name == 'sedovWalls':
@@ -125,15 +132,22 @@ def _launch_planar(case, args):
             channel = BodyLoadChannel.pressure
             loads = getattr(system, 'stageLoads', None)
             polygon_forces = loads.elements.get(channel, {}).get('polygons') if loads is not None else None
+            meshless_load = loads is not None and ctx.scheme.name in ('MFM', 'MFV')
             if polygon_forces is not None:
                 reaction = (polygon_forces[:, :2].norm(dim=1).sum(), *loads.bodies[:, channel, :2].sum(dim=0))
+            elif meshless_load:
+                # A weighted body resultant does not resolve edge magnitudes.
+                reaction = tuple(loads.bodies[:, channel, :2].sum(dim=0))
             elif case.name == 'sedovWalls' and ctx.param('wallRepresentation', 'sampled') == 'sampled':
                 reaction = _sampled_sedov_reaction(ctx, system)
             else:
                 reaction = ()
             recorded = torch.stack([*values, *reaction]).tolist()
             recorded[1:4] = map(int, recorded[1:4])  # count, storage row and particle UID
-            recorded.extend([''] * (3 - len(reaction)))
+            if meshless_load and polygon_forces is None:
+                recorded.insert(len(values), '')
+            else:
+                recorded.extend([''] * (3 - len(reaction)))
             if case.name == 'sedovWalls':
                 # This case has a constant dt and dx/dt = v. Reconstruct
                 # the next trial from the current endpoint, outside the RHS.
@@ -144,7 +158,7 @@ def _launch_planar(case, args):
                 trial_gap = (1 - trial.abs().amax(dim=1)).masked_fill(~gas, torch.inf)
                 first = trial_gap.argmin()
                 recorded.extend([trial_gap[first].item(), int((trial_gap < 0).sum()), int(state.UIDs[first])])
-            elif polygon_forces is not None and 'discs' in loads.elements[channel]:
+            elif meshless_load or (polygon_forces is not None and 'discs' in loads.elements[channel]):
                 # The fixed outer rectangle contributes to net impulse but
                 # does no mechanical work. Only the disc translates.
                 disc_force = loads.bodies[1, channel, :2].double()
@@ -154,7 +168,7 @@ def _launch_planar(case, args):
             writer.writerow([t, *recorded])
             return data
 
-        watched = replace(case, diagnostics=observed)
+        watched = replace(case, diagnostics=observed, trajectoryData=trajectory)
         return runWithViewer(watched, lambda bound: caseMain(bound, args), output, name=f'Gas {output.name}')
 
 
@@ -195,8 +209,9 @@ def launch(case, args):
         from warpSPH.rigidBody import BodyLoadChannel
         data = case.trajectoryData(ctx, system) if case.trajectoryData else {}
         if getattr(system, "stageLoads", None) is not None:
-            data = dict(data, lastStageReaction=system.stageLoads.bodies[:, BodyLoadChannel.pressure, 0],
-                        gasMass=system.state.masses)
+            key = 'weightedReaction' if ctx.scheme.name in ('MFM', 'MFV') else 'lastStageReaction'
+            data = dict(data, gasMass=system.state.masses)
+            data[key] = system.stageLoads.bodies[:, BodyLoadChannel.pressure, 0]
             if getattr(system, 'pairWork', None) is not None and system.pairWork.wallAcceleration is not None:
                 data['meanWallAcceleration'] = system.pairWork.wallAcceleration[:, 0]
             if has_piston:
