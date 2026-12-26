@@ -1,5 +1,6 @@
-"""Registered compressible blast and bow-shock startup, traction and prescribed wall work."""
+"""Registered planar compressible wall startup, traction and prescribed wall work."""
 
+import json
 import math
 from dataclasses import replace
 
@@ -9,8 +10,11 @@ import torch
 from warpSPHCore._backend import BACKEND
 from warpSPH.cases.compressibleWalls.bowShock import bowShockCase, bowShockStates
 from warpSPH.cases.compressibleWalls.sedovWalls import sedovWallsCase
+from warpSPH.cases.compressibleWalls.sodCylinder import sodCylinderCase
 from warpSPH.rigidBody import BodyLoadChannel
-from warpSPH.runner import CaseSpec, prepareContext
+from warpSPH.runner import CaseSpec, buildArgumentParser, prepareContext, specFromArgs
+from warpSPH.runner.runner import _acceptStepDecisions
+from warpSPH.utils.stepDecisions import collectStepDecisions
 
 pytestmark = pytest.mark.skipif(BACKEND != 'warp', reason='Reflected element walls require Warp')
 
@@ -23,6 +27,94 @@ def _planar(runtime, case, wall_representation, **overrides):
         spec.merged(device=str(runtime.device), precision=runtime.precision, supportMode='KernelMeanSymmetric', **overrides),
     )
     return ctx, case.buildSystem(ctx)
+
+
+def _sod_wedge(runtime, wall_representation, *flags):
+    case = sodCylinderCase
+    parser = buildArgumentParser(case.description, case.params, case.defaults, case.parameterDefinitions)
+    args = parser.parse_args(['--device', str(runtime.device), '--precision', runtime.precision,
+                              '--wallRepresentation', wall_representation, '--obstacleShape', 'polygon', *flags])
+    spec = specFromArgs(args, case.params, case.defaults, case=case)
+    ctx = prepareContext(case, spec)
+    system = case.buildSystem(ctx)
+    if ctx.scheme.name == 'PESPH':
+        from warpSPH.modules.pesph.initialization import initializePESPHState
+        from warpSPH.modules.timestep.pesph import pesphTimestep
+        initializePESPHState(system, ctx.config, ctx.schemeConfig)
+        ctx.config.dt = pesphTimestep(ctx, system)
+    return ctx, system
+
+
+def _attempt_wedge_step(ctx, system):
+    with collectStepDecisions(capturing=False) as decisions:
+        step = ctx.integrator.function(state=system, f=ctx.stepFunction, dt=ctx.config.dt,
+                                       config=ctx.config, schemeConfig=ctx.schemeConfig)
+    _acceptStepDecisions(step, decisions)
+    return step
+
+
+def test_sod_wedge_sampled_and_reflected_start_on_the_same_gas_lattice(runtime):
+    _, sampled = _sod_wedge(runtime, 'sampled')
+    ctx, reflected = _sod_wedge(runtime, 'reflected')
+    gas = reflected.state
+    sampled_gas = sampled.state.kinds == 0
+    assert sampled_gas.any() and not sampled_gas.all() and not gas.kinds.any()
+    torch.testing.assert_close(gas.positions, sampled.state.positions[sampled_gas], rtol=0, atol=0)
+    # curvatureBoundaries Maple 128 enumerates the registered cell centres
+    # by exact plane tests, giving 450 solid cells in the 200-by-100 lattice.
+    radius = 0.075 * ctx.spec.L
+    x, y = gas.positions.double().unbind(dim=1)
+    nose, base = 0.625 * ctx.spec.L - radius, 0.625 * ctx.spec.L + radius
+    assert not ((x < base) & (2 * y.abs() < x - nose)).any()
+    assert x.numel() == 19_550
+    report = sodCylinderCase.diagnostics(ctx, reflected)
+    assert report['inObstacle'] == 0 and report['minObstacleGap'] >= 0
+
+
+@pytest.mark.parametrize('scheme', ['CRKSPH', 'CompSPH', 'Monaghan', 'PESPH', 'GSPH', 'MFM', 'MFV'])
+def test_sod_wedge_resolves_each_pressure_reaction_and_balances_gas_momentum(runtime, scheme):
+    ctx, system = _sod_wedge(runtime, 'reflected', '--scheme', scheme)
+    step = _attempt_wedge_step(ctx, system)
+    assert step.step_status.successful
+    stage = step.stages[0]
+    _, gas, boundary, loads = stage.aux
+    assert not boundary.status.any()
+    channel = BodyLoadChannel.pressure
+    face_forces = loads.elements[channel]['polygons'][:, :2].double()
+    wedge_forces = face_forces[-3:]
+
+    # Before the Sod wave arrives, the wedge is surrounded by the uniform
+    # right state. curvatureBoundaries Maple 128 integrates -p n ds
+    # independently along the three faces. Allow an effective length error
+    # of one lattice spacing per endpoint, and check the tangential force.
+    pressure = ctx.param('right_pressure')
+    pr = pressure * 0.075 * ctx.spec.L
+    reference = pr * wedge_forces.new_tensor([[1, 2], [-2, 0], [1, -2]])
+    assert ((wedge_forces - reference).norm(dim=1) <= 2 * ctx.config.dx * pressure).all(), wedge_forces
+    eps = torch.finfo(gas.positions.dtype).eps
+    tangent = reference.roll(1, dims=1) * reference.new_tensor([-1, 1])
+    assert ((wedge_forces * tangent).sum(dim=1).abs() <= 512 * eps * reference.square().sum(dim=1)).all()
+
+    if scheme in ('MFM', 'MFV'):
+        momentum_rate = stage.update.dQdt[:, 1:3].double().sum(dim=0)
+    else:
+        momentum_rate = (gas.masses.double()[:, None] * stage.update.dvdt.double()).sum(dim=0)
+    reaction = loads.bodies[:, channel, :2].double().sum(dim=0)
+    load_scale = face_forces.norm(dim=1).sum()
+    assert momentum_rate.norm() > pr
+    assert (momentum_rate + reaction).norm() <= 512 * eps * load_scale
+
+
+@pytest.mark.parametrize('vertices', [
+    [[-1, 0], [1, 1], [1, -1]],
+    [[-1, 0], [1, -1], [0, 0], [1, 1]],
+], ids=['clockwise', 'concave'])
+def test_sod_wedge_rejects_unsupported_polygon_at_live_use(runtime, tmp_path, vertices):
+    config = tmp_path / 'obstacle.json'
+    config.write_text(json.dumps({'params': {'obstacleVertices': vertices}}))
+    ctx, system = _sod_wedge(runtime, 'reflected', '--config', str(config))
+    with pytest.raises(ValueError, match='Invalid boundary search input'):
+        _attempt_wedge_step(ctx, system)
 
 
 @pytest.mark.parametrize('case', [bowShockCase, sedovWallsCase], ids=lambda case: case.name)
