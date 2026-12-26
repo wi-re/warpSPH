@@ -15,7 +15,7 @@ from ...modules.adaptiveSupport import computeOmega
 from ...modules.boundaryConditions import computeForcing, enforceDirichlet, enforceUpdates
 from ...modules.compressibleWall import clampSupportsToVolume
 from ...modules.compSPH.operators import computeCompSPHAccel, computeCompSPHBalanceTerm
-from ...modules.compSPH.pairWork import accumulateStage
+from ...modules.compSPH.pairWork import accumulateStage, accumulateWallWork
 from ...modules.density import computeDensities
 from ...modules.eos import refreshEOS
 from ...modules.momentum import computeMomentumConsistent
@@ -49,15 +49,17 @@ def compSPH_step(
     from ...modules.compSPH.chunkedWork import checkChunkedStage
     checkChunkedStage(currentSystem,currentState,config,schemeConfig,stageIndex,dt,'Comp')
     prepared = prepareCompressibleStage(currentSystem, config, schemeConfig, stageIndex, label='compSPH')
-    wall, adjacency = prepared.wall, prepared.adjacency
+    wall, adjacency, continuation = prepared.wall, prepared.adjacency, prepared.continuation
 
     with record_function("[warpSPH] - [compSPH - 04] support clamp"):
         # only reduces h, so the list stays valid; wall cases only (modules/compressibleWall/supportClamp.py)
-        currentState.supports = clampSupportsToVolume(currentState, config, adjacency, wall)
+        currentState.supports = clampSupportsToVolume(
+            currentState, config, adjacency, wall, continuation=continuation)
 
     with record_function("[warpSPH] - [compSPH - 05] density"):
         # gather (the default) -- cullen switch E.1 in the CRK paper uses gather for density estimation
-        currentState.densities = computeDensities(currentState, config, schemeConfig, adjacency)
+        currentState.densities = computeDensities(
+            currentState, config, schemeConfig, adjacency, continuation=continuation)
 
     if wall is not None:
         with record_function("[warpSPH] - [compSPH - 06] wall closure"):
@@ -91,7 +93,8 @@ def compSPH_step(
                 config,
                 schemeConfig = schemeConfig,
                 adjacency = adjacency,
-                gradH = gradHState
+                gradH = gradHState,
+                continuation = continuation,
             )
 
     with record_function("[warpSPH] - [compSPH - 09] Dirichlet BC"):
@@ -116,6 +119,21 @@ def compSPH_step(
         if directWork:
             currentState.ap_ij = currentState.av_ij = None
 
+    if continuation is not None:
+        from ...modules.compressibleWall.crkTraction import evaluateWallTraction
+        with record_function("[warpSPH] - [compSPH - 13] element traction"):
+            unitForce = None
+            if config.domain.dim == 1:
+                unitAcceleration, _, _ = computeCompSPHAccel(
+                    currentState, config, schemeConfig, adjacency, gradHState,
+                    retainPairs=False, queryPressures=torch.ones_like(currentState.pressures),
+                    queryVelocities=torch.zeros_like(currentState.velocities))
+                unitForce = currentState.masses * unitAcceleration[:, 0]
+            wallAcceleration, wallHeating, wallPower, boundary, loads = evaluateWallTraction(
+                currentSystem, config, schemeConfig, continuation, unitForce)
+            dvdt = dvdt + wallAcceleration
+            dudt = dudt + wallHeating
+
     with record_function("[warpSPH] - [compSPH - 14] viscosity-switch update"):
         currentState.alpha0s, switchState = updateViscositySwitch(
             switchState,
@@ -131,7 +149,8 @@ def compSPH_step(
             config,
             schemeConfig = None,
             adjacency = adjacency,
-            gradH = gradHState
+            gradH = gradHState,
+            continuation = continuation,
         )
         currentState.divergence = -drhodt / currentState.densities
 
@@ -143,7 +162,11 @@ def compSPH_step(
         dvdt += forcing / currentState.masses.view(-1,1)
 
     with record_function("[warpSPH] - [compSPH - 18] update"):
-        update = CompressibleSystemUpdate(
+        updateType = CompressibleSystemUpdate
+        if continuation is not None:
+            from ...systems.compressibleMonaghan import CompressibleWallUpdate
+            updateType = CompressibleWallUpdate
+        update = updateType(
             dxdt = currentState.velocities.clone(),
             dvdt = dvdt,
             dudt = dudt,
@@ -151,6 +174,9 @@ def compSPH_step(
             dEdt = dEdt,
             passive = torch.zeros(currentState.densities.shape, device=currentState.densities.device, dtype=torch.bool)
         )
+        if continuation is not None:
+            from ...rigidBody.update import bodyRates
+            update.dBodyPoses, update.dBodyVelocities = bodyRates(currentState)
         enforceUpdates(update, currentSystem, dt, t, config, schemeConfig)
         if wall is not None:
             wall.finishUpdate(update)
@@ -182,4 +208,8 @@ def compSPH_step(
             # the pair arrays now live in the running sum: do not keep one set per stage on the returned state
             currentState.ap_ij = currentState.av_ij = currentState.f_ij = None
 
+    if continuation is not None:
+        if schemeConfig.compatibleEnergy and currentSystem.pairWork is not None:
+            accumulateWallWork(currentSystem.pairWork, stageIndex, wallAcceleration, wallPower)
+        return update, adjacency, currentState, boundary, loads
     return update, adjacency, currentState

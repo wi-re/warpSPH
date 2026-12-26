@@ -34,12 +34,22 @@ def _dissipationOperator(config):
     return OperationProperties(kernel = config.kernel, supportMode = SupportScheme.KernelMeanSymmetric)
 
 
+def _perSidePressure(state, config, adjacency, gradHState, *, pressures=None):
+    from ...modules.pressure import computePerSidePressureWarp
+    return computePerSidePressureWarp(
+        state, _dissipationOperator(config), domain=config.domain, adjacency=adjacency,
+        queryOmegas=gradHState.queryOmegas if gradHState is not None else None,
+        queryPressures=pressures,
+    )
+
+
 def compressibleSPH_Monaghan(
     system: CompressibleSystem,
     dt: float,
     config: SimulationConfig,
     schemeConfig: CompressibleSPHConfig,
     verbose = False,
+    stageIndex = None,
 ):
     currentSystem = system
     currentState = currentSystem.state
@@ -53,16 +63,24 @@ def compressibleSPH_Monaghan(
         if stateHasBoundaryParticles(currentState, config):
             raise NotImplementedError('Chunked Monaghan wall closure is not qualified.')
 
-    with record_function("[warpSPH] - [monaghan - 01] wall"):
-        wall = beginCompressibleWall(currentState, config)
+    from ...rigidBody.elements import hasElementBodies
+    continuation = None
+    if hasElementBodies(currentState):
+        from ...modules.compressibleStage import prepareCompressibleStage
+        prepared = prepareCompressibleStage(currentSystem, config, schemeConfig, stageIndex, label='monaghan')
+        wall, adjacency, continuation = prepared.wall, prepared.adjacency, prepared.continuation
+    else:
+        with record_function("[warpSPH] - [monaghan - 01] wall"):
+            wall = beginCompressibleWall(currentState, config)
 
-    with record_function("[warpSPH] - [monaghan - 02] optimal support"):
-        solveStageSupport(currentSystem, currentState, config, schemeConfig)
-        adjacency = currentSystem.adjacency
+        with record_function("[warpSPH] - [monaghan - 02] optimal support"):
+            solveStageSupport(currentSystem, currentState, config, schemeConfig)
+            adjacency = currentSystem.adjacency
 
     with record_function("[warpSPH] - [monaghan - 03] density"):
         currentState.densities = computeDensities(
-            currentState, config, schemeConfig, adjacency, supportMode = config.supportMode)
+            currentState, config, schemeConfig, adjacency, supportMode=config.supportMode,
+            continuation=continuation)
 
     if wall is not None:
         with record_function("[warpSPH] - [monaghan - 04] wall closure"):
@@ -97,17 +115,11 @@ def compressibleSPH_Monaghan(
             SupportScheme.SuperSymmetric,
             adjacency)
 
-    if getattr(schemeConfig, 'pressureFormulation', 'meanKernel') == 'perSide':
-        from ...modules.pressure import computePerSidePressureWarp
+    perSide = getattr(schemeConfig, 'pressureFormulation', 'meanKernel') == 'perSide'
+    if perSide:
         with record_function("[warpSPH] - [monaghan - 09] pressure force + dudt (per side)"):
             # Price 2012 Eqs. 43-45: each side's own h, the conjugate pdV work; Omega only with grad-h on
-            dvdt, dudt = computePerSidePressureWarp(
-                currentState,
-                OperationProperties(kernel = config.kernel, supportMode = SupportScheme.KernelMeanSymmetric),
-                domain = config.domain,
-                adjacency = adjacency,
-                queryOmegas = gradHState.queryOmegas if gradHState is not None else None,
-            )
+            dvdt, dudt = _perSidePressure(currentState, config, adjacency, gradHState)
     else:
         with record_function("[warpSPH] - [monaghan - 09] pressure force"):
             dvdt = computePressureForceSymmetric(
@@ -126,13 +138,33 @@ def compressibleSPH_Monaghan(
                 gradH = gradHState
             )
 
+    if continuation is not None:
+        from ...modules.compressibleWall.crkTraction import evaluateWallTraction
+        with record_function("[warpSPH] - [monaghan - 10b] element traction"):
+            unitForce = None
+            if config.domain.dim == 1:
+                pressure = torch.ones_like(currentState.pressures)
+                if perSide:
+                    unitAcceleration, _ = _perSidePressure(
+                        currentState, config, adjacency, gradHState, pressures=pressure)
+                else:
+                    unitAcceleration = computePressureForceSymmetric(
+                        currentState, config, supportScheme=SupportScheme.KernelMeanSymmetric,
+                        adjacency=adjacency, gradH=gradHState, queryPressures=pressure)
+                unitForce = currentState.masses * unitAcceleration[:, 0]
+            wallAcceleration, wallHeating, _, boundary, loads = evaluateWallTraction(
+                currentSystem, config, schemeConfig, continuation, unitForce)
+            dvdt = dvdt + wallAcceleration
+            dudt = dudt + wallHeating
+
     with record_function("[warpSPH] - [monaghan - 11] drho/dt"):
         drhodt = computeMomentumConsistent(
             currentState,
             config,
             schemeConfig = schemeConfig,
             adjacency = adjacency,
-            gradH = gradHState
+            gradH = gradHState,
+            continuation = continuation,
         )
 
     with record_function("[warpSPH] - [monaghan - 12] pair-velocity reconstruction inputs"):
@@ -214,15 +246,24 @@ def compressibleSPH_Monaghan(
         dEdt = currentState.masses * work + currentState.masses * heating
 
     with record_function("[warpSPH] - [monaghan - 21] update"):
-        update = CompressibleSystemUpdate(
+        updateType = CompressibleSystemUpdate
+        if continuation is not None:
+            from ...systems.compressibleMonaghan import CompressibleWallUpdate
+            updateType = CompressibleWallUpdate
+        update = updateType(
             dxdt = currentState.velocities,
             dvdt = dvdt + dvdt_diss,
             dudt = dudt + dudt_diss + dudt_thermal + dudt_entropy,
             drhodt = drhodt,
             dEdt = dEdt,
         )
+        if continuation is not None:
+            from ...rigidBody.update import bodyRates
+            update.dBodyPoses, update.dBodyVelocities = bodyRates(currentState)
         enforceUpdates(update, currentSystem, dt, t, config, schemeConfig)
         if wall is not None:
             wall.finishUpdate(update)
 
+    if continuation is not None:
+        return update, adjacency, currentState, boundary, loads
     return update, adjacency, currentState
