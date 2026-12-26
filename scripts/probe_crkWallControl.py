@@ -2,7 +2,8 @@
 
 Use the normal warpSPHRun flags, including --plot --video --plotBackend vispy.
 The 1D controls keep the VisPy strip and store interval loads in trajectories.
-sodCylinder records its stock diagnostics at every accepted time in accepted.csv.
+sodCylinder and its periodic sod2d control record stock diagnostics at every
+accepted time in accepted.csv. Both use VisPy for these recordings.
 The 2D sedovWalls and bowShock probes take --exportRoot and write contact.csv there, with
 initial and accepted-step gas clearance and conservation diagnostics. Load
 columns report the integrator-weighted body reaction for meshless schemes
@@ -68,7 +69,10 @@ def _launch_planar(case, args):
             data = dict(data, gasMass=system.state.masses)
         return data or None
 
-    if case.name == 'sodCylinder':
+    if case.name == 'sod2d':
+        from warpSPH.cases.compressibleWalls.shockCylinder import setupPlot, updatePlot
+        case = replace(case, setupPlot=setupPlot, updatePlot=updatePlot)
+    if case.name in ('sodCylinder', 'sod2d'):
         with (output / 'accepted.csv').open('w', newline='') as stream:
             records = None
 
@@ -173,7 +177,7 @@ def _launch_planar(case, args):
 
 
 def launch(case, args):
-    if case.name in ('sedovWalls', 'bowShock', 'sodCylinder'):
+    if case.name in ('sedovWalls', 'bowShock', 'sodCylinder', 'sod2d'):
         return _launch_planar(case, args)
 
     from warpSPH.cases.common.plotting import Field, particlePlot
