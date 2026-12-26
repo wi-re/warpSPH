@@ -17,6 +17,16 @@ The near-wall support-volume clamp is wall-only; do not silently change general
 support policy. Earlier plan statements that no compressible scheme reads wall
 rows described the pre-implementation survey and are obsolete.
 
+## Analytic wall extensions
+
+On 26 December the user requested CompSPH, Monaghan and PESPH first,
+then Godunov SPH, MFM and finally MFV. This supersedes the original
+deferral. Keep gas reconstruction, pressure, support and energy laws
+with their owners. Use existing element adjacencies and body reactions.
+Compare smooth compression with the exact solution, then shock and
+moving-disc cases. Check work, containment and positivity before
+considering any production recommendation. Keep sampled defaults.
+
 ## CRKSPH analytic wall review
 
 **Scope confirmed 25 December.** Evaluate analytic walls with the
