@@ -19,11 +19,14 @@ rows described the pre-implementation survey and are obsolete.
 
 ## Analytic wall extensions
 
-**Merge criterion, 26 December.** The user selected 2D polygon obstacles.
-Start with a convex wedge in the registered shock case and the same gas
-and geometry for sampled and reflected walls. Verify corner coverage,
-body loads and evolution. Separate implementation from the outstanding
-containment and accuracy checks. 3D is outside this merge criterion.
+**Merge criterion, 26 December.** The user selected 2D polygon obstacles
+and deferred 3D. The [Sod case](docs/crk-analytic-wall-model.md#polygon-obstacles)
+accepts one strictly convex obstacle. All seven reflected schemes finished
+the wedge. CRKSPH also ran a custom pentagon, with matched sampled controls
+for both shapes. PESPH briefly entered the wedge and CRKSPH briefly
+entered the pentagon. Outer-wall crossings and cost remain open.
+The paired boundary checkout holds the measurements in
+`results/crk-polygons-20261226/comparison.md`.
 
 On 26 December the user requested CompSPH, Monaghan and PESPH first,
 then Godunov SPH, MFM and finally MFV. This supersedes the original
