@@ -8,7 +8,8 @@ implementation and derivation. Experimental work can continue between
 reviews. The 23 December decision was to reproduce a complete established
 method before combining choices. On 25 December the user selected the
 NDSPMHD executable comparison, requested continued multidimensional
-verification and reserved any merge for a broadly tested configuration.
+verification and deferred merging until the implementation has broad
+benchmark coverage.
 
 The user rejected the CPU implementations and required a rewrite using
 the repository's state, scheme and solver split with Warp GPU acceleration.
@@ -18,30 +19,38 @@ and validation criteria. The [implementation guide](docs/mhd_scaffolding.md)
 maps each equation and driver to its owner. The public solver roster and
 defaults are unchanged.
 
-On 26 December the user agreed to keep native arithmetic and prioritize
-physical accuracy and convergence. Retain the strict vortex comparison
-as a diagnostic with its original thresholds.
+On 26 December the user clarified the deliverable. Reproduce the behavior
+of existing implementations in warpSPH with the published or explicitly
+specified parameters for each case. Share the solver infrastructure and
+expose the options required by those implementations. A universal parameter
+set is optional. Designing a new scheme or tuning defaults across cases is
+outside this implementation task.
 
-## Proposed next benchmarks
+## Matched benchmark procedure and next cases
 
-Keep the five NDSPMHD decks as regression controls. Their kernel, induction
-variable and dissipation settings differ. A common ideal-MHD configuration
-needs its own cross-case results. Change one choice at a time and compare
-against the matching deck and independent physical targets.
+Keep the five existing NDSPMHD decks as regression controls. For each
+additional comparison, identify the paper or code release, input files,
+build choices, initialization, numerical options, resolution, output times
+and diagnostics. Record differences between the paper and executable.
+Freeze the reference outputs and comparison criteria before scoring Warp.
+Preserve each case's kernel, induction variable, force law, dissipation,
+cleaning and timestep choices. Document unavailable options and unmatched
+settings explicitly.
 
-1. Measure phase and amplitude separately for oblique Alfvén, fast and slow
-   waves under spatial and timestep refinement. Include the existing 5%
-   one-period Alfvén field target. Check the same modes in true 3D.
-2. Test seeded divergence with cleaning off, undamped and damped, including
-   variable wave speed. Account for cleaning energy and integrated damping.
-   Test a perturbed low-beta equilibrium for clumping and net momentum.
-3. Compare a magnetic rotor and magnetized blast against refined independent
-   grid solutions. Measure angular momentum transfer, directional shock
-   positions, positivity and divergence tails. Repeat the vortex budgets
-   with refinement before selecting cleaning and artificial resistivity.
-4. For physical resistivity, use the existing force-free decay reference
-   to separate numerical damping from prescribed diffusion and verify
-   Joule heating before interpreting a current sheet or reconnection rate.
+Report implementation agreement separately from physical accuracy. A
+shared phase error, for example, can pass the executable comparison while
+missing the analytic wave target. Retain native arithmetic and the strict
+vortex trajectory diagnostic with its original thresholds. Include
+physical budgets and resolution trends alongside sensitive trajectories.
+Keep local experiments separate from reference reproductions.
+
+The [NDSPMHD v2.1 examples](reports/spmhd/reference-survey-20261224/)
+include three further multidimensional targets. Proposed next comparisons
+are the rotor (test5, mrotor.in), current-loop advection (test7, jadvect.in)
+and 2D Brio–Wu (test1.1, mshk1.in and mshk1.shk). Verify the setup and
+executable for each before porting. For true 3D waves, first establish a
+reproducible reference with matching parameters and error definitions.
+The Phantom archive limitations are recorded below.
 
 ## Physical interpretation, 26 December 2026
 
