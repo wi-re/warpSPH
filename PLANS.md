@@ -25,7 +25,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 | Plan | State | Kind | Next step / limitation | Last worked | Last surveyed |
 |---|---|---|---|---|---|
-| [Smoothed particle magnetohydrodynamics](SPMHD_PLAN.md) | Experimental | ambitious | Keep native arithmetic. Track localized divergence and late momentum drift against resolution and physical targets. | 2026-12-26 | 2026-12-25 |
+| [Smoothed particle magnetohydrodynamics](SPMHD_PLAN.md) | Experimental | ambitious | Keep native arithmetic. Track localized divergence and late momentum drift against resolution and physical targets. | 2026-12-26 | 2026-12-26 |
 | [Forget your memory](DENSITY_MEMORY_PLAN.md) | Shear dataset and first fit complete | ambitious | One-frame Δv fit 99.01%; verified particle-frame equivariance. Cross-frame skill varies by launch. | 2026-12-14 | 2026-12-14 |
 | [Reference dataset for verification and training](REFERENCE_DATASET_PLAN.md) | 1D acoustic and Sod samples verified | ambitious | Review generator run settings before regenerating. Extend the two exact setups to a cross-scheme refinement matrix. | 2026-12-18 | 2026-12-18 |
 | [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | DDT gradients verified on CPU and CUDA. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-19 | 2026-12-14 |
@@ -66,6 +66,7 @@ with their examples.
 
 ## Current user decisions
 
+- On 26 December 2026, the user agreed to keep native Warp arithmetic and prioritize physical accuracy and convergence, retaining strict vortex comparisons as diagnostics.
 - On 25 December 2026, the user agreed to retain the strict vortex comparison as a diagnostic, establish reference sensitivity for late times and investigate high GPU activity counts.
 - On 25 December 2026, the user directed the SPMHD rewrite to reuse existing base implementations throughout, then repeat the measurements.
 - On 25 December 2026, the user rejected the CPU MHD implementations and directed a fresh Warp GPU implementation with the existing module, scheme and state split. Prior solver results do not qualify it.

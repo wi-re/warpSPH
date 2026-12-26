@@ -1,6 +1,6 @@
 # Smoothed particle magnetohydrodynamics
 
-## Current decision, 25 December 2026
+## Current decision, 26 December 2026
 
 Keep the work experimental on `codex/spmhd`. The user requested a separate
 worktree on 22 December, a literature survey first and Sol subagents for
@@ -17,6 +17,31 @@ independent reference readers, original input decks, continuum checks
 and validation criteria. The [implementation guide](docs/mhd_scaffolding.md)
 maps each equation and driver to its owner. The public solver roster and
 defaults are unchanged.
+
+On 26 December the user agreed to keep native arithmetic and prioritize
+physical accuracy and convergence. Retain the strict vortex comparison
+as a diagnostic with its original thresholds.
+
+## Proposed next benchmarks
+
+Keep the five NDSPMHD decks as regression controls. Their kernel, induction
+variable and dissipation settings differ. A common ideal-MHD configuration
+needs its own cross-case results. Change one choice at a time and compare
+against the matching deck and independent physical targets.
+
+1. Measure phase and amplitude separately for oblique Alfvén, fast and slow
+   waves under spatial and timestep refinement. Include the existing 5%
+   one-period Alfvén field target. Check the same modes in true 3D.
+2. Test seeded divergence with cleaning off, undamped and damped, including
+   variable wave speed. Account for cleaning energy and integrated damping.
+   Test a perturbed low-beta equilibrium for clumping and net momentum.
+3. Compare a magnetic rotor and magnetized blast against refined independent
+   grid solutions. Measure angular momentum transfer, directional shock
+   positions, positivity and divergence tails. Repeat the vortex budgets
+   with refinement before selecting cleaning and artificial resistivity.
+4. For physical resistivity, use the existing force-free decay reference
+   to separate numerical damping from prescribed diffusion and verify
+   Joule heating before interpreting a current sheet or reconnection rate.
 
 ## Physical interpretation, 26 December 2026
 
