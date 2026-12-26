@@ -26,6 +26,36 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Tensile stability, 26 December 2026
+
+The [matched benchmark](reports/spmhd/tensile/README.md) covers two
+archived NDSPMHD v2.1 waves and 14 local equilibrium controls. All 516
+public dumps were byte-identical across release and instrumented builds.
+The [unchanged gates](reports/spmhd/tensile/criteria.md) passed eight
+trajectories. Seven more passed state, rate and accepted clock checks
+but failed on an unused force proposal. Both solvers reproduced that
+proposal from their own accelerations to 2.23e−16 relative precision.
+The [tables](reports/spmhd/tensile/tables.md) include every run, timing,
+viewer receipt and all 1,091 restored transitions.
+
+The unstable wave used force 3 with the archived B/ρ induction switch.
+Both solvers first showed close neighbors at t = 0.5 and reached 100%
+at t = 1.2. All 664 isolated steps passed. Independent trajectories
+separated, ending in 639 CUDA and 664 reference steps. Moving each
+in-plane reference velocity one ULP away from zero gave 651 steps.
+All three gained over 200% energy. Retain this input as an instability
+test only. The corrected wave passed through t = 5 without pairing.
+
+With β = 0.1 and a 1% alternating column perturbation, force 3 paired
+all particles by t = 0.25. Force 6 paired none. Both outcomes held at
+half Courant. The [actual force laws](docs/mhd_scaffolding.md#tensile-instability-and-uniform-field-controls)
+differ in field projections as well as subtraction. Keep both as explicit
+reference options. No default change. Random disorder, spatial refinement
+and an isolated subtraction comparison remain open.
+
+Next compare artificial resistivity options on a named wave or loop and
+shock input with the release's corresponding dissipation switches.
+
 ## Seeded divergence, 26 December 2026
 
 The [seeded comparison](reports/spmhd/seed3d/README.md) passed all
@@ -45,9 +75,6 @@ The strongest Bₓ or φ discrepancy was below 7.68e−18. Raw inactive force
 markers differ but agree in classification on every proposal. All 204
 saved arrays of the two archived regression cases remained identical.
 
-Next, match the perturbed low-β equilibrium and tensile-instability
-controls against a specified reference. Measure spurious acceleration,
-pairing, clumping and momentum change on ordered and perturbed particles.
 Keep the weak-mode results separate from strongly varying cleaning speeds.
 
 ## Three-dimensional implementation, 26 December 2026
@@ -97,7 +124,7 @@ defaults or merge decision follow from these results.
 
 ## Matched benchmark procedure and next cases
 
-Keep the eight NDSPMHD decks and their recorded outcomes as regression controls. For each
+Keep the nine NDSPMHD decks and their recorded outcomes as regression controls. For each
 additional comparison, identify the paper or code release, input files,
 build choices, initialization, numerical options, resolution, output times
 and diagnostics. Record differences between the paper and executable.
@@ -117,7 +144,7 @@ Keep local experiments separate from reference reproductions.
 
 ### Current NDSPMHD v2.1 comparisons
 
-The eight decks below use the [same CUDA implementation](docs/mhd_scaffolding.md#warp-cuda-particle-solver)
+The nine decks below use the [same CUDA implementation](docs/mhd_scaffolding.md#warp-cuda-particle-solver)
 with case-specific options. The [measurements](#shared-implementation-and-measurements-25-december-2026)
 cover 31 earlier independent trajectories and four separate cleaning controls.
 The [planar comparison](reports/spmhd/matched26/README.md) adds three
@@ -129,6 +156,7 @@ release inputs and repeats five regression cases.
 | Ryu–Jones, `mshk3.in` | Passed, including Morris controls | Retain Riemann profiles and shock jumps. |
 | Tóth strong shock, `mshk7.in` | Passed, including direct B controls | Track shock heating and profile errors under refinement. |
 | Oblique circularly polarized Alfvén wave, `mstable.in` | Passed | Separate phase and amplitude. Nominal field RMS misses the 5% one-period target, refined run passes. |
+| Unstable oblique Alfvén wave, `munstable.in` | [Strict trajectory failed](#tensile-stability-26-december-2026). All 664 restored transitions passed. | Pairing onset and peak reproduced. Late energy growth is unphysical in both solvers. |
 | Orszag–Tang, `morstang.in` | Strict 128² trajectory failed. All 910 restored steps passed. | Retain Athena++ comparison, spectra and arithmetic controls. Follow localized divergence and late momentum drift under refinement. |
 | Rotor, `test5-2Dmhdrotor/mrotor.in` | Passed all checks through t = 0.15. | Compare density, pressure, Mach number, magnetic pressure, disk angular momentum and directional expansion. Retain the reference allocation caveat. |
 | Advected current loop, `test7-2Dcurrent-loop-advection/jadvect.in` | States and rates passed through ten crossings. Strict raw force clock failed. | The force limit was always at least 233 times the Courant limit. Retain both clocks, field shape, magnetic energy loss and volume-weighted divergence. |
@@ -185,7 +213,7 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 | --- | --- |
 | True 3D oblique Alfvén and linear fast and slow magnetosonic waves | The [paper-era Phantom executable](reports/spmhd/matched26/phantom/README.md) completed the 1,440-particle fast and slow reference cases. The [reconstructed SPLASH field norms](reports/spmhd/matched26/phantom/norms.md) differ from the archived tables. Keep this runnable release separate from the historical targets. The [3D implementation](#three-dimensional-implementation-26-december-2026) covers fast and slow modes at three resolutions. Only the slow series holds its numerical controls fixed. The oblique series also covers three resolutions. Rotation and temporal convergence controls remain open. |
 | Seeded magnetic divergence | [All 12 weak-mode comparisons passed](#seeded-divergence-26-december-2026). Separate off, wave-only and damped controls cover both force operators and energy transfer. Strongly varying cleaning speeds remain open. |
-| Perturbed low-β equilibrium and tensile instability | Pending. Compare ordered and disordered particles across plasma β, using the reference force subtraction choices. Measure pairing, clumping, spurious acceleration and momentum change. |
+| Perturbed low-β equilibrium and tensile instability | [Ordered and alternating-column controls](#tensile-stability-26-december-2026) at β = 0.1, 1 and 10 passed state and rate checks. Retain inactive clock failures. Random disorder remains open. |
 | Artificial dissipation | Some deck options exercised. Match published constant and switched artificial resistivity, signal speeds, viscosity and conductivity where specified. Check wave and loop decay against shock width, heating and entropy. |
 | Magnetized blast wave | Pending. Compare directional shock radii, anisotropy, positivity and divergence against a matched run and a refined independent solution. |
 | Pressure-balanced magnetic discontinuity | Pending. Check preservation of total pressure, spurious interface forces and contact broadening. |

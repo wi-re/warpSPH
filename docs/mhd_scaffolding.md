@@ -689,7 +689,7 @@ follows. When the step counts differ, compare common physical outputs.
 
 The periodic solver uses two coordinates and three components of velocity
 and magnetic field. Run both cases through the same CUDA driver as the
-shock tubes. The largest case also registers the native viewer adapter.
+shock tubes. Both register the native viewer adapter.
 
 | Released setting | `mstable` | `morstang` |
 |---|---|---|
@@ -743,6 +743,82 @@ cₕ² = cₛ² + B²/ρ and evolve φ = ψ/cₕ in the scalar state slot.
   Damping removes Σ m σ cₕ φ²/(ρ h) per unit time without heating.
   The reported damping integral uses trapezoidal quadrature of retained
   predictor rates. The scalar energy in the budget uses accepted states.
+
+### Tensile instability and uniform-field controls
+
+The two NDSPMHD v2.1 `test4-2.5Dalfvenwave` inputs share the wave
+above, including `imhd=1` and M6. The original `munstable.in` uses
+`imagforce=3` through t = 3. The original `mstable.in` uses force 6
+through t = 5. Compare the first 31 common snapshots. The physical
+reference is the circular wave of [Price & Monaghan (2005), §7.3](https://academic.oup.com/mnras/article/364/2/384/1032730).
+[Price (2012), §8 and Fig. 12](https://arxiv.org/abs/1012.1885)
+discusses tensile clumping and Eq. 129 gives the source correction.
+
+For the actual pair law see `ratesND_mhd.f90` in the pinned release
+and [the Warp pair operator](../src/warpSPH/modules/spmhd/pair_rates.py).
+With the gradients defined above, the anisotropic terms in the acceleration are
+
+- Force 3 adds Σⱼ mⱼ [Bᵢ (Bⱼ·Gᵢ) + Bⱼ (Bᵢ·Gⱼ)] / (ρᵢ ρⱼ).
+- Force 6 adds Σⱼ mⱼ [Bᵢ (Bᵢ·Gᵢ)/ρᵢ² + Bⱼ (Bⱼ·Gⱼ)/ρⱼ²]
+  and subtracts Bᵢ Dˢᵢ/ρᵢ.
+
+Both share the isotropic pressure terms and induction law. Force 3
+conserves momentum pairwise. Switching to force 6 changes both the
+field projections and the source correction, so this comparison cannot
+isolate the effect of subtraction. The larger search allocation for
+`munstable` accommodates the growth of h in rarefied regions.
+
+The [local setup modification](../examples/spmhd/nd21_tensile_setup.py)
+sets ρ = 1, v = 0, B = (1,0,0) and P = β/2 before the standard density
+solve. The three nominal longitudinal pressures P − B²/2 are −0.45, 0
+and 4.5. Either keep the periodic 32 × 64 lattice or displace each
+zero-based column j by 0.01 psep (−1)ʲ along x. Repeat both force laws
+through t = 0.3 with 0.01 output spacing. The two `-half` cases reduce
+the Courant coefficient from 0.3 to 0.15. Output clipping can reduce the
+actual timestep in both runs.
+
+Use the FP64 environment and archives below. Choose a new output directory.
+The first equilibrium build can serve the remaining controls because the
+archived switches and the two setup parameters are read at runtime.
+
+```sh
+set -eu
+out=reports/spmhd/tensile-local
+for c in munstable mstable eq01-perturbed-f3 eq01-perturbed-f6 \
+    eq01-ordered-f3 eq01-ordered-f6 eq1-ordered-f3 eq1-ordered-f6 \
+    eq1-perturbed-f3 eq1-perturbed-f6 eq10-ordered-f3 eq10-ordered-f6 \
+    eq10-perturbed-f3 eq10-perturbed-f6 eq01-perturbed-f3-half eq01-perturbed-f6-half
+do
+    set --
+    case "$c" in
+        munstable|mstable|eq01-perturbed-f3) ;;
+        *) set -- --reuseEquilibrium "$out/reference/eq01-perturbed-f3" ;;
+    esac
+    xvfb-run -a python examples/spmhd/nd21_2d_reference.py --archives "$archives" \
+        --case "$c" --exportRoot "$out/reference/$c" "$@"
+done
+xvfb-run -a python examples/spmhd/nd21_2d_reference.py --archives "$archives" \
+    --case munstable --perturbVelocity --exportRoot "$out/ulp"
+xvfb-run -a python examples/spmhd/tensile_matrix.py --references "$out/reference" \
+    --exportRoot "$out/cuda" --replayFailures --velocityControl "$out/ulp"
+```
+
+The optional velocity control moves both in-plane velocities one binary64
+step away from zero in the Fortran setup. The scorer verifies the initial
+change and reports mean density and periodic position errors against the
+unmodified wave. A single control provides no statistical acceptance bound.
+
+The matrix exits with a failure after scoring all cases if any strict
+gate fails. Use `--scoreOnly` without `--replayFailures` to recheck saved
+runs. The [offline diagnostics](../examples/spmhd/tensile_metrics.py)
+measure the fraction with one or two other particles inside 0.5 psep
+using periodic distances. Onsets are bracketed by outputs. This is a
+geometric measure, insufficient by itself to identify the mechanism.
+Inspect field-parallel acceleration, neighbor statistics, staggered-mode
+growth, entropy, momentum and energy together. Seed displacement is a
+change in units of 0.01 psep. Add one for the total signed amplitude on
+perturbed lattices. Retained predictor accelerations and interval
+accelerations from accepted velocities are recorded separately.
 
 ### Reproducing the multidimensional comparison
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from nd21_2d_frames import divergence, wavePhase
-from nd21_2d_reference import BRIO2D, CASES, CLOCKS, LOOP, PUBLIC, inputs, readDump, traceColumns
+from nd21_2d_reference import BRIO2D, CASES, CLOCKS, LOOP, PUBLIC, UNSTABLE, WAVE, deckMetadata, inputs, readDump, traceColumns
 from validate_nd21 import load
 
 
@@ -80,6 +80,34 @@ def metric(a, b, length=None):
                 worst=list(map(int, np.unravel_index(delta.argmax(), delta.shape))))
 
 
+def trajectoryPrefix(a, b, lengths, fields):
+    """Diagnose the same-step prefix without realigning unequal steps.
+
+    Include the first discrepant accepted clock row in the diagnosis. Beyond
+    that, only common scheduled snapshots represent the same physical time.
+    The final dt proposal has no outgoing step and is excluded here only.
+    """
+    n = min(len(a['time']), len(b['time']))
+    dtError = np.abs(a['dt'][:n-1]-b['dt'][:n-1])
+    timeError = np.abs(a['time'][:n]-b['time'][:n])
+    drift = np.flatnonzero(timeError >= 1.e-10)
+    count = int(drift[0])+1 if drift.size else n
+    first = {'states': None, 'rates': None}
+    for key in fields:
+        delta = np.abs(a[key][:count]-b[key][:count])
+        if key in lengths:
+            delta = np.minimum(delta, np.abs(lengths[key]-delta))
+        errors = delta.max(axis=1)/max(1., np.abs(b[key]).max())
+        crossed = np.flatnonzero(errors >= 1.e-7)
+        if crossed.size:
+            j = int(crossed[0])
+            group = 'states' if key in STATE or key.endswith('OverRho') else 'rates'
+            if first[group] is None or j < first[group]['step']:
+                first[group] = dict(step=j, time=float(b['time'][j]), field=key, scaled=float(errors[j]))
+    return dict(rows=count, firstExceedance=first, firstTimeDrift=int(drift[0]) if drift.size else None,
+                maxTimeError=float(timeError[:count].max()), maxUsedDtError=float(dtError[:count-1].max(initial=0.)))
+
+
 def budget(trace, dumps, deck, active):
     m, rho, u = trace['m'], trace['rho'], trace['u']
     t = trace['time']
@@ -116,9 +144,18 @@ def budget(trace, dumps, deck, active):
     for step in dumps['step']:
         point = dict(time=float(t[step]), mean=float(mean[step]), peak=float(div[step].max()),
                      energyChange=float(energy[step]/energy[0]-1.))
-        if deck.wave:
+        if deck.wave and deck.equilibrium is None:
             point.update(waveError({k: trace[k][step] for k in ('time', 'x', 'y', *VELOCITY, *FIELD)}))
         profiles.append(point)
+    if deck in (WAVE, UNSTABLE) or deck.equilibrium is not None:
+        from tensile_metrics import tensileMetrics
+        columns = None
+        if deck.equilibrium is not None:
+            from warpSPH.sample.spmhd import latticeShape
+            nx, ny = latticeShape(*(deck.bounds[1]-deck.bounds[0]), deck.psep)
+            columns = np.tile(np.arange(nx), ny)
+        results['tensile'] = tensileMetrics(dumps, deck.bounds, deck.psep, wave=deck.equilibrium is None,
+                                            gamma=deck.gamma, columns=columns)
     if deck == LOOP:
         from nd21_loop_scores import loopProfiles
         results['loopProfiles'] = loopProfiles(dumps, deck)
@@ -137,6 +174,10 @@ def checkPublic(reference, deck):
     for folder in (clean, diagnostic):
         if deck == BRIO2D and (folder/'mshk1.shk').read_bytes() != (folder/deck.path/'mshk1.shk').read_bytes():
             raise ValueError('Changed shock tube states')
+        if deck.equilibrium is not None:
+            from nd21_tensile_setup import equilibriumOptions
+            if (folder/'equilibrium.in').read_text() != equilibriumOptions(deck.equilibrium, deck.perturbed):
+                raise ValueError('Incorrect equilibrium setup parameters')
         name = deck.name+'.in'
         if (folder/name).read_text() != inputs((folder/deck.path/name).read_text(), deck):
             raise ValueError('Incorrect reference deck or control settings')
@@ -160,7 +201,9 @@ def checkConfiguration(settings, deck):
     candidate.setdefault('alphaMax', 1.)
     for key in ('xmin', 'xmax'):
         candidate[key] = tuple(candidate[key])
-    if settings['deck'] != asdict(deck) or candidate != expected:
+    candidate.setdefault('equilibriumBeta', None)
+    candidate.setdefault('perturbed', False)
+    if settings['deck'] != deckMetadata(deck) or candidate != expected:
         raise ValueError('Candidate does not match requested controls')
 
 
@@ -200,7 +243,10 @@ def compare(reference, candidate):
             gates['statesAndRates'] = max(trajectory[k]['scaled'] for k in fields) < 1.e-7
     physical = [k for k in (*STATE, 'alphaU', 'p', 'divB') if k in outputs]
     snapshots = compareRows(outputs, public, physical, slice(None))
-    return dict(case=case, cleanSigma=settings['cleanSigma'], gates=gates, startup=startup,
+    diagnostic = {}
+    if not active and (deck in (WAVE, UNSTABLE) or deck.equilibrium is not None):
+        diagnostic['prefix'] = trajectoryPrefix(a, b, lengths, fields)
+    return dict(**diagnostic, case=case, cleanSigma=settings['cleanSigma'], gates=gates, startup=startup,
                 trajectory=trajectory, outputErrors=snapshots, warpSPH=budget(a, outputs, deck, active),
                 ndspmhd=budget(b, public, deck, False),
                 timing={key: json.loads((root/'timing.json').read_text()) for key, root in
@@ -216,5 +262,5 @@ if __name__ == '__main__':
     (args.candidate/'comparison.json').write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
     for name, passed in result['gates'].items():
         print('PASS' if passed else 'FAIL', name)
-    print({k:v for k,v in result['warpSPH'].items() if k not in ('profiles', 'loopProfiles')})
+    print({k:v for k,v in result['warpSPH'].items() if k not in ('profiles', 'loopProfiles', 'tensile')})
     raise SystemExit(0 if all(result['gates'].values()) else 1)

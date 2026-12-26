@@ -18,6 +18,8 @@ class Frames:
         self.path, self.deck, self.title = path, deck, title
         self.rotor = deck.name == 'mrotor'
         self.loop = deck.name == 'jadvect'
+        self.equilibrium = deck.equilibrium is not None
+        self.wave = deck.wave and not self.equilibrium
         self.offsets = [(0, 0), (363, 0), (0, 435), (363, 435)] if self.rotor else [
             (0, 0), (363, 0), (726, 0)]
         self.canvas = scene.SceneCanvas(size=(746, 946) if self.rotor else (1110, 510),
@@ -27,8 +29,10 @@ class Frames:
         self.colors = Colormap(['#293a6d', '#256e99', '#1aa99d', '#a2d58d', '#ffe596'])
         self.diverging = Colormap(['#55bbdd', '#172a41', '#ffb153'])
         self.arrays = [scene.visuals.Markers(parent=parent) for _ in self.offsets]
-        captions = ('Vertical field  Bz', 'Transverse field vs. exact wave', 'Divergence error') if deck.wave else (
+        captions = ('Vertical field  Bz', 'Transverse field vs. exact wave', 'Divergence error') if self.wave else (
             'Density', 'Magnetic pressure', 'Divergence error')
+        if self.equilibrium:
+            captions = ('Density', 'Field-parallel velocity  vx', 'Divergence error')
         if self.loop:
             captions = ('Horizontal field  Bx', 'Magnetic pressure', 'h |div B| / initial field scale')
         if self.rotor:
@@ -40,7 +44,7 @@ class Frames:
             x = 191 + dx
             self.label(label, x, 85 + dy, font_size=13)
             self.foot.append(self.label('', x, 469 + dy, font_size=10))
-        if deck.wave:
+        if self.wave:
             self.line = scene.visuals.Line(color='#ffb153', width=2., parent=parent)
             for y in [116., 276., 436.]:
                 scene.visuals.Line(pos=np.array([[394, y], [714, y]], dtype='f'), color='#466079', parent=parent)
@@ -52,7 +56,11 @@ class Frames:
 
     def draw(self, row, step):
         deck = self.deck
-        self.heading.text = f"{self.title}   /   {deck.name}   /   t = {row['time']:.4f}   /   step {step}"
+        case = deck.name
+        if self.equilibrium:
+            lattice = 'perturbed' if deck.perturbed else 'ordered'
+            case = f'force {deck.imagforce}   /   beta {deck.equilibrium:g}   /   {lattice}'
+        self.heading.text = f"{self.title}   /   {case}   /   t = {row['time']:.4f}   /   step {step}"
         lo, hi = deck.bounds
         pos = (np.column_stack((row['x'], row['y'])) - lo) / (hi-lo)
         width, height = 320 * (hi-lo) / max(hi-lo)
@@ -60,13 +68,18 @@ class Frames:
         size = 1.1 * np.sqrt(height*width / len(xy))
         if self.rotor:
             size = max(2.5, size)
-        if deck.wave:
+        if self.equilibrium:
+            size *= .65
+            fields = [(0, row['rho'], .95, 1.05, self.colors), (1, row['vx'], -.05, .05, self.diverging)]
+        elif self.wave:
             coord = np.linspace(0., 1., 401)
             field = np.sqrt(.75)*row['By'] - .5*row['Bx']
-            uv = np.column_stack((394+320*(wavePhase(row)/(2*np.pi) % 1.), 276-1333*field))
+            uv = np.column_stack((394+320*(wavePhase(row)/(2*np.pi) % 1.), 276-1333*np.clip(field, -.12, .12)))
             self.arrays[1].set_data(uv.astype('f'), size=3., edge_width=0., face_color='#67dcca')
             self.line.set_data(pos=np.column_stack((394+320*coord, 276-133.3*np.sin(2*np.pi*coord))).astype('f'))
-            self.foot[1].text = 'Phase in cycles, 0 to 1   /   exact in orange'
+            clipped = np.count_nonzero(abs(field) > .12)
+            self.foot[1].text = (f'Exact in orange   /   {clipped} outside ±0.12' if clipped
+                                 else 'Phase in cycles, 0 to 1   /   exact in orange')
             fields = [(0, row['Bz'], -.1, .1, self.diverging)]
         elif self.rotor:
             from nd21_rotor_metrics import fields as rotorFields

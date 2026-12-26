@@ -1,7 +1,7 @@
 """Numerical settings and domains of the NDSPMHD and Phantom release decks."""
 from dataclasses import asdict
 from nd21_reference import BRIO, RYU, TOTH, CASES as LINE, SHOCKS, evolvesRatio
-from nd21_2d_reference import CASES as PLANE
+from nd21_2d_reference import CASES as PLANE, deckMetadata
 from warpSPH.configurations.spmhd import PHANTOM_SEED_CASES, SPMHDConfig
 from warpSPH.sample.spmhd_phantom import phantomWaveResolution
 
@@ -39,7 +39,8 @@ def configuration(case, cleanSigma=None):
         lo, hi = d.bounds.tolist()
         options = {
             'mshk1-2d': dict(fixedX=True, backgroundBx=.75, imagforce=2, alphaBMin=.5),
-            'mstable': dict(ikernel=3, ihvar=3, imhd=1, tolh=1.e-4, alphaUMin=0., alphaBMin=0.),
+            'mstable': dict(ikernel=3, ihvar=3, imhd=1, tolh=1.e-4, alphaUMin=0., alphaBMin=0.,
+                            imagforce=d.imagforce, equilibriumBeta=d.equilibrium, perturbed=d.perturbed),
             'morstang': dict(tolh=.001),
             'mrotor': dict(imhd=1, tolh=.001, alphaBMin=1.),
             'jadvect': dict(tolh=.001, imagforce=2, iavlimu=1, alphaUMin=0., alphaBMin=0.),
@@ -68,8 +69,11 @@ def settings(case, config):
     else:
         # Preserve the serialized NDSPMHD v2.1 comparison controls.
         record['config'].pop('alphaMax')
+    if config.equilibriumBeta is None:
+        record['config'].pop('equilibriumBeta')
+        record['config'].pop('perturbed')
     if case in PLANE:
-        record['deck'] = asdict(PLANE[case])
+        record['deck'] = deckMetadata(PLANE[case])
     elif case in LINE:
         record.update(psep=config.psep, courant=config.courantFactor)
     return record

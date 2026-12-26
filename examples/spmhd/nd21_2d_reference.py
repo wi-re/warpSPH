@@ -1,6 +1,6 @@
 """Capture original and instrumented planar NDSPMHD v2.1 releases."""
 import argparse
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import json
 import os
 from pathlib import Path
@@ -12,6 +12,7 @@ import subprocess
 import numpy as np
 
 from nd21_reference import COLUMNS, EXTRA, TRACE, instrument, record, run, unpack
+from nd21_tensile_setup import equilibriumOptions, equilibriumSetup
 
 
 @dataclass(frozen=True)
@@ -22,9 +23,13 @@ class Deck:
     interval: float
     courant: float = .3
     cleaning: int = 0
+    equilibrium: float | None = None
+    perturbed: bool = False
 
     @property
     def key(self):
+        if self.wave:
+            return 'mstable'
         return 'mshk1-2d' if self.name == 'mshk1' else self.name
 
     @property
@@ -33,7 +38,12 @@ class Deck:
 
     @property
     def wave(self):
-        return self.name == 'mstable'
+        return self.name in ('mstable', 'munstable')
+
+    @property
+    def imagforce(self):
+        return {'mshk1': 2, 'mstable': 6, 'munstable': 3,
+                'morstang': 6, 'mrotor': 6, 'jadvect': 2}[self.name]
 
     @property
     def path(self):
@@ -41,7 +51,7 @@ class Deck:
             'mshk1': 'test1.1-2Dbriowu-shock', 'mstable': 'test4-2.5Dalfvenwave',
             'morstang': 'test6-2Dorszag-tang-vortex', 'mrotor': 'test5-2Dmhdrotor',
             'jadvect': 'test7-2Dcurrent-loop-advection',
-        }[self.name]
+        }['mstable' if self.wave else self.name]
         return Path('ndspmhd-examples/MHD') / directory
 
     @property
@@ -50,7 +60,7 @@ class Deck:
 
     @property
     def evolvesRatio(self):
-        return self.name in ('mstable', 'mrotor')
+        return self.wave or self.name == 'mrotor'
 
     @property
     def bounds(self):
@@ -65,15 +75,31 @@ class Deck:
 
 
 WAVE = Deck('mstable', .036084375, 5., .1)
+UNSTABLE = Deck('munstable', WAVE.psep, 3., .1)
 VORTEX = Deck('morstang', 1./128, 1., .01)
 ROTOR = Deck('mrotor', .005, .15, .01)
 LOOP = Deck('jadvect', .02, 10., .1)
 BRIO2D = Deck('mshk1', .000705, .08, .01)
+
+
+def equilibriumDeck(beta, perturbed, force, *, courant=.3):
+    """Create an equilibrium control on the release Alfvén lattice."""
+    base = {3: UNSTABLE, 6: WAVE}[force]
+    return replace(base, end=.3, interval=.01, courant=courant, equilibrium=beta, perturbed=perturbed)
+
+
 CASES = {
     'mshk1-2d': BRIO2D,
     'mrotor': ROTOR,
     'jadvect': LOOP,
     'mstable': WAVE,
+    'munstable': UNSTABLE,
+    **{f'eq{tag}-{lattice}-f{force}': equilibriumDeck(beta, lattice == 'perturbed', force)
+       for tag, beta in (('10', 10.), ('1', 1.), ('01', .1))
+       for lattice in ('ordered', 'perturbed')
+       for force in (3, 6)},
+    **{f'eq01-perturbed-f{force}-half': equilibriumDeck(.1, True, force, courant=.15)
+       for force in (3, 6)},
     'wave16': Deck('mstable', WAVE.psep*2, 5., .1),
     'wave16-half': Deck('mstable', WAVE.psep*2, 5., .1, .15),
     'wave64-period': Deck('mstable', WAVE.psep/2, 1., .1),
@@ -93,11 +119,18 @@ PUBLIC = ['x', 'y', *COLUMNS[1:]]
 GAMMA = 1.66666667
 
 
+def deckMetadata(deck):
+    metadata = asdict(deck)
+    if deck.equilibrium is None:
+        del metadata['equilibrium'], metadata['perturbed']
+    return metadata
+
+
 def inputs(text, deck):
     """Only change declared controls, checking the unmodified deck first."""
-    original = CASES[deck.key]
+    original = CASES[deck.name if deck.wave else deck.key]
     for key, attr in (('psep', 'psep'), ('C_cour', 'courant'), ('tmax', 'end'),
-                      ('tout', 'interval'), ('idivbzero', 'cleaning')):
+                      ('tout', 'interval'), ('idivbzero', 'cleaning'), ('imagforce', 'imagforce')):
         pattern = rf'(?m)^( *{key} *= *)(\S+)'
         tokens = re.findall(pattern, text)
         if len(tokens) != 1 or float(tokens[0][1]) != getattr(original, attr):
@@ -124,19 +157,19 @@ def captureEnsemble(root, archives):
             shutil.copy2(binary / filename, directory / filename)
         signs = perturbationSigns(seed, 128**2)
         signs.tofile(directory / 'directions.bin')
-        metadata = dict(asdict(VORTEX), seed=seed, perturbVelocity=True, generator='PCG64')
+        metadata = dict(deckMetadata(VORTEX), seed=seed, perturbVelocity=True, generator='PCG64')
         (directory / 'case.json').write_text(json.dumps(metadata)+'\n')
         steps = run(directory, VORTEX, binary='2DSPMHD', timeout=300.)
         dumps = capture(directory, steps, VORTEX)
         render(directory, VORTEX, steps, dumps, control=True)
 
 
-def perturbVelocity(path, *, randomSigns=False):
+def perturbVelocity(path, *, randomSigns=False, wave=False):
     """Change the setup alone, by one binary64 spacing in each velocity."""
     text = path.read_text()
-    marker = '!--allow for tracing flow'
+    marker = ' ntotal = npart' if wave else '!--allow for tracing flow'
     if text.count(marker) != 1:
-        raise ValueError('Unexpected Orszag–Tang source')
+        raise ValueError('Unexpected velocity perturbation site')
     update = """ vel(1:2,1:npart) = nearest(vel(1:2,1:npart),sign(1.,vel(1:2,1:npart)))
 """
     if randomSigns:
@@ -150,27 +183,45 @@ def perturbVelocity(path, *, randomSigns=False):
     vel(1:2,1:npart) = nearest(vel(1:2,1:npart),real(direction))
  end block
 """
-    notice = '! Modified by warpSPH on 2026-12-25 for a one-ULP velocity sensitivity control.\n'
+    date = '2026-12-26' if wave else '2026-12-25'
+    notice = f'! Modified by warpSPH on {date} for a one-ULP velocity sensitivity control.\n'
     path.write_text(notice + text.replace(marker, update + marker))
 
 
-def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False, diagnosticHook=None):
+def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False, diagnosticHook=None,
+          reuseEquilibrium=None):
+    if reuseEquilibrium is not None and (deck.equilibrium is None or perturb or diagnosticHook is not None):
+        raise ValueError('Reusable binaries are available for standard equilibrium captures')
     unpack(root, archives)
+    if deck.equilibrium is not None:
+        path = root / 'ndspmhd/src/setup_alfvenwaveND.f90'
+        path.write_text(equilibriumSetup(path.read_text()))
+        (root / 'equilibrium.in').write_text(equilibriumOptions(deck.equilibrium, deck.perturbed))
     if perturb:
-        if deck != VORTEX:
-            raise ValueError('The initial velocity control requires the supplied morstang case')
-        perturbVelocity(root / 'ndspmhd/src/setup_orszagtang2D_mhd.f90', randomSigns=randomSigns)
+        if deck not in (VORTEX, UNSTABLE, WAVE):
+            raise ValueError('The velocity control requires an archived vortex or wave')
+        source = 'setup_alfvenwaveND.f90' if deck.wave else 'setup_orszagtang2D_mhd.f90'
+        perturbVelocity(root / 'ndspmhd/src' / source, randomSigns=randomSigns, wave=deck.wave)
     if diagnostic:
         instrument(root / 'ndspmhd/src/evolve.f90', deck, planar=True, conductivity=deck == LOOP)
     if diagnosticHook is not None:
         if not diagnostic:
             raise ValueError('A diagnostic hook requires the recorder')
         diagnosticHook(root / 'ndspmhd/src')
-    env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
-    with (root / 'build.log').open('w') as log:
-        subprocess.run(['make', '2D'], cwd=root / deck.path, stdout=log, stderr=subprocess.STDOUT,
-                       env=env, check=True)
-    shutil.copy2(root / deck.path / '2DSPMHD', root / '2DSPMHD')
+    if reuseEquilibrium is None:
+        env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
+        with (root / 'build.log').open('w') as log:
+            subprocess.run(['make', '2D'], cwd=root / deck.path, stdout=log, stderr=subprocess.STDOUT,
+                           env=env, check=True)
+        shutil.copy2(root / deck.path / '2DSPMHD', root / '2DSPMHD')
+    else:
+        for name in ('setup_alfvenwaveND.f90', 'evolve.f90'):
+            source = Path('ndspmhd/src') / name
+            if (root / source).read_bytes() != (reuseEquilibrium / source).read_bytes():
+                raise ValueError(f'Reused equilibrium binary has different frozen {name}')
+        for name in ('2DSPMHD', 'build.log'):
+            shutil.copy2(reuseEquilibrium / name, root / name)
+        (root / 'binary-source.txt').write_text(str(reuseEquilibrium.resolve()) + '\n')
     if deck == BRIO2D:
         shutil.copy2(root / deck.path / 'mshk1.shk', root / 'mshk1.shk')
     file = deck.name + '.in'
@@ -245,12 +296,16 @@ def main():
     parser.add_argument('--archives', type=Path, required=True)
     parser.add_argument('--case', choices=CASES, required=True)
     parser.add_argument('--exportRoot', type=Path, required=True)
+    parser.add_argument('--reuseEquilibrium', type=Path,
+                        help='Reuse release and diagnostic binaries from a completed equilibrium reference capture')
     perturbations = parser.add_mutually_exclusive_group()
     perturbations.add_argument('--ensemble', action='store_true', help='Eight one-ULP morstang controls')
     perturbations.add_argument('--perturbVelocity', action='store_true',
                         help='Run one sensitivity control, separately from the unmodified release')
     args = parser.parse_args()
     deck = CASES[args.case]
+    if args.reuseEquilibrium is not None and deck.equilibrium is None:
+        parser.error('--reuseEquilibrium requires an equilibrium case')
     clean, trace = (args.exportRoot / name for name in ('release', 'diagnostic'))
     if args.ensemble:
         if deck != VORTEX:
@@ -260,13 +315,14 @@ def main():
     if args.perturbVelocity:
         root = args.exportRoot
         build(root, args.archives, deck, False, perturb=True)
-        (root / 'case.json').write_text(json.dumps(dict(asdict(deck), perturbVelocity=True)) + '\n')
+        (root / 'case.json').write_text(json.dumps(dict(deckMetadata(deck), perturbVelocity=True)) + '\n')
         steps = run(root, deck, binary='2DSPMHD', timeout=300.)
         render(root, deck, steps, capture(root, steps, deck), control=True)
         return
     for root in (clean, trace):
-        build(root, args.archives, deck, root == trace)
-        (root / 'case.json').write_text(json.dumps(asdict(deck)) + '\n')
+        reuse = args.reuseEquilibrium / root.name if args.reuseEquilibrium is not None else None
+        build(root, args.archives, deck, root == trace, reuseEquilibrium=reuse)
+        (root / 'case.json').write_text(json.dumps(deckMetadata(deck)) + '\n')
         steps = run(root, deck, binary='2DSPMHD', timeout=300.)
         dumps = capture(root, steps, deck)
         render(root, deck, steps, dumps)

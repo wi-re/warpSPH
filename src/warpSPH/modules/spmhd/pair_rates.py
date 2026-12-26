@@ -66,6 +66,10 @@ def pressureAndMagneticForce(
         # Morris' anisotropic stress difference.
         inverseRhoProduct = inverseRhoI * inverseRhoJ
         anisotropic = gradientMean * (bj * bjNormal - bi * biNormal) * inverseRhoProduct
+    elif force == 3:
+        # NDSPMHD v2.1 cross-projects B on the opposite side of each gradient.
+        inverseRhoProduct = inverseRhoI * inverseRhoJ
+        anisotropic = (bi * (bjNormal * gradientI) + bj * (biNormal * gradientJ)) * inverseRhoProduct
     else:
         # Symmetric anisotropic stress, with the release's offset (2)
         # or the full B div(B) source correction (6).

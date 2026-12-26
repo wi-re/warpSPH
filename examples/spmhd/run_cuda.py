@@ -31,6 +31,10 @@ def build(config, *, boundedCandidates=True):
                                boundedCandidates=boundedCandidates)
     width = {'mstable': 4.5, 'morstang': 6., 'mrotor': 4., 'jadvect': 4.5,
              'mshk1': 26., 'mshk3': 5., 'mshk7': 5., 'mshk1-2d': 8.}
+    # The archived unstable wave expands beyond 6.26 spacings in the
+    # reference. Reserve room for rarefaction without clipping physical h.
+    if config.case == 'mstable' and config.imagforce == 3 and config.equilibriumBeta is None:
+        width['mstable'] = 9.
     return initializeSPMHD(state, config, maxSupport=width[config.case]*config.psep,
                            initialPressure=1. if config.case == 'mrotor' else None)
 
@@ -82,7 +86,7 @@ def run(exportRoot, case, *, cleanSigma=None, courant=None, block=16, video=True
             from brio_wu_plot import BrioWuProfiles
             frames = BrioWuProfiles(root, {}, paper=True, tube=deck.name)
             frames.caseTitle = f'{label}   /   {deck.title}   /   N = {len(kinds)}'
-    if config.phantom or case in ('morstang', 'mrotor', 'jadvect', 'mshk1-2d'):
+    if config.phantom or (config.dim == 2 and deck.wave) or case in ('morstang', 'mrotor', 'jadvect', 'mshk1-2d'):
         from nd21_2d_viewer import Viewer
         viewer = Viewer(root, config, label+' / '+case, kinds=kinds)
     # The release writes at nonuniform step numbers. Use the runner's

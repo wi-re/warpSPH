@@ -1,12 +1,12 @@
 """Score the nominal 128² Orszag–Tang run against a fixed Fortran ensemble."""
 import argparse
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 import json
 from pathlib import Path
 
 import numpy as np
 
-from nd21_2d_reference import CLOCKS, GAMMA, HISTORY, VORTEX, perturbationSigns
+from nd21_2d_reference import CLOCKS, GAMMA, HISTORY, VORTEX, deckMetadata, perturbationSigns
 from nd21_2d_scores import FIELDS, coarseMap
 from validate_nd21_2d import STATE as REPLAY_STATE
 
@@ -229,14 +229,14 @@ def evaluate(reference, candidate, ensemble, holdout, replay):
     for seed in SEEDS:
         root = ensemble/f'seed{seed}'
         metadata = json.loads((root/'case.json').read_text())
-        if metadata != dict(asdict(VORTEX), seed=seed, perturbVelocity=True, generator='PCG64'):
+        if metadata != dict(deckMetadata(VORTEX), seed=seed, perturbVelocity=True, generator='PCG64'):
             raise ValueError(f'Unexpected deck or generator metadata for seed {seed}')
         run = loadRun(root/'dumps.npz')
         verifyPerturbation(original, run, perturbationSigns(seed, len(original.mass)))
         calibration.append(score(original, run))
     bound = limits(calibration)
 
-    if json.loads((holdout/'case.json').read_text()) != dict(asdict(VORTEX), perturbVelocity=True):
+    if json.loads((holdout/'case.json').read_text()) != dict(deckMetadata(VORTEX), perturbVelocity=True):
         raise ValueError('Unexpected deck metadata for the outward holdout')
     control = loadRun(holdout/'dumps.npz')
     directions = np.column_stack([np.where(np.signbit(original.initial[k]), -1, 1) for k in ('vx', 'vy')])
@@ -248,7 +248,7 @@ def evaluate(reference, candidate, ensemble, holdout, replay):
     tested = score(original, test)
     tested['assessment'] = assess(tested, calibration, bound)
     settings = json.loads((candidate/'case.json').read_text())
-    if settings['case'] != VORTEX.name or settings['deck'] != asdict(VORTEX) or settings['cleanSigma'] is not None:
+    if settings['case'] != VORTEX.name or settings['deck'] != deckMetadata(VORTEX) or settings['cleanSigma'] is not None:
         raise ValueError('Candidate settings do not match the nominal release deck')
     strict = json.loads((candidate/'comparison.json').read_text())
     steps = json.loads(replay.read_text())

@@ -47,6 +47,8 @@ class SPMHDConfig:
     vxRight: float = 0.
     fixedX: bool = False
     alphaMax: float = 1.
+    equilibriumBeta: float | None = None
+    perturbed: bool = False
 
     @property
     def phantom(self):
@@ -110,8 +112,14 @@ class SPMHDConfig:
         elif self.dim == 1:
             if self.imagforce not in (2, 5) or self.ikernel or self.idivbzero or self.cleanSigma is not None:
                 raise ValueError('Shock tubes require a cubic kernel, force 2 or 5 and no cleaning')
-        elif self.imagforce not in (2, 6) or self.idivbzero not in (0, 2) or self.iavlimB:
-            raise ValueError('Planar decks require force 2 or 6 and fixed resistivity')
+        elif self.imagforce not in (2, 3, 6) or self.idivbzero not in (0, 2) or self.iavlimB:
+            raise ValueError('Planar decks require force 2, 3 or 6 and fixed resistivity')
+        if self.equilibriumBeta is not None and (
+                self.dim != 2 or self.case != 'mstable' or self.fixedX
+                or not math.isfinite(self.equilibriumBeta) or self.equilibriumBeta <= 0.):
+            raise ValueError('The periodic planar equilibrium requires a positive plasma beta')
+        if self.perturbed and self.equilibriumBeta is None:
+            raise ValueError('The alternating column perturbation requires an equilibrium')
         if self.cleanSigma is not None and (
                 self.idivbzero or not math.isfinite(self.cleanSigma) or self.cleanSigma < 0.):
             raise ValueError('Constrained cleaning requires sigma >= 0 and the native switch off')

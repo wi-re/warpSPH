@@ -33,18 +33,28 @@ def translatedPosition(i: int, nx: int, dx: Real, dy: Real, xmin: Real, ymin: Re
 
 @wp.kernel(enable_backward=False)
 def _periodic(nx: int, ny: int, wave: bool, dx: Real, dy: Real, cosine: Real,
-              sine: Real, tau: Real, b0: Real, positions: wp.array2d(dtype=Real),
+              sine: Real, tau: Real, b0: Real, equilibrium: bool, columnShift: Real,
+              positions: wp.array2d(dtype=Real),
               velocity: wp.array(dtype=Vec), field: wp.array(dtype=Vec)):
     i = wp.tid()
     if wave:
         row = i // nx
-        x = (Real(i % nx) + Real(0.25) + Real(0.5)*Real(row % 2))*dx
+        column = i % nx
+        x = (Real(column) + Real(0.25) + Real(0.5)*Real(row % 2))*dx
         y = Real(row)*dy + dy/Real(6)
-        angle = tau * (cosine*x + sine*y)
-        b = Real(0.1)*wp.sin(angle)
-        vertical = Real(0.1)*wp.cos(angle)
-        velocity[i] = Vec(-b*sine, b*cosine, vertical)
-        field[i] = Vec(cosine-b*sine, sine+b*cosine, vertical)
+        if equilibrium:
+            shift = columnShift
+            if column % 2:
+                shift = -shift
+            x += shift
+            velocity[i] = Vec()
+            field[i] = Vec(Real(1), Real(0), Real(0))
+        else:
+            angle = tau * (cosine*x + sine*y)
+            b = Real(0.1)*wp.sin(angle)
+            vertical = Real(0.1)*wp.cos(angle)
+            velocity[i] = Vec(-b*sine, b*cosine, vertical)
+            field[i] = Vec(cosine-b*sine, sine+b*cosine, vertical)
         positions[i, 0] = x
         positions[i, 1] = y
     else:
@@ -157,6 +167,36 @@ def _sampleTube(c, device):
     return s
 
 
+def _samplePeriodic(c, device):
+    lx, ly = (b-a for a, b in zip(c.xmin, c.xmax))
+    b0 = 1./math.sqrt(4.*_PI)
+    angle = 30.*_PI/180.
+    wave = c.case == 'mstable'
+    equilibrium = c.equilibriumBeta is not None
+    if wave:
+        nx, ny = latticeShape(lx, ly, c.psep)
+        count = nx*ny
+        rho = 1.
+        pressure = .5*c.equilibriumBeta if equilibrium else .1
+    elif c.case == 'morstang':
+        nx, ny = int(.5*lx/c.psep), int(.5*ly/c.psep)
+        count = 4*nx*ny
+        pressure = .5*b0*b0*(10./3.)
+        rho = c.gamma*pressure
+    else:
+        raise ValueError(f'Unknown periodic SPMHD deck {c.case}')
+    if min(nx, ny) < 2:
+        raise ValueError('Insufficient periodic resolution')
+    s = _allocate(c, count, device, rho*lx*ly/count, rho, pressure)
+    scale = 1 if wave else 2
+    columnShift = .01*c.psep if c.perturbed else 0.
+    wp.launch(_periodic, dim=count, device=str(device), inputs=[
+        nx, ny, wave, lx/(scale*nx), ly/(scale*ny),
+        math.cos(angle), math.sin(angle), 2.*_PI, b0, equilibrium, columnShift, wp.from_torch(s.positions),
+        wp.from_torch(s.velocities, dtype=Vec), wp.from_torch(s.field, dtype=Vec)])
+    return s
+
+
 def sampleSPMHD(config, device='cuda'):
     """Build primitive B and gas variables. The scheme owns density and B/rho conversion."""
     c = config
@@ -179,26 +219,4 @@ def sampleSPMHD(config, device='cuda'):
         if c.case == 'mshk1-2d':
             from .spmhd_brio2d import sampleSPMHDBrio2D
             return sampleSPMHDBrio2D(c, device)
-        lx, ly = (b-a for a, b in zip(c.xmin, c.xmax))
-        b0 = 1./math.sqrt(4.*_PI)
-        angle = 30.*_PI/180.
-        if c.case == 'mstable':
-            nx, ny = latticeShape(lx, ly, c.psep)
-            count = nx*ny
-            rho, pressure = 1., .1
-        elif c.case == 'morstang':
-            nx, ny = int(.5*lx/c.psep), int(.5*ly/c.psep)
-            count = 4*nx*ny
-            pressure = .5*b0*b0*(10./3.)
-            rho = c.gamma*pressure
-        else:
-            raise ValueError(f'Unknown periodic SPMHD deck {c.case}')
-        if min(nx, ny) < 2:
-            raise ValueError('Insufficient periodic resolution')
-        s = _allocate(c, count, device, rho*lx*ly/count, rho, pressure)
-        scale = 1 if c.case == 'mstable' else 2
-        wp.launch(_periodic, dim=count, device=str(device), inputs=[
-            nx, ny, c.case == 'mstable', lx/(scale*nx), ly/(scale*ny),
-            math.cos(angle), math.sin(angle), 2.*_PI, b0, wp.from_torch(s.positions),
-            wp.from_torch(s.velocities, dtype=Vec), wp.from_torch(s.field, dtype=Vec)])
-        return s
+        return _samplePeriodic(c, device)

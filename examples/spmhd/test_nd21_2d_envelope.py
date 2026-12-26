@@ -1,5 +1,5 @@
 """Synthetic startup, replay, and independent-ensemble tests."""
-from dataclasses import asdict, replace
+from dataclasses import replace
 import json
 
 import numpy as np
@@ -131,13 +131,13 @@ def test_envelope_does_not_erase_a_failed_strict_result_or_bypass_replay(monkeyp
         root = ensemble/f'seed{seed}'
         root.mkdir(parents=True)
         (root/'case.json').write_text(json.dumps(
-            dict(asdict(VORTEX), seed=seed, perturbVelocity=True, generator='PCG64')))
+            dict(reference.deckMetadata(VORTEX), seed=seed, perturbVelocity=True, generator='PCG64')))
     holdout.mkdir()
-    (holdout/'case.json').write_text(json.dumps(dict(asdict(VORTEX), perturbVelocity=True)))
+    (holdout/'case.json').write_text(json.dumps(dict(reference.deckMetadata(VORTEX), perturbVelocity=True)))
     candidate.mkdir()
     config = dict(case=VORTEX.name)
     (candidate/'case.json').write_text(json.dumps(
-        dict(case=VORTEX.name, config=config, deck=asdict(VORTEX), cleanSigma=None)))
+        dict(case=VORTEX.name, config=config, deck=reference.deckMetadata(VORTEX), cleanSigma=None)))
     (candidate/'comparison.json').write_text(json.dumps(
         dict(case=VORTEX.name, cleanSigma=None, startup={k: dict(scaled=0.) for k in HISTORY},
              gates=dict(startup=True, sameSteps=True, states=False, clocks=False))))

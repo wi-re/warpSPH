@@ -1,7 +1,6 @@
 """Replay each planar CUDA step from its own saved Fortran input."""
 
 import argparse
-from dataclasses import asdict
 import json
 from pathlib import Path
 import time
@@ -11,8 +10,8 @@ import torch
 from warpSPHCore import get_torch_precision
 
 from cuda_history import History, fields
-from decks import configuration
-from nd21_2d_reference import CASES, CLOCKS, VORTEX, traceColumns
+from decks import configuration, settings
+from nd21_2d_reference import CASES, CLOCKS, VORTEX, deckMetadata, traceColumns
 from run_cuda import build
 from signed_replay import SignedReplay
 from validate_nd21_2d import STATE, metric
@@ -25,7 +24,7 @@ MEASURES = dict(state='scaled', rates='scaled', clocks='peak')
 def openReference(root, deck=VORTEX):
     diagnostic = root / 'diagnostic'
     metadata = json.loads((diagnostic / 'case.json').read_text())
-    if metadata.pop('gamma', deck.gamma) != deck.gamma or metadata != asdict(deck):
+    if metadata.pop('gamma', deck.gamma) != deck.gamma or metadata != deckMetadata(deck):
         raise ValueError(f'Expected the {deck.key} release')
     with np.load(diagnostic / 'dumps.npz', allow_pickle=False) as dumps:
         outputs, outputTimes = dumps['step'], dumps['time']
@@ -127,7 +126,7 @@ def peaks(groups):
     return answer
 
 
-def replay(reference, output, *, signedOutput=None, case='morstang'):
+def replay(reference, output, *, signedOutput=None, case='morstang', exportRoot=None):
     if signedOutput is not None and signedOutput.resolve() == output.resolve():
         raise ValueError('Signed and existing replay reports require distinct paths')
     if not torch.cuda.is_available() or get_torch_precision() != torch.float64:
@@ -149,6 +148,11 @@ def replay(reference, output, *, signedOutput=None, case='morstang'):
     records = []
     periods = dict(zip(('x', 'y'), np.subtract(config.xmax, config.xmin), strict=True))
     signed = SignedReplay(periods) if signedOutput is not None else None
+    frames = None
+    if exportRoot is not None:
+        from nd21_2d_reference import makeFrames
+        exportRoot.mkdir(parents=True, exist_ok=False)
+        frames = makeFrames(exportRoot, deck, 'CUDA replay')
     start = time.perf_counter()
     failure = None
     try:
@@ -166,6 +170,8 @@ def replay(reference, output, *, signedOutput=None, case='morstang'):
             got = tuple(clock[k] for k in ('step', 'outputIndex', 'outputDue', 'finished'))
             if clock['invalid'] or got != metadata or clock['running'] != int(j != outputs[-1]):
                 raise RuntimeError(f'Invalid replay clock at step {j}: {clock}')
+            if frames and clock['outputDue']:
+                frames.draw(actual, j)
             groups = compare(actual, expected, config)
             if signed is not None:
                 signed.add(j, actual, expected)
@@ -183,13 +189,15 @@ def replay(reference, output, *, signedOutput=None, case='morstang'):
         raise
     finally:
         wallSeconds = time.perf_counter() - start
+        if frames:
+            frames.close()
         maximum = {}
         for group, measure in MEASURES.items():
             if records:
                 row = max(records, key=lambda row: row['peaks'][group][measure])
                 maximum[group] = dict(step=row['step'], time=row['time'], **row['peaks'][group])
         steps = max(0, len(records) - 1)
-        result = dict(case=case, reference=str(reference), config=asdict(config), particles=n,
+        result = dict(case=case, reference=str(reference), config=settings(case, config)['config'], particles=n,
                       referenceSteps=len(raw)-1, steps=steps, graphLaunches=graph.launches,
                       completed=failure is None and steps == len(raw)-1, failure=failure,
                       device=torch.cuda.get_device_name(), setupSeconds=setupSeconds, wallSeconds=wallSeconds,
@@ -202,6 +210,10 @@ def replay(reference, output, *, signedOutput=None, case='morstang'):
                                                          'completed', 'failure')}
             signedReport.update(signed.summary())
             signedOutput.write_text(json.dumps(signedReport, indent=2, allow_nan=False) + '\n')
+    if frames:
+        from warpSPH.runner.media import encodeFrames
+        if not encodeFrames(str(exportRoot), framerate=8, gif=False):
+            raise RuntimeError('Could not encode replay frames')
     return result
 
 
@@ -210,9 +222,10 @@ if __name__ == '__main__':
     parser.add_argument('--case', choices=CASES, default='morstang')
     parser.add_argument('--reference', type=Path, required=True, help='Reference root containing diagnostic/')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--exportRoot', type=Path, help='VisPy video of restored transitions at public outputs')
     parser.add_argument('--signed-output', type=Path, help='Optional signed-error summary by replay phase')
     args = parser.parse_args()
-    summary = replay(args.reference, args.output, signedOutput=args.signed_output, case=args.case)
+    summary = replay(args.reference, args.output, signedOutput=args.signed_output, case=args.case, exportRoot=args.exportRoot)
     print(f"{summary['steps']} isolated CUDA replays | {summary['wallSeconds']:.3f} s | "
           f"{summary['msPerReplay']:.3f} ms/replay | {summary['graphMsPerReplay']:.3f} graph ms/replay | "
           f"saved {args.output}", flush=True)
