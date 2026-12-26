@@ -76,11 +76,33 @@ CUDA transitions passed the state and rate limits when restored from the
 reference. The loop still misses the inactive force clock in replay.
 Correcting fixed-row divergence and periodic image viscosity removed
 systematic local errors in planar Brio–Wu. Its independent trajectory
-remains sensitive near the fixed boundary. A one-ULP Fortran perturbation
-and a rates-only compiler control produced comparable peak separations.
-Keep the original limits and the unresolved results. Repeat performance
+remains sensitive near the fixed boundary. The first one-ULP control also
+reassigned three fixed rows. Use the follow-up controls below to separate
+these effects. Keep the original limits and the unresolved results. Repeat performance
 measurements on an idle GPU. The five regression cases passed, including
 the reduced 32² vortex. This does not change the 128² verdict.
+
+### Failure investigation, 26 December 2026
+
+The [failure report](reports/spmhd/failures26/README.md) and
+[boundary figure](reports/spmhd/failures26/boundary.png) cover the two
+failed planar cases. Restoring Fortran's own inputs reproduces all bytes
+of both histories and public dumps. The [reverse replay](docs/mhd_scaffolding.md#checking-the-release-stepper-on-cuda-states)
+also passes state and rate tolerances at every CUDA input. Keep the loop
+force clock formula. The saved accelerations and stage lengths reproduce
+both sets of raw limits exactly and the force bound never selects a step.
+
+The reference's drifting fixed strips amplify perturbations. Holding their
+positions stationary suppressed the growth in a local diagnostic. Keep
+the release closure in the matched deck. Changing the global timestep
+sequence transmits a large boundary perturbation to the interior. The
+actual CUDA intervals alone account for only part of the observed
+interior separation. Retain strict scores and spatial diagnostics.
+
+The [Phantom parent and child comparison](reports/spmhd/failures26/phantom/README.md)
+rules out the March 2018 induction transition alone as an explanation of
+the historical field norms. Use the reproducible v1.0 run as a separate
+executable target for 3D. The historical producer remains unidentified.
 
 ### Further cases and published model options
 

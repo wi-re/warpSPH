@@ -154,7 +154,7 @@ def perturbVelocity(path, *, randomSigns=False):
     path.write_text(notice + text.replace(marker, update + marker))
 
 
-def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False):
+def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False, diagnosticHook=None):
     unpack(root, archives)
     if perturb:
         if deck != VORTEX:
@@ -162,6 +162,10 @@ def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False)
         perturbVelocity(root / 'ndspmhd/src/setup_orszagtang2D_mhd.f90', randomSigns=randomSigns)
     if diagnostic:
         instrument(root / 'ndspmhd/src/evolve.f90', deck, planar=True, conductivity=deck == LOOP)
+    if diagnosticHook is not None:
+        if not diagnostic:
+            raise ValueError('A diagnostic hook requires the recorder')
+        diagnosticHook(root / 'ndspmhd/src')
     env = dict(os.environ, NDSPMHD_DIR=str((root / 'ndspmhd').resolve()), SYSTEM='gfortran')
     with (root / 'build.log').open('w') as log:
         subprocess.run(['make', '2D'], cwd=root / deck.path, stdout=log, stderr=subprocess.STDOUT,
@@ -223,9 +227,10 @@ def makeFrames(root, deck, label):
     return Frames(root, deck, label)
 
 
-def render(root, deck, steps, dumps, *, control=False):
+def render(root, deck, steps, dumps, *, control=False, label=None):
     from warpSPH.runner.media import encodeFrames
-    frames = makeFrames(root, deck, 'NDSPMHD 1 ULP control' if control else 'NDSPMHD v2.1')
+    title = 'NDSPMHD 1 ULP control' if control else 'NDSPMHD v2.1'
+    frames = makeFrames(root, deck, label or title)
     try:
         for i, step in enumerate(steps):
             frames.draw({k: v[i] for k, v in dumps.items()}, step)

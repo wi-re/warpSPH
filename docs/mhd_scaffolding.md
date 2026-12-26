@@ -423,6 +423,42 @@ ones. Inspect `trajectory.dt`, `trajectory.dtForce`, `minForceToCourant`
 and `forceBelowCourant` separately. Independent trajectory errors,
 restored-step errors and physical diagnostics answer different questions.
 
+### Checking the release stepper on CUDA states
+
+For `jadvect` and `mshk1-2d`, the [reverse replay](../examples/spmhd/nd21_reverse.py)
+uses the original v2.1 stepper on the independent CUDA trajectory. Use
+the same archives and completed output directories as above. The input
+and recorded histories require several GiB of disk space each.
+
+```sh
+for c in jadvect mshk1-2d
+do
+    dir="$out/$c"
+    xvfb-run -a python -u "$ex/nd21_reverse.py" --case "$c" \
+        --archives "$archives" --reference "$dir/ref" \
+        --candidate "$dir/warp" --exportRoot "$dir/reverse-check"
+done
+dir="$out/mshk1-2d"
+xvfb-run -a python -u "$ex/nd21_brio2d_edge.py" --keep-parents \
+    --archives "$archives" --release "$dir/ref/release" \
+    --exportRoot "$dir/perturb-after-assignment"
+```
+
+The diagnostic build reads the recorder's field order before each time
+advance. It must reproduce its own complete accepted history and all
+public dumps byte for byte before it reads any CUDA states. The release
+initialization is separate. Each subsequent output row is the result of
+one Fortran step from the previous CUDA row. The driver writes the
+largest error and location per field in `scores.json`. The independent
+trajectory validator retains responsibility for strict pass/fail checks.
+
+The shock control moves the x coordinate of Fortran particle 17878 by one
+binary64 spacing toward positive infinity. With `--keep-parents` this
+happens immediately after `set_fixedbound` and the control saves the
+original parent labels. The original setup-time perturbation precedes
+parent selection and can change which mobile particle a fixed row
+follows. When the step counts differ, compare common physical outputs.
+
 ## Periodic multidimensional NDSPMHD
 
 The periodic solver uses two coordinates and three components of velocity
