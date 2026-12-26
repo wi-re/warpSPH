@@ -25,6 +25,7 @@ def computeMomentumConsistent_warp(
     schemeConfig: Any, 
     adjacency: Optional[AdjacencyList] = None,
     gradH: Optional[GradHState] = None,
+    *, continuation=None,
 ):
     with record_function("warpSPH - computeMomentumConsistent"):
         densities = state.densities 
@@ -46,4 +47,7 @@ def computeMomentumConsistent_warp(
             adjacency=adjacency,
             consistentDivergence = True,
         )
+        if continuation is not None:
+            from ..crk.reflected import completeReflectedDivergence
+            completeReflectedDivergence(state, config.domain, config.kernel, continuation, sphInterp)
         return term * sphInterp

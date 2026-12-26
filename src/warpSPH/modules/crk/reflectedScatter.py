@@ -12,7 +12,7 @@ from warpSPHCore.math.wp_delta import kroneckerDelta
 from warpSPHCore.wp_type_config import offset_t, scalar_t
 
 from .analytic import storeDensity
-from .reflected import reflectedDisplacement, reflectedSeparation
+from .reflected import reflectedDisplacement, reflectedSeparation, slipVelocity
 
 
 _mat11 = wp.types.matrix(shape=(1, 1), dtype=scalar_t)
@@ -324,8 +324,7 @@ def _complete_velocity_gradient_2d(
                 derivative = sphGradient_(r, support, kernel)
                 corrected = correctGradientCRK(weight, derivative, r, ai, bi, dai, dbi, 2)
                 relative = velocities[j] - wall_velocity
-                reflected = relative - (scalar_t(2) * wp.dot(relative, image.normal)) * image.normal
-                reflected -= (scalar_t(2) * wp.dot(reflected, image.second_normal)) * image.second_normal
+                reflected = slipVelocity(relative, image.normal, image.second_normal)
                 difference = (wall_velocity - velocity) + reflected
                 total += wp.outer((image.jacobian * volumes[j]) * difference, corrected)
     if not (wp.isfinite(total[0, 0]) and wp.isfinite(total[0, 1])
