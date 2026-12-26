@@ -18,6 +18,19 @@ and validation criteria. The [implementation guide](docs/mhd_scaffolding.md)
 maps each equation and driver to its owner. The public solver roster and
 defaults are unchanged.
 
+## Physical interpretation, 26 December 2026
+
+The [matched budget review](reports/spmhd/systematics/budgets/README.md)
+uses 101 common outputs and 11 Fortran runs. Keep native evaluation of
+the kernel and initial conditions. CUDA energy partition, entropy and
+magnetic divergence statistics agree with the observed control ranges.
+Peak normalized momentum drift was 16.44 ppm against 9.56–15.04 ppm,
+and final resolved density power differed by 0.02374% against a maximum
+of 0.02211% among the eight seeds. Neither establishes a material Warp
+bias. Preserve the failed trajectory diagnostics. Prioritize resolution
+sensitivity of drift, localized divergence and independent physical
+accuracy over matching a particular floating-point evaluation order.
+
 ## Systematic differences, 25 December 2026
 
 The [arithmetic controls](reports/spmhd/systematics/README.md) isolate
