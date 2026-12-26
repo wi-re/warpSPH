@@ -20,7 +20,8 @@ class Frames:
         self.blast = deck.blast
         self.loop = deck.name == 'jadvect'
         self.equilibrium = deck.equilibrium is not None
-        self.wave = deck.wave and not self.equilibrium
+        self.ohmic = deck.ohmicEta is not None
+        self.wave = deck.wave and not self.equilibrium and not self.ohmic
         self.layer = deck.layer
         fourPanels = self.rotor or self.blast or self.layer
         self.offsets = [(0, 0), (363, 0), (0, 435), (363, 435)] if fourPanels else [
@@ -34,6 +35,8 @@ class Frames:
         self.arrays = [scene.visuals.Markers(parent=parent) for _ in self.offsets]
         captions = ('Vertical field  Bz', 'Transverse field vs. exact wave', 'Divergence error') if self.wave else (
             'Density', 'Magnetic pressure', 'Divergence error')
+        if self.ohmic:
+            captions = ('Vertical field  Bz', 'Magnetic amplitude', 'Divergence error')
         if self.equilibrium:
             captions = ('Density', 'Field-parallel velocity  vx', 'Divergence error')
         if self.loop:
@@ -65,7 +68,7 @@ class Frames:
 
     def draw(self, row, step):
         deck = self.deck
-        case = deck.name
+        case = f'Ohmic η={deck.ohmicEta:g}' if self.ohmic else deck.name
         if self.equilibrium:
             lattice = 'perturbed' if deck.perturbed else 'ordered'
             case = f'force {deck.imagforce}   /   beta {deck.equilibrium:g}   /   {lattice}'
@@ -93,6 +96,9 @@ class Frames:
         elif self.equilibrium:
             size *= .65
             fields = [(0, row['rho'], .95, 1.05, self.colors), (1, row['vx'], -.05, .05, self.diverging)]
+        elif self.ohmic:
+            amplitude = np.sqrt(sum(row[k]**2 for k in ('Bx', 'By', 'Bz')))
+            fields = [(0, row['Bz'], -.1, .1, self.diverging), (1, amplitude, .075, .1, self.colors)]
         elif self.wave:
             coord = np.linspace(0., 1., 401)
             field = np.sqrt(.75)*row['By'] - .5*row['Bx']

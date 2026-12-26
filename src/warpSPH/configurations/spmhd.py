@@ -52,6 +52,7 @@ class SPMHDConfig:
     layerBx: float | None = None
     contact: bool = False
     unseeded: bool = False
+    ohmicEta: float | None = None
 
     @property
     def phantom(self):
@@ -136,6 +137,13 @@ class SPMHDConfig:
                 raise ValueError('The unseeded control requires a shear layer')
         elif self.layerBx is not None or self.contact or self.unseeded:
             raise ValueError('Layer initial conditions require the kh deck')
+        if self.ohmicEta is not None and (
+                not math.isfinite(self.ohmicEta) or self.ohmicEta < 0.
+                or self.case != 'mstable' or self.dim != 2 or self.fixedX
+                or (self.ikernel, self.ihvar, self.imhd, self.imagforce) != (3, 3, 1, 6)
+                or self.equilibriumBeta is not None or self.cleanSigma is not None or self.idivbzero
+                or self.iavlimu or self.iavlimB or self.alphaUMin or self.alphaBMin):
+            raise ValueError('Ohmic decay requires the periodic 2D Alfvén deck with isolated physical resistivity')
         if self.cleanSigma is not None and (
                 self.idivbzero or not math.isfinite(self.cleanSigma) or self.cleanSigma < 0.):
             raise ValueError('Constrained cleaning requires sigma >= 0 and the native switch off')

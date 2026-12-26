@@ -120,6 +120,20 @@ def pairDissipation(
 
 
 @wp.func
+def ohmicPair(
+    jumpB: vec3, massJ: scalar_t, inverseRhoI: scalar_t, inverseRhoJ: scalar_t,
+    distance: scalar_t, gradientI: scalar_t, gradientMean: scalar_t, eta: scalar_t,
+):
+    # NDSPMHD v2.1 applies the Brookshaw Laplacian with the local gradient.
+    # Its Joule heating uses the pair mean, which need not cancel magnetic
+    # energy loss exactly when the corrected gradients differ.
+    weight = (massJ * inverseRhoJ) * (eta / distance)
+    induction = (scalar_t(2.) * weight * gradientI) * jumpB
+    heat = -(weight * inverseRhoI * gradientMean) * wp.dot(jumpB, jumpB)
+    return induction, heat
+
+
+@wp.func
 def phantomDissipation(
     jumpV: vec3, jumpB: vec3, normal: vec3, massJ: scalar_t,
     approach: scalar_t, jumpPressure: scalar_t, jumpThermal: scalar_t,

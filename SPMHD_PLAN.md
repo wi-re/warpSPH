@@ -28,9 +28,23 @@ outside this implementation task.
 
 ## Ohmic diffusion, 26 December 2026
 
-The [protocol](reports/spmhd/ohmic/criteria.md) selects the explicit
-NDSPMHD v2.1 operator and a force-free mode. Track Joule heat and
-diffusion stability independently of trajectory agreement.
+The [constant-η comparison](reports/spmhd/ohmic/README.md) matches
+NDSPMHD v2.1 on a [force-free helix](docs/mhd_scaffolding.md#explicit-ohmic-diffusion).
+All eight positive-η cases passed every gate. The three zero controls
+passed the state and rate checks, including 263 replay transitions,
+but missed the raw force clock. Its bound was never selected. Used
+step differences were at most 6.0e−15. All 231 pairs of reference
+dumps matched byte for byte.
+
+At η = 0.003 the inferred diffusivity bias decreased from −3.04% to
+−0.193% over 16 to 64 columns. The final relative field RMS error was
+0.0458% at 64 columns and changed by 2.1e−7 absolute at half Courant.
+Thermal gain was 0.004350842 versus magnetic loss of 0.004350845.
+The [results and costs](reports/spmhd/ohmic/tables.md) retain the
+inactive-clock failures. Keep the matched option experimental. The
+largest η Δt / min(h)² was 0.107. The release force clock lacks the
+general parabolic scaling, and unequal corrected gradients can leave
+a pair energy residual.
 
 ## Magnetic interfaces and shear, 26 December 2026
 
@@ -289,17 +303,16 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 | Magnetized blast wave | [Four NDSPMHD controls passed](#magnetized-blast-26-december-2026). Compared directional pressure contours and profiles with 256² and 512² Athena++ grids. Full-resolution cleaning remains open. |
 | Pressure-balanced magnetic discontinuity | [Seven matches](#magnetic-interfaces-and-shear-26-december-2026). Conductivity reduces pressure errors while broadening the density jump. |
 | Magnetized Kelvin–Helmholtz instability | [Fourteen strict matches in fifteen comparisons](#magnetic-interfaces-and-shear-26-december-2026). The original spacing passes isolated replay. Growth is resolution sensitive. |
+| Ohmic resistivity and magnetic diffusion | [Eight positive-η matches](#ohmic-diffusion-26-december-2026) and three zero controls with unused clock failures. |
 
 ### Longer-term applications and non-ideal physics
 
-These proposals have no selected executable comparison yet. They remain
-separate from the immediate NDSPMHD work. Each requires a named existing
-implementation and case before it enters the matched suite.
+Each proposal requires a named existing implementation and case before
+it enters the matched suite.
 
 | Candidate | Physical checks |
 | --- | --- |
-| Ohmic resistivity and magnetic diffusion | The [force-free decay reference](docs/mhd_scaffolding.md#implemented-independent-references) exists. Verify prescribed diffusivity, Joule heating, total energy and the diffusion timestep against a zero-resistivity control. |
-| Current sheet and reconnection | Track flux transfer and magnetic energy conversion. Quantify numerical diffusion before interpreting reconnection rates. |
+| Current sheet and reconnection | Match the [Gardiner–Stone double current sheet](reports/spmhd/sheet/criteria.md) with the v2.1 rotor controls and Athena++ CT. Measure numerical diffusion before interpreting reconnection rates. |
 | Anisotropic thermal conduction | Check parallel and perpendicular heat transport and thermal energy balance. |
 | Ambipolar diffusion | Check magnetic drift, damping and heating in partially ionized gas. |
 | Hall MHD | Check dispersive wave propagation and timestep restrictions. |

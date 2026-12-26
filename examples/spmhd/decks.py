@@ -40,7 +40,7 @@ def configuration(case, cleanSigma=None):
         options = {
             'mshk1-2d': dict(fixedX=True, backgroundBx=.75, imagforce=2, alphaBMin=.5),
             'mstable': dict(ikernel=3, ihvar=3, imhd=1, tolh=1.e-4, alphaUMin=0., alphaBMin=0.,
-                            imagforce=d.imagforce, equilibriumBeta=d.equilibrium, perturbed=d.perturbed),
+                            imagforce=d.imagforce, equilibriumBeta=d.equilibrium, perturbed=d.perturbed, ohmicEta=d.ohmicEta),
             'morstang': dict(tolh=.001),
             'mrotor': dict(imhd=1, tolh=.001, alphaBMin=1.),
             'mblast': dict(imhd=1, tolh=.001, alphaBMin=1.),
@@ -82,6 +82,8 @@ def settings(case, config):
     if config.equilibriumBeta is None:
         record['config'].pop('equilibriumBeta')
         record['config'].pop('perturbed')
+    if config.ohmicEta is None:
+        record['config'].pop('ohmicEta')
     if not config.unseeded:
         record['config'].pop('unseeded')
     if config.layerBx is None:

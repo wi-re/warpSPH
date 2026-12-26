@@ -33,6 +33,7 @@ def tensors(system):
                                         ('wave16', None), ('ot32-psi', None), ('ot16', .3),
                                         ('fast16', None), ('slow16', None), ('fast22', None),
                                         ('alfven16', None), ('seed16', None), ('seed16', 0.), ('seed16', 1.),
+                                        ('ohmic32-high', None),
                                         ('kh32', None), ('contact32', None), ('mrotor', None), ('blast32', None),
                                         ('jadvect', None), ('mshk1-2d', None)])
 def test_capture_matches_eager_and_stops_in_queued_batch(case, sigma):

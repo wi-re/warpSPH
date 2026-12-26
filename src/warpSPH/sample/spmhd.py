@@ -33,7 +33,7 @@ def translatedPosition(i: int, nx: int, dx: Real, dy: Real, xmin: Real, ymin: Re
 
 @wp.kernel(enable_backward=False)
 def _periodic(nx: int, ny: int, wave: bool, dx: Real, dy: Real, cosine: Real,
-              sine: Real, tau: Real, b0: Real, equilibrium: bool, columnShift: Real,
+              sine: Real, tau: Real, b0: Real, equilibrium: bool, columnShift: Real, forceFree: bool,
               positions: wp.array2d(dtype=Real),
               velocity: wp.array(dtype=Vec), field: wp.array(dtype=Vec)):
     i = wp.tid()
@@ -53,8 +53,12 @@ def _periodic(nx: int, ny: int, wave: bool, dx: Real, dy: Real, cosine: Real,
             angle = tau * (cosine*x + sine*y)
             b = Real(0.1)*wp.sin(angle)
             vertical = Real(0.1)*wp.cos(angle)
-            velocity[i] = Vec(-b*sine, b*cosine, vertical)
-            field[i] = Vec(cosine-b*sine, sine+b*cosine, vertical)
+            if forceFree:
+                velocity[i] = Vec()
+                field[i] = Vec(-b*sine, b*cosine, vertical)
+            else:
+                velocity[i] = Vec(-b*sine, b*cosine, vertical)
+                field[i] = Vec(cosine-b*sine, sine+b*cosine, vertical)
         positions[i, 0] = x
         positions[i, 1] = y
     else:
@@ -192,7 +196,8 @@ def _samplePeriodic(c, device):
     columnShift = .01*c.psep if c.perturbed else 0.
     wp.launch(_periodic, dim=count, device=str(device), inputs=[
         nx, ny, wave, lx/(scale*nx), ly/(scale*ny),
-        math.cos(angle), math.sin(angle), 2.*_PI, b0, equilibrium, columnShift, wp.from_torch(s.positions),
+        math.cos(angle), math.sin(angle), 2.*_PI, b0, equilibrium, columnShift, c.ohmicEta is not None,
+        wp.from_torch(s.positions),
         wp.from_torch(s.velocities, dtype=Vec), wp.from_torch(s.field, dtype=Vec)])
     return s
 

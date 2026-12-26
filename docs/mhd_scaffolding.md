@@ -554,6 +554,81 @@ transverse induction and momentum balances. A separate linear fit to
 the half-density contour in the last five dumps tests mass independently.
 
 
+## Explicit Ohmic diffusion
+
+The [force-free controls](../examples/spmhd/nd21_ohmic_setup.py) start
+from the v2.1 `mstable` Alfvén lattice. Retain the circular transverse
+field, remove the guide field and both velocity amplitudes, and keep
+the 30° direction, wavelength 1, ρ₀ = 1 and P₀ = 0.1. The configuration
+value `ohmicEta=None` leaves other decks unchanged. Zero selects the
+helix with `iresist=0`, so the original dormant `etamhd=0.8` has no
+effect. Positive values select explicit `iresist=1`. Retain the archived
+quintic kernel, smoothing length iteration, force 6, viscosity, B/ρ,
+γ = 1.66666667 and time integrator. Artificial conductivity, artificial
+resistivity and cleaning remain off. This control uses constant magnetic
+diffusivity in code units with μ = 1.
+
+The continuum equation is ∂B/∂t = η∇²B at zero velocity and ∇·B = 0.
+With θ = 2π(x cos 30° + y sin 30°) and e perpendicular to the wave
+in the plane, B = A(t)(e sin θ + ẑ cos θ) is a curl eigenfield.
+Thus J × B = 0 and heating is spatially uniform. For k = 2π,
+A = 0.1 exp(−ηk²t) and Δu = (0.1² − A²)/(2ρ₀). The
+[offline diagnostic](../examples/spmhd/ohmic_metrics.py) uses the
+[analytic reference](../scripts/_mhdReference.py) at the current
+coordinates. It reports a second heat error using measured initial
+densities to expose quadrature effects. The fitted effective diffusivity
+comes from amplitude decay. The transfer residual uses the observed
+thermal gain minus magnetic loss, including any motion.
+
+The [pair operator](../src/warpSPH/modules/spmhd/pair_rates.py) uses
+the Brookshaw Laplacian discussed in [Price (2012), §6](https://arxiv.org/pdf/1012.1885).
+For ΔB = Bᵢ − Bⱼ, separation r, and corrected radial kernel derivatives
+Fᵢ, Fⱼ evaluated with each side's h, v2.1 `ratesND_mhd.f90` lines
+2097–2117 give
+
+- dBᵢ/dt += 2η mⱼ Fᵢ ΔB / (ρⱼ r)
+- duᵢ/dt −= η mⱼ (Fᵢ + Fⱼ) |ΔB|² / (2ρᵢρⱼ r).
+
+The existing gather converts the induction rate to the evolved B/ρ
+variable. Summing both particles' thermal and magnetic rates at fixed
+density leaves η mᵢmⱼ (Fᵢ − Fⱼ)(|Bᵢ|² − |Bⱼ|²)/(ρᵢρⱼ r).
+The [pair tests](../examples/spmhd/test_ohmic_gpu.py) cover cancellation
+and unequal-gradient residuals. This release-specific choice differs
+from using two conjugate curl operators as in [Phantom](https://doi.org/10.1017/pasa.2018.25).
+There is no corresponding Spheral operator in the surveyed checkout.
+
+The release puts η/h² inside the maximum with |a|/h and then takes
+the reciprocal square root (lines 598–599 and 795). The resistive part
+therefore scales as h/√η. Keep it for the reference comparison only.
+It does not ensure the parabolic h²/η scaling. Report the maximum
+η Δt / min(h)² over actual outgoing steps and compare half Courant.
+Raw force proposals remain in the clock gate even for a nearly
+force-free state where they are many orders above the accepted step.
+
+### Reproducing the diffusion comparison
+
+Use the same FP64 environment and pinned release archives as for the
+other NDSPMHD cases. The three resolutions have 16, 32 and 64 columns.
+Off, low and high select η = 0, 0.001 and 0.003. Output is every 0.1
+through t = 2. Half runs use Courant 0.15 instead of 0.3.
+
+```bash
+ex=examples/spmhd
+out=reports/spmhd/ohmic-repeat
+reuse=()
+for c in ohmic{16,32,64}-{off,low,high} ohmic{32,64}-high-half; do
+    xvfb-run -a python -u "$ex/nd21_2d_reference.py" --case "$c" --archives "$archives" \
+        --exportRoot "$out/reference/$c" "${reuse[@]}"
+    reuse=(--reuseBuild "$out/reference/ohmic16-off")
+done
+xvfb-run -a python -u "$ex/ohmic_matrix.py" --references "$out/reference" \
+    --exportRoot "$out/cuda" --replayFailures
+```
+
+The [matrix driver](../examples/spmhd/ohmic_matrix.py) returns a
+nonzero exit status for any strict failure after writing the comparisons.
+Use `--cases` to select cases and `--scoreOnly` to rescore them.
+
 ## Magnetic pressure balance and shear layers
 
 The [layer cases](../examples/spmhd/nd21_2d_reference.py) turn on

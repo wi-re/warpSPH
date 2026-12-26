@@ -144,7 +144,7 @@ def budget(trace, dumps, deck, active):
     for step in dumps['step']:
         point = dict(time=float(t[step]), mean=float(mean[step]), peak=float(div[step].max()),
                      energyChange=float(energy[step]/energy[0]-1.))
-        if deck.wave and deck.equilibrium is None:
+        if deck.wave and deck.equilibrium is None and deck.ohmicEta is None:
             point.update(waveError({k: trace[k][step] for k in ('time', 'x', 'y', *VELOCITY, *FIELD)}))
         profiles.append(point)
     if deck in (WAVE, UNSTABLE) or deck.equilibrium is not None:
@@ -205,6 +205,7 @@ def checkConfiguration(settings, deck):
     candidate.setdefault('equilibriumBeta', None)
     candidate.setdefault('contact', False)
     candidate.setdefault('unseeded', False)
+    candidate.setdefault('ohmicEta', None)
     candidate.setdefault('layerBx', None)
     candidate.setdefault('perturbed', False)
     if settings['deck'] != deckMetadata(deck) or candidate != expected:
@@ -248,7 +249,8 @@ def compare(reference, candidate):
     physical = [k for k in (*STATE, 'alphaU', 'p', 'divB') if k in outputs]
     snapshots = compareRows(outputs, public, physical, slice(None))
     diagnostic = {}
-    if not active and (deck in (WAVE, UNSTABLE) or deck.blast or deck.layer or deck.equilibrium is not None):
+    if not active and (deck in (WAVE, UNSTABLE) or deck.blast or deck.layer
+                       or deck.equilibrium is not None or deck.ohmicEta is not None):
         diagnostic['prefix'] = trajectoryPrefix(a, b, lengths, fields)
     return dict(**diagnostic, case=case, cleanSigma=settings['cleanSigma'], gates=gates, startup=startup,
                 trajectory=trajectory, outputErrors=snapshots, warpSPH=budget(a, outputs, deck, active),

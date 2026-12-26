@@ -16,7 +16,7 @@ from ..reconstruction import rawPairVelocity
 
 from .neighbors import KernelTable, kernelValueGradient, pairGeometry
 from .pair_rates import (
-    fastWaveSpeed, negativeCleaningGradient, pairDissipation, pairSignalSpeeds,
+    fastWaveSpeed, negativeCleaningGradient, ohmicPair, pairDissipation, pairSignalSpeeds,
     phantomDissipation, phantomTensileFraction, physicalNormal, pressureAndMagneticForce, vec3,
 )
 
@@ -35,6 +35,7 @@ class RateParameters:
     alphaMin: scalar_t
     alphaU: scalar_t
     alphaB: scalar_t
+    ohmicEta: scalar_t
     decay: scalar_t
     compression: scalar_t
     thermalFloor: scalar_t
@@ -202,6 +203,11 @@ def _pairSums(
                     jumpB, normal, massJ, rhoi, approach, projectedJumpV, pressureI - pressureJ, uiMinusUj,
                     viscousSpeed, magneticSpeed, inverseDensityMean, gradMean, alpha, alphaU, alphaB,
                     resistivityEnabled)
+                if params.ohmicEta > zero:
+                    dbOhmic, duOhmic = ohmicPair(
+                        jumpB, massJ, inverseRhoI, inverseRhoJ, d, gradI, gradMean, params.ohmicEta)
+                    dissipativeInduction += dbOhmic
+                    heat += duOhmic
                 if courantSpeed > scalar_t(1.e-10):
                     inverseSignal = one / courantSpeed
                     courant = wp.min(courant, wp.min(hi * inverseSignal, hj * inverseSignal))
@@ -387,6 +393,9 @@ def _gatherRates(
                 dtForce = wp.sqrt(h / wp.sqrt(force2))
         else:
             forceOverH = safe_sqrt(force2) / h
+            if params.ohmicEta > zero:
+                # NDSPMHD's explicit resistivity augments its force clock.
+                forceOverH = wp.max(forceOverH, params.ohmicEta / (h * h))
             if forceOverH > zero:
                 dtForce = wp.sqrt(one / forceOverH)
     else:
@@ -513,6 +522,7 @@ def _parameters(config):
     params.alphaMin = config.alphaMin
     params.alphaU = config.alphaUMin
     params.alphaB = config.alphaBMin
+    params.ohmicEta = 0. if config.ohmicEta is None else config.ohmicEta
     params.decay = config.avdecayconst
     params.compression = math.log(4.) / math.log((config.gamma + 1.) / (config.gamma - 1.))
     params.thermalFloor = torch.finfo(get_torch_precision()).eps

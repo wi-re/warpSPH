@@ -15,6 +15,7 @@ from nd21_reference import (COLUMNS, EXTRA, RESISTIVITY_CONTROLS, TRACE, instrum
                             resistivityLabel, reuseBinary, run, unpack)
 from nd21_blast_setup import BLAST_PAPER, blastSetup
 from nd21_layer_setup import KH_BX, LAYER_INPUT, LAYER_SETUP, layerMetadata, layerSetup
+from nd21_ohmic_setup import OHMIC_SETUP, ohmicInputControls, ohmicMetadata, ohmicSetup
 from nd21_tensile_setup import equilibriumOptions, equilibriumSetup
 
 
@@ -35,6 +36,7 @@ class Deck:
     iavlim: int = 1
     alphaUMin: float = 1.
     unseeded: bool = False
+    ohmicEta: float | None = None
 
     @property
     def key(self):
@@ -139,6 +141,10 @@ CASES = {
     'blast64-half': Deck('mblast', 1./64, .02, .002, courant=.15),
     'jadvect': LOOP,
     'mstable': WAVE,
+    **{f'ohmic{nx}-{tag}': replace(WAVE, psep=WAVE.psep*32/nx, end=2., ohmicEta=eta)
+       for nx in (16, 32, 64) for tag, eta in (('off', 0.), ('low', .001), ('high', .003))},
+    **{f'ohmic{nx}-high-half': replace(WAVE, psep=WAVE.psep*32/nx, end=2., courant=.15, ohmicEta=.003)
+       for nx in (32, 64)},
     'munstable': UNSTABLE,
     **{f'{deck.name}-ar-{tag}': replace(deck, end=end, alphaBMin=minimum, iavlimB=switch)
        for deck, end in ((WAVE, WAVE.end), (LOOP, 1.))
@@ -184,6 +190,10 @@ def deckMetadata(deck):
         del metadata['equilibrium'], metadata['perturbed']
     if deck.alphaBMin is None:
         del metadata['alphaBMin'], metadata['iavlimB']
+    if deck.ohmicEta is None:
+        del metadata['ohmicEta']
+    else:
+        metadata.update(ohmicMetadata(deck.ohmicEta))
     if deck.layer:
         metadata.update(layerMetadata(contact=deck.contact, bx=deck.layerBx, unseeded=deck.unseeded))
     else:
@@ -206,6 +216,8 @@ def inputs(text, deck):
     values = [(key, getattr(original, attr), getattr(deck, attr)) for key, attr in controls]
     if deck.layer:
         values.append(('imhd', 0, 1))
+    if deck.ohmicEta is not None:
+        values.extend(ohmicInputControls(deck.ohmicEta))
     for key, old, new in values:
         pattern = rf'(?m)^( *{key} *= *)(\S+)'
         tokens = re.findall(pattern, text)
@@ -282,6 +294,9 @@ def build(root, archives, deck, diagnostic, *, perturb=False, randomSigns=False,
     if deck.blast:
         path = root / 'ndspmhd/src/setup_rotor2D_mhd.f90'
         path.write_text(blastSetup(path.read_text()))
+    if deck.ohmicEta is not None:
+        path = root / 'ndspmhd/src' / OHMIC_SETUP
+        path.write_text(ohmicSetup(path.read_text()))
     if deck.equilibrium is not None:
         path = root / 'ndspmhd/src/setup_alfvenwaveND.f90'
         path.write_text(equilibriumSetup(path.read_text()))
