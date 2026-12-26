@@ -52,13 +52,20 @@ class PESPHSystemUpdate:
 
 
 @dataclass
+class PESPHWallUpdate(PESPHSystemUpdate):
+    dBodyPoses: torch.Tensor = tagged(tags=('body_pose_derivative',), default=None)
+    dBodyVelocities: torch.Tensor = tagged(tags=('body_velocity_derivative',), default=None)
+
+
+@dataclass
 class PESPHSystem(CompressibleSystem):
     """Reuse position/velocity updates, selecting only the active thermal field."""
     state: PESPHState = reference_state(tags=('physics_state',))
 
     def initializeNewState(self, *args, **kwargs):
         return type(self)(state=self.state.initializeNewState(), adjacency=self.adjacency,
-                          domain=self.domain, t=self.t, sourceTerms=self.sourceTerms)
+                          domain=self.domain, t=self.t, sourceTerms=self.sourceTerms,
+                          boundaryAdjacency=self.boundaryAdjacency)
 
     def apply_quantity_update(self, update, spec, **kwargs):
         if isinstance(self.state, PressureEntropyState):
@@ -71,6 +78,8 @@ class PESPHSystem(CompressibleSystem):
         if config is None or schemeConfig is None:
             raise ValueError('PESPH finalize requires config and schemeConfig')
         self.adjacency = returnValues[-1][0]
+        if self.state.rigidBodies:
+            self.boundaryAdjacency, self.stageLoads = returnValues[-1][2:4]
         last = returnValues[-1][1]
         self.state.supports = last.supports.clone()
         for name in ('alphas', 'alpha0s', 'divergence'):

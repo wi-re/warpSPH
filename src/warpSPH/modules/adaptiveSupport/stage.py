@@ -24,12 +24,14 @@ __all__ = ['solveStageSupport']
 
 def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = False, rebuildSlack: float = 0.0,
                       computeDensity: bool = False, listBuilder=None, numberDensitySums=None,
-                      owenContinuation=None) -> None:
+                      owenContinuation=None, validateOnce: bool = True) -> None:
     """Solve for the stage's supports; sets `state.supports` / `state.densities` (and, in list mode, `system.adjacency`).
     `computeDensity=True` also returns the closing summation density (for a step that builds on it, e.g. Inutsuka's Gaussian h).
     `numberDensitySums` optionally supplies the constraint's own (n, dn/dh)
     on a list, so its solve and subsequent thermodynamic closure use the same
     discrete kernel. Other support schemes keep their existing operators.
+    A caller can request per-iteration list validation when its constraint
+    depends on candidate coverage besides the physical support.
     """
     if onGrid:
         from ..compSPH.supportGrid import ensureSupportGrid, noteOutgrown, refreshSupportGrid, supportGridScale       # (the grid belongs to the CompSPH step; not needed in list mode)
@@ -53,7 +55,7 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
         noteOutgrown(holder, info)
         state.supports, state.densities = h, rho
         return
-    if listBuilder is not None:
+    if listBuilder is not None and validateOnce:
         # Select/validate the pinned candidate after startStage's latest-list
         # handoff, before any speculative support iteration uses it.
         system.adjacency = listBuilder(state, domain=config.domain, verletScale=config.verletScale,
@@ -61,6 +63,6 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
             verbose=False, **neighborSearchOptions(config))
     rho, h, system.adjacency, *_ = evaluateOptimalSupport(
         state, config, schemeConfig, SupportScheme.Gather, system.adjacency,
-        validateOnce=True, rebuildSlack=rebuildSlack, computeDensity=computeDensity, listBuilder=listBuilder,
+        validateOnce=validateOnce, rebuildSlack=rebuildSlack, computeDensity=computeDensity, listBuilder=listBuilder,
         numberDensitySums=numberDensitySums, owenContinuation=owenContinuation)
     state.supports, state.densities = h, rho

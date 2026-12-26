@@ -3,9 +3,8 @@
 import torch
 
 from ..eos import idealGasEOS
-from ..adaptiveSupport import solveStageSupport
-from .operators import computePressureSums, computeNumberDensityConstraint
-from .stage import refreshPESPHState
+from .operators import computePressureSums
+from .stage import preparePESPHSupport, refreshPESPHStage
 from .thermodynamics import requirePositive
 from .chunked import checkPESPHChunks, pesphInputs
 from warpSPHCore.radiusSearch import ChunkedAdjacency
@@ -42,9 +41,11 @@ def initializePESPHState(system, config, schemeConfig):
     # solveStageSupport when it changes; keep their policy and communication.
     if not isinstance(system.adjacency, ChunkedAdjacency):
         system.adjacency = None
-    solveStageSupport(system, state, config, schemeConfig,
-                      numberDensitySums=computeNumberDensityConstraint)
+    continuation = preparePESPHSupport(system, config, schemeConfig)
     sums = computePressureSums(state, config, state.masses, system.adjacency)
+    if continuation is not None:
+        from .reflected import completeReflectedPressureSums
+        completeReflectedPressureSums(state, config, system.adjacency, continuation, sums, weights=None)
     rhoVolume = state.masses*sums.numberDensity
     A, u, _, _ = idealGasEOS(A=None, u=None, P=state.pressures,
                              rho=rhoVolume, gamma=schemeConfig.gamma)
@@ -57,4 +58,5 @@ def initializePESPHState(system, config, schemeConfig):
         if getattr(state, name) is None:
             setattr(state, name, torch.zeros_like(state.masses) if name == 'divergence'
                     else torch.ones_like(state.masses))
-    return refreshPESPHState(system, config, schemeConfig, solveSupport=False)
+    pressure, _ = refreshPESPHStage(system, config, schemeConfig, solveSupport=False, continuation=continuation)
+    return pressure
