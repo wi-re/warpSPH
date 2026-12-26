@@ -26,6 +26,28 @@ expose the options required by those implementations. A universal parameter
 set is optional. Designing a new scheme or tuning defaults across cases is
 outside this implementation task.
 
+## Conservative stress on the sheet, 26 December 2026
+
+The [stress comparison](reports/spmhd/sheet-stress/README.md) adds
+four force-2 trajectories and a 32-column force-6 baseline. Each
+[paired input](docs/mhd_scaffolding.md#comparing-conservative-stress-on-the-sheet)
+changes only the force flag. All five passed every gate and all 45
+public dump pairs matched. Both codes kept peak impulse below 8.33e−16
+with force 2. No force-2 snapshot showed a neighbour closer than half
+a spacing. With artificial resistivity on, both forces retained about
+40.5% of the initial unsigned flux at 64 columns, but force 2 increased
+the magnitude of the final relative energy error from 0.0129% to 0.0652%.
+The [offset work](reports/spmhd/sheet-stress/formulation.md) accounts
+for 92.2% of the latter. Retain both reference options. Neither the
+energy result nor the [paired diagnostics](reports/spmhd/sheet-stress/tables.md)
+justify changing defaults.
+
+The [combined comparison](reports/spmhd/paired50/README.md) covers 50
+independent CUDA and NDSPMHD pairs across the interface, diffusion,
+sheet and stress matrices. The seven strict misses remain recorded.
+Timing repeats exactly reproduced the original seven CUDA interface
+histories. The original unseeded timing gap did not recur.
+
 ## Double current sheet, 26 December 2026
 
 The [matched sheet](reports/spmhd/sheet/README.md) uses
@@ -52,9 +74,7 @@ and momentum test. Neither setting establishes a reconnection rate.
 
 Use the [corrected-state budgets](reports/spmhd/sheet/reference_budget.md)
 and [upstream divergence scale](reports/spmhd/sheet/divergence.md) near
-a reversal. A subsequent force comparison should use the reference's
-conservative stress option as a separate control and check pairing,
-positivity, impulse and flux together.
+a reversal. The [conservative stress comparison](#conservative-stress-on-the-sheet-26-december-2026) checks the momentum and energy tradeoff.
 
 ## Ohmic diffusion, 26 December 2026
 
@@ -334,7 +354,7 @@ labelled. An analytic check alone cannot qualify a match to an executable.
 | Pressure-balanced magnetic discontinuity | [Seven matches](#magnetic-interfaces-and-shear-26-december-2026). Conductivity reduces pressure errors while broadening the density jump. |
 | Magnetized Kelvin–Helmholtz instability | [Fourteen strict matches in fifteen comparisons](#magnetic-interfaces-and-shear-26-december-2026). The original spacing passes isolated replay. Growth is resolution sensitive. |
 | Ohmic resistivity and magnetic diffusion | [Eight positive-η matches](#ohmic-diffusion-26-december-2026) and three zero controls with unused clock failures. |
-| Current sheet and reconnection | [Nine of twelve strict matches](#double-current-sheet-26-december-2026) with a force-6 momentum audit. Four CT comparisons show resolution-sensitive numerical reconnection. |
+| Current sheet and reconnection | [Nine of twelve strict matches](#double-current-sheet-26-december-2026) with a force-6 momentum audit. Four CT comparisons show resolution-sensitive numerical reconnection. [Five stress controls](#conservative-stress-on-the-sheet-26-december-2026) passed all gates. |
 
 ### Longer-term applications and non-ideal physics
 

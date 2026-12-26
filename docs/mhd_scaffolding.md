@@ -656,6 +656,45 @@ The [matrix driver](../examples/spmhd/sheet_matrix.py) accepts
 `--analysis-nx` to change only the common potential reconstruction.
 Retain the original comparisons before rescoring with another mesh.
 
+### Comparing conservative stress on the sheet
+
+The stress controls use two existing NDSPMHD formulations without
+altering the density, induction or internal energy equations. Compare
+`imagforce=6` with `imagforce=2`. Force 6 applies the field-aligned
+source correction described under [tensile instability](#tensile-instability-and-uniform-field-controls).
+Force 2 follows the uniform stress subtraction of
+[Phillips & Monaghan (1985), §3](https://adsabs.harvard.edu/pdf/1985MNRAS.216..883P#page=6)
+and [Price (2012), §8.1, Eq. 127](https://arxiv.org/pdf/1012.1885#page=32)
+with the scalar specialization in v2.1 `ratesND_mhd.f90`.
+
+For this zero-background-field setup the existing
+[device reduction](../src/warpSPH/modules/spmhd/rates.py) finds
+c = max(0, maxᵢ (|Bᵢ|²/2 − Pᵢ)) at each rate evaluation. Both sides
+of the [pair force](../src/warpSPH/modules/spmhd/pair_rates.py) use
+the same shifted stress B ⊗ B − (P + |B|²/2 + c) I. Momentum cancels
+pairwise. At startup c ≈ 0.4. The thermal equation uses the original
+pressure, so the discrete offset contributes power c dV/dt to the
+physical energy, where V = Σᵢ mᵢ/ρᵢ. Evaluate c and the volume rate
+on the same predictor state as the acceleration. The offset varies
+with time, so c times the net volume change is generally insufficient.
+
+Use the same `ex`, `archives` and grid directories as in the sheet
+commands. The `--stress` group adds five runs. Three force-6 partners
+are already in the ordinary matrix. Each `-f2` deck changes only
+`imagforce` relative to its named partner.
+
+```bash
+stress=reports/spmhd/sheet-stress-repeat
+cases=(sheet32-long-noar sheet64-long-f2 sheet64-long-noar-f2
+       sheet64-long-noar-half-f2 sheet32-long-noar-f2)
+for c in "${cases[@]}"; do
+    xvfb-run -a python -u "$ex/nd21_2d_reference.py" --case "$c" --archives "$archives" \
+        --reuseBuild "$out/reference/sheet32" --exportRoot "$stress/reference/$c"
+done
+xvfb-run -a python -u "$ex/sheet_matrix.py" --stress --references "$stress/reference" \
+    --exportRoot "$stress/cuda" --athena "$out/grid/128" "$out/grid/256" --replayFailures
+```
+
 ## Explicit Ohmic diffusion
 
 The [force-free controls](../examples/spmhd/nd21_ohmic_setup.py) start

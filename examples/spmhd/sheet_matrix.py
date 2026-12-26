@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from nd21_2d_reference import CASES
+from nd21_2d_reference import CASES, SHEET_STRESS_CASES
 from nd21_2d_scores import FIELDS, gridError, snapshot
 from nd21_matrix import matrixParser, runMatrix
 from sheet_metrics import BOX, FACE, PRIMITIVES, sheetGridMetrics, sheetMetrics, unitSquare
@@ -78,10 +78,21 @@ def score(case, reference, candidate, args):
     return report
 
 
-if __name__ == '__main__':
+def parseArgs(argv=None):
     parser = matrixParser(__doc__, SHEETS)
+    parser.set_defaults(cases=None)
+    parser.add_argument('--stress', action='store_true', help='Run the five conservative-stress comparison cases')
     parser.add_argument('--athena', type=Path, nargs='+', default=[],
                         help='Folders with sheet64 and sheet64-long CT captures for each grid resolution')
     parser.add_argument('--analysis-nx', dest='analysisNx', type=int, default=32,
                         help='Common periodic mesh for the flux-function diagnostic')
-    runMatrix(parser.parse_args(), score)
+    args = parser.parse_args(argv)
+    if args.stress and args.cases:
+        parser.error('Select either --stress or --cases')
+    if args.cases is None:
+        args.cases = SHEET_STRESS_CASES if args.stress else tuple(k for k in SHEETS if k not in SHEET_STRESS_CASES)
+    return args
+
+
+if __name__ == '__main__':
+    runMatrix(parseArgs(), score)

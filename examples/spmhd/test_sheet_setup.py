@@ -6,7 +6,7 @@ import tarfile
 import numpy as np
 import pytest
 
-from nd21_2d_reference import CASES, ROTOR, deckMetadata, inputs
+from nd21_2d_reference import CASES, ROTOR, SHEET_STRESS_CASES, deckMetadata, inputs
 from nd21_sheet_setup import SHEET_PAPER, SHEET_SETUP, sheetSetup
 
 
@@ -34,6 +34,7 @@ def tokens(text):
     ('sheet128', 128, .5, .1, {}),
     ('sheet256', 256, .5, .1, {}),
     ('sheet128-long', 128, 4., .5, {}),
+    ('sheet32-long-noar', 32, 4., .5, {'alphaBmin': '0.0'}),
     ('sheet64-long-noar', 64, 4., .5, {'alphaBmin': '0.0'}),
     ('sheet64-long-noar-half', 64, 4., .5, {'alphaBmin': '0.0', 'C_cour': '0.15'}),
     ('sheet128-long-noar', 128, 4., .5, {'alphaBmin': '0.0'}),
@@ -62,6 +63,19 @@ def test_sheet_input_keeps_rotor_numerical_controls(releaseRotor, case, nx, end,
     assert record['alphaUMin'] == float(changed['alphaumin'])
     assert record['iavlim'] == int(changed['iavlim'])
     assert record['iresist'] == int(changed['iresist']) == 0
+
+
+@pytest.mark.parametrize('case', SHEET_STRESS_CASES[1:])
+def test_conservative_sheet_changes_only_the_force_input(releaseRotor, case):
+    _, original = releaseRotor
+    baseline = CASES[case.removesuffix('-f2')]
+    deck = CASES[case]
+    assert baseline.imagforce == 6 and deck.imagforce == 2
+    baselineText = inputs(original, baseline)
+    changed, count = re.subn(r'(?m)^( *imagforce *= *)6(?=\s)', r'\g<1>2', baselineText)
+    assert count == 1
+    assert inputs(original, deck) == changed
+    assert deckMetadata(deck) == dict(deckMetadata(baseline), imagforce=2)
 
 
 def test_sheet_setup_retains_release_license_and_restart_hook(releaseRotor):

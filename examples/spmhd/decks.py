@@ -42,7 +42,8 @@ def configuration(case, cleanSigma=None):
             'mstable': dict(ikernel=3, ihvar=3, imhd=1, tolh=1.e-4, alphaUMin=0., alphaBMin=0.,
                             imagforce=d.imagforce, equilibriumBeta=d.equilibrium, perturbed=d.perturbed, ohmicEta=d.ohmicEta),
             'morstang': dict(tolh=.001),
-            **{key: dict(imhd=1, tolh=.001, alphaBMin=1.) for key in ('mrotor', 'mblast', 'msheet')},
+            **{key: dict(imhd=1, tolh=.001, alphaBMin=1.) for key in ('mrotor', 'mblast')},
+            'msheet': dict(imhd=1, tolh=.001, imagforce=d.imagforce),
             'jadvect': dict(tolh=.001, imagforce=2, iavlimu=1, alphaUMin=0., alphaBMin=0.),
         }
         if d.layer:

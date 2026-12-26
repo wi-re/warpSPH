@@ -74,6 +74,8 @@ class Frames:
         case = f'Ohmic η={deck.ohmicEta:g}' if self.ohmic else deck.name
         if self.sheet:
             case = 'Sheet' if deck.alphaBMin else 'Sheet, no AR'
+            if deck.imagforce == 2:
+                case += ' F2'
         if self.equilibrium:
             lattice = 'perturbed' if deck.perturbed else 'ordered'
             case = f'force {deck.imagforce}   /   beta {deck.equilibrium:g}   /   {lattice}'

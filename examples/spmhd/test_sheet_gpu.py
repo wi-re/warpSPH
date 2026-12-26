@@ -7,7 +7,8 @@ import pytest
 import torch
 import warp as wp
 
-from decks import configuration
+from decks import configuration, settings
+from nd21_2d_reference import CASES, SHEET_STRESS_CASES
 from run_cuda import build
 from warpSPH.modules.eos.idealGas import idealGasPressure
 from warpSPH.sample.spmhd_sheet import sampleSheet
@@ -32,12 +33,21 @@ def test_current_sheet_decks_use_rotor_controls():
     nominal = configuration('sheet64')
     assert configuration('sheet64-half') == replace(nominal, courantFactor=.15)
     assert configuration('sheet64-noar') == replace(nominal, alphaBMin=0.)
-    for nx in (64, 128):
+    for nx in (32, 64, 128):
         assert configuration(f'sheet{nx}-long-noar') == replace(configuration(f'sheet{nx}-long'), alphaBMin=0.)
     assert configuration('sheet64-long-noar-half') == replace(configuration('sheet64-long-noar'), courantFactor=.15)
     for nx in (32, 64, 128):
         assert configuration(f'sheet{nx}-long') == replace(
             configuration(f'sheet{nx}'), endTime=4., outputInterval=.5)
+
+
+@pytest.mark.parametrize('case', SHEET_STRESS_CASES[1:])
+def test_conservative_sheet_configuration_matches_reference_force(case):
+    baseline = configuration(case.removesuffix('-f2'))
+    config = configuration(case)
+    assert config == replace(baseline, imagforce=2)
+    recorded = settings(case, config)
+    assert recorded['deck']['imagforce'] == recorded['config']['imagforce'] == CASES[case].imagforce
 
 
 @pytest.mark.parametrize('device', ['cpu', pytest.param('cuda', marks=CUDA)])

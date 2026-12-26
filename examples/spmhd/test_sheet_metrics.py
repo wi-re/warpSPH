@@ -23,6 +23,21 @@ def test_sheet_divergence_separates_a_field_null_from_the_upstream_maximum():
                                         upstreamPeak=.02, upstreamFinalMean=.01005))
 
 
+def test_sheet_matrices_do_not_mix_nominal_and_stress_controls():
+    from nd21_2d_reference import SHEET_STRESS_CASES
+    from sheet_matrix import SHEETS, parseArgs
+
+    required = ['--references', 'ref', '--exportRoot', 'cuda']
+    original = parseArgs(required).cases
+    stress = parseArgs([*required, '--stress']).cases
+    assert len(original) == 12 and len(stress) == 5
+    assert stress == SHEET_STRESS_CASES
+    assert set(original).isdisjoint(stress) and set(original).union(stress) == set(SHEETS)
+    assert parseArgs([*required, '--cases', 'sheet64-long-f2']).cases == ['sheet64-long-f2']
+    with pytest.raises(SystemExit):
+        parseArgs([*required, '--stress', '--cases', 'sheet64'])
+
+
 def _primitive(x, y, bx, by):
     return dict(x=x, y=y, rho=np.ones_like(x), p=np.full_like(x, .1),
                 u=np.full_like(x, .1/(DECK.gamma-1.)), vx=.1*np.sin(np.pi*y), vy=np.zeros_like(x),

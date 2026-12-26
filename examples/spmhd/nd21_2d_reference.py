@@ -38,6 +38,7 @@ class Deck:
     alphaUMin: float = 1.
     unseeded: bool = False
     ohmicEta: float | None = None
+    sheetForce: int | None = None
 
     @property
     def key(self):
@@ -73,6 +74,8 @@ class Deck:
 
     @property
     def imagforce(self):
+        if self.sheetForce is not None:
+            return self.sheetForce
         return {'mshk1': 2, 'mstable': 6, 'munstable': 3,
                 'morstang': 6, 'mrotor': 6, 'mblast': 6, 'msheet': 6, 'jadvect': 2, 'kh': 2}[self.name]
 
@@ -183,6 +186,15 @@ CASES = {
     'ot32-half': Deck('morstang', 1./32, .5, .01, .15),
     'ot64-early': Deck('morstang', 1./64, .1, .01),
 }
+
+SHEET_STRESS_CASES = (
+    'sheet32-long-noar',
+    'sheet64-long-f2', 'sheet64-long-noar-f2', 'sheet64-long-noar-half-f2', 'sheet32-long-noar-f2',
+)
+CASES['sheet32-long-noar'] = replace(CASES['sheet32-long'], alphaBMin=0.)
+CASES.update({case: replace(CASES[case.removesuffix('-f2')], sheetForce=2)
+              for case in SHEET_STRESS_CASES[1:]})
+
 for switch in (2, 3):
     for base in ('mstable', 'jadvect'):
         name = f'{base}-ar-s{switch}'
@@ -199,6 +211,9 @@ GAMMA = 1.66666667
 
 def deckMetadata(deck):
     metadata = asdict(deck)
+    del metadata['sheetForce']
+    if deck.sheetForce is not None:
+        metadata['imagforce'] = deck.imagforce
     if not deck.unseeded:
         del metadata['unseeded']
     if deck.equilibrium is None:
