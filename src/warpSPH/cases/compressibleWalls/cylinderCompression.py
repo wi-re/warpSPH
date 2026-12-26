@@ -17,6 +17,7 @@ import math
 import torch
 
 from ...caseUtils.compressible.materialValidation import hostScalars
+from ...modules import idealGasEOS
 from ...runner import Case, Parameter, RunContext, caseMain, registerCase
 from ..common.plotting import Field, particlePlot
 from ..compressible.common import (
@@ -85,7 +86,9 @@ def diagnostics(ctx: RunContext, state) -> dict[str, float]:
     initial_total, initial_kinetic, initial_momentum = ctx.scratch.setdefault(
         'compressionBudgets', (energies['totalEnergy'], energies['kineticEnergy'], momentum))
     gamma = ctx.param('gamma')
-    entropy = (gamma - 1) * s.internalEnergies[gas] * s.densities[gas] ** (1 - gamma)
+    # The pressure buffer can still describe the preceding RHS stage.
+    entropy, _, gas_pressure, _ = idealGasEOS(
+        A=None, u=s.internalEnergies[gas], P=None, rho=s.densities[gas], gamma=gamma)
     entropy0 = ctx.param('p0') / ctx.param('rho0') ** gamma
     out = dict(
         energies,
@@ -95,7 +98,7 @@ def diagnostics(ctx: RunContext, state) -> dict[str, float]:
         energyWorkError=energies['totalEnergy'] - initial_total - work,
         kineticEnergyChange=energies['kineticEnergy'] - initial_kinetic,
         densityRmsError=(s.densities[gas] - rho).square().mean().sqrt(),
-        pressureRmsError=(s.pressures[gas] - pressure).square().mean().sqrt(),
+        pressureRmsError=(gas_pressure - pressure).square().mean().sqrt(),
         velocityRmsError=(velocity - expected_velocity).square().mean().sqrt(),
         meanEntropyChange=(mass * (entropy - entropy0)).sum() / mass.sum(),
         pistonGap=(x - left).min(),
