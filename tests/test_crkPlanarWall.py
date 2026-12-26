@@ -282,7 +282,7 @@ def test_reflected_bow_midpoint_impulse_work_and_motion(runtime, overlap):
         ctx.config.dt = bowShockCase.timestep(ctx, system)
 
 
-@pytest.mark.parametrize('scheme', ['CompSPH', 'Monaghan', 'PESPH', 'GSPH'])
+@pytest.mark.parametrize('scheme', ['CompSPH', 'Monaghan', 'PESPH', 'GSPH', 'MFM', 'MFV'])
 def test_reflected_disc_receives_the_gas_impulse_and_supplies_work(runtime, scheme):
     """A moving circular wall loads resting gas while all four outer walls stay fixed."""
     ctx, system = _planar(runtime, bowShockCase, 'reflected', scheme=scheme)
@@ -306,6 +306,28 @@ def test_reflected_disc_receives_the_gas_impulse_and_supplies_work(runtime, sche
     radius = ctx.param('radius')
     assert -reaction[1, 0] > ctx.param('p0') * radius
     assert abs(reaction[1, 2]) <= 128 * eps * radius * reaction[1, :2].norm()
+    if scheme in ('MFM', 'MFV'):
+        # The conserved gas carries the changing MFV cell masses. Sum each
+        # stage's body loads independently, including the stationary box.
+        weights = (0.5, 0.5) if scheme == 'MFM' else (1.0,)
+        force = torch.zeros_like(reaction)
+        force_scale = 0.0
+        for weight, stage in zip(weights, step.stages, strict=True):
+            _, _, geometry, measured = stage.aux
+            assert not geometry.status.any()
+            force += weight * measured.bodies[:, BodyLoadChannel.pressure].double()
+            force_scale += weight * sum(load[:, :2].double().norm(dim=1).sum()
+                                        for load in measured.elements[BodyLoadChannel.pressure].values())
+        accepted = step.state.stageLoads.bodies[:, BodyLoadChannel.pressure].double()
+        torch.testing.assert_close(accepted, force, atol=8*eps*force_scale.item(), rtol=0)
+        change = (gas.Q.double() - before.Q.double()).sum(0)
+        assert abs(change[0]) <= 4*eps*before.Q[:, 0].double().sum()
+        assert change[1] > dt * ctx.param('p0') * radius
+        assert (change[1:3] + dt*force[:, :2].sum(0)).norm() <= 512*eps*dt*force_scale
+        work = -dt * speed * force[1, 0]
+        assert work > 32*eps*before.Q[:, -1].double().sum()
+        assert abs(change[-1] - work) <= 4*eps*before.Q[:, -1].double().sum()
+        return
     mass = gas.masses.double()
     delta = gas.velocities.double() - before.velocities.double()
     impulse = (mass[:, None] * delta).sum(0)
