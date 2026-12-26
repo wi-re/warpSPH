@@ -22,6 +22,7 @@ import torch
 from ...configurations.meshless import MeshlessConfig
 from ...configurations.simulationConfig import SimulationConfig
 from ...systems.meshless import MeshlessSystem
+from ...rigidBody.elements import hasElementBodies
 from warpSPHCore.mfm import MeshlessWarp
 from ..meshless.primitives import primitives, particleGamma
 from ..meshless.geometry import stashGeometry, takeGeometry, cachedAdjacency, geometry_backend
@@ -52,7 +53,7 @@ def computeTimestep(
         g = reservoir.build(state, config, compParams, system.t)
         dts = reservoir.timestep(state, g, compParams)
     else:
-        if state.rigidBodies:
+        if hasElementBodies(state):
             from ..meshless.geometry import buildStageGeometry
             g, continuation = buildStageGeometry(system, config, compParams)
         else:
