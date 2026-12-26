@@ -13,7 +13,6 @@ from __future__ import annotations
 import torch
 
 from ...caseUtils.compressible.materialValidation import hostScalars
-from ...enumTypes import CompressibleSPHScheme
 from ...runner import Case, Parameter, RunContext, caseMain, registerCase
 from ..common.parameters import RIEMANN_STATE_PARAMETERS
 from ..compressible.common import (
@@ -24,7 +23,7 @@ from ..compressible.common import (
     paramExtraData,
 )
 from ..compressible.sod import states
-from .common import WALL_PARAMS, buildWalledBox, circleSDF, fluidEnergies, walledDomainBounds
+from .common import configureReflected, REFLECTED_SCHEMES, WALL_PARAMS, buildWalledBox, circleSDF, fluidEnergies, walledDomainBounds
 from .shockCylinder import setupPlot, updatePlot
 
 __all__ = ['sodCylinderCase']
@@ -44,9 +43,7 @@ def configureScheme(ctx: RunContext) -> None:
     if representation not in ('sampled', 'reflected'):
         raise ValueError("wallRepresentation must be 'sampled' or 'reflected'")
     if representation == 'reflected':
-        if ctx.scheme is not CompressibleSPHScheme.CRKSPH:
-            raise NotImplementedError('Reflected Sod-cylinder walls require CRKSPH')
-        ctx.schemeConfig.crkReflectGas = True
+        configureReflected(ctx)
 
 
 def buildSystem(ctx: RunContext):
@@ -136,7 +133,7 @@ sodCylinderCase = registerCase(Case(
         'dim': Parameter('integer', 'The shock and cylinder use a planar domain.', choices=(2,)),
         'periodic': Parameter('boolean', 'The channel has solid end and side walls.', choices=(False,)),
     },
-    supportedSchemes=('CRKSPH',),
+    supportedSchemes=REFLECTED_SCHEMES,
 ))
 
 

@@ -20,6 +20,16 @@ from warpSPHCore import SupportScheme
 __all__ = ['WALL_PARAMS', 'buildWalledSystem', 'fluidEdges', 'nearWallRows', 'fluidEnergies',
            'boxSDF', 'circleSDF', 'walledDomainBounds', 'buildWalledBox']
 
+REFLECTED_SCHEMES = ('CRKSPH', 'CompSPH', 'Monaghan', 'PESPH', 'GSPH')
+
+
+def configureReflected(ctx):
+    if ctx.scheme.name not in REFLECTED_SCHEMES:
+        raise NotImplementedError(f'Reflected gas walls are not implemented for {ctx.scheme.name}')
+    if ctx.scheme.name == 'CRKSPH':
+        ctx.schemeConfig.crkReflectGas = True
+
+
 #: `wallLatticeSupport`: 'auto' (the scheme's default), 'on' or 'off'; `wallSlip`:
 #: 'freeSlip' or 'noSlip'; `wallRiemannState`: the star state on approach/recession
 #: (else the plain Shepard state) -- see `CompressibleSPHConfig` and modules/compressibleWall
@@ -39,6 +49,8 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
     (left, right) leaves that many lattice cells empty outside each wall, room
     for a wall that moves outwards (a withdrawing piston)."""
     config, schemeConfig = ctx.config, ctx.schemeConfig
+    if ctx.scheme.name == 'PESPH' and ctx.param('wallRepresentation', 'sampled') != 'reflected':
+        raise NotImplementedError('PESPH wall cases require --wallRepresentation reflected')
     nx, nw = ctx.spec.nx, ctx.param('wallLayers')
     dx = ctx.spec.L / nx
 
@@ -48,12 +60,10 @@ def buildWalledSystem(ctx: RunContext, stateAt: Callable[[torch.Tensor], Tuple[t
         raise ValueError("wallRepresentation must be 'sampled', 'intervals' or 'reflected'")
     intervals = representation in ('intervals', 'reflected')
     if intervals:
-        from ...enumTypes import CompressibleSPHScheme
-        if ctx.scheme is not CompressibleSPHScheme.CRKSPH:
-            raise NotImplementedError('Interval walls require 1D CRKSPH')
-        if wallVelocity != (0.0, 0.0) and representation != 'reflected':
-            raise NotImplementedError('Translating intervals require the reflected gas prescription')
-        schemeConfig.crkReflectGas = representation == 'reflected'
+        if representation == 'reflected':
+            configureReflected(ctx)
+        elif ctx.scheme.name != 'CRKSPH' or wallVelocity != (0.0, 0.0):
+            raise NotImplementedError('Continuous interval walls require stationary 1D CRKSPH')
         if nw < 1 or 2 * nw >= x.numel():
             raise ValueError('A walled interval needs two solid layers and a nonempty gas region')
         # Cell boundaries on the same device lattice as the gas rows.
@@ -181,6 +191,8 @@ def buildWalledBox(ctx: RunContext, lo, hi, stateAt, solidSDF=None, wallVelocity
     their depth), on a lattice reaching `extendHi`; their normals come from
     the body alone (`-grad solidSDF`), since the box's walls are not theirs."""
     config, schemeConfig = ctx.config, ctx.schemeConfig
+    if ctx.scheme.name == 'PESPH' and ctx.param('wallRepresentation', 'sampled') != 'reflected':
+        raise NotImplementedError('PESPH wall cases require --wallRepresentation reflected')
     dim, nw = len(lo), ctx.param('wallLayers')
     dx = (hi[0] - lo[0]) / ctx.spec.nx
     axes = []

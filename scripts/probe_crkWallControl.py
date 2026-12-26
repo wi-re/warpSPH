@@ -1,7 +1,8 @@
-"""Run registered CRK gas-wall controls with VisPy output.
+"""Run registered compressible gas-wall controls with VisPy output.
 
 Use the normal warpSPHRun flags, including --plot --video --plotBackend vispy.
 The 1D controls keep the VisPy strip and store interval loads in trajectories.
+sodCylinder records its stock diagnostics at every accepted time in accepted.csv.
 The 2D sedovWalls and bowShock probes take --exportRoot and write contact.csv there, with
 initial and accepted-step gas clearance and conservation diagnostics. Load
 columns report the latest RHS reaction, with wallSum the sum of the polygon
@@ -60,6 +61,21 @@ def _launch_planar(case, args):
     options, _ = parser.parse_known_args(args)
     output = options.exportRoot
     output.mkdir(parents=True, exist_ok=True)
+    if case.name == 'sodCylinder':
+        with (output / 'accepted.csv').open('w', newline='') as stream:
+            records = None
+
+            def record(ctx, system):
+                nonlocal records
+                data = case.diagnostics(ctx, system)
+                if records is None:
+                    records = csv.DictWriter(stream, fieldnames=['t', *data])
+                    records.writeheader()
+                records.writerow(dict(t=ctx.readTime(system), **data))
+                return data
+
+            return runWithViewer(replace(case, diagnostics=record), lambda bound: caseMain(bound, args),
+                                 output, name=f'Gas {output.name}')
     fields = 't gap n row uid vn h rho p u energy px py minU maxRho wallSum Fx Fy'.split()
     if case.name == 'sedovWalls':
         fields.extend(('predictorGap', 'predictorN', 'predictorUID'))
@@ -139,11 +155,11 @@ def _launch_planar(case, args):
             return data
 
         watched = replace(case, diagnostics=observed)
-        return runWithViewer(watched, lambda bound: caseMain(bound, args), output, name=f'CRK {output.name}')
+        return runWithViewer(watched, lambda bound: caseMain(bound, args), output, name=f'Gas {output.name}')
 
 
 def launch(case, args):
-    if case.name in ('sedovWalls', 'bowShock'):
+    if case.name in ('sedovWalls', 'bowShock', 'sodCylinder'):
         return _launch_planar(case, args)
 
     from warpSPH.cases.common.plotting import Field, particlePlot
@@ -180,8 +196,9 @@ def launch(case, args):
         data = case.trajectoryData(ctx, system) if case.trajectoryData else {}
         if getattr(system, "stageLoads", None) is not None:
             data = dict(data, lastStageReaction=system.stageLoads.bodies[:, BodyLoadChannel.pressure, 0],
-                        meanWallAcceleration=system.pairWork.wallAcceleration[:, 0],
                         gasMass=system.state.masses)
+            if getattr(system, 'pairWork', None) is not None and system.pairWork.wallAcceleration is not None:
+                data['meanWallAcceleration'] = system.pairWork.wallAcceleration[:, 0]
             if has_piston:
                 import torch
                 import warp as wp

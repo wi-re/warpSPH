@@ -28,7 +28,7 @@ from ..compressible.common import (
     paramExtraData,
 )
 from ..compressible.twoGasSod import plotView
-from .common import WALL_PARAMS, buildWalledSystem, fluidEnergies
+from .common import REFLECTED_SCHEMES, WALL_PARAMS, buildWalledSystem, fluidEnergies
 
 
 def _endpoints(ctx: RunContext, t: float) -> tuple[float, float]:
@@ -86,9 +86,13 @@ def diagnostics(ctx: RunContext, state) -> dict[str, float]:
     initial_total, initial_kinetic, initial_momentum = ctx.scratch.setdefault(
         'compressionBudgets', (energies['totalEnergy'], energies['kineticEnergy'], momentum))
     gamma = ctx.param('gamma')
-    # The pressure buffer can still describe the preceding RHS stage.
-    entropy, _, gas_pressure, _ = idealGasEOS(
-        A=None, u=s.internalEnergies[gas], P=None, rho=s.densities[gas], gamma=gamma)
+    if ctx.scheme.name == 'PESPH':
+        # PESPH refreshes its pressure-volume state at the accepted position.
+        gas_pressure, entropy = s.pressures[gas], s.entropies[gas]
+    else:
+        # The pressure buffer can still describe the preceding RHS stage.
+        entropy, _, gas_pressure, _ = idealGasEOS(
+            A=None, u=s.internalEnergies[gas], P=None, rho=s.densities[gas], gamma=gamma)
     entropy0 = ctx.param('p0') / ctx.param('rho0') ** gamma
     out = dict(
         energies,
@@ -167,7 +171,7 @@ cylinderCompressionCase = registerCase(Case(
         'dim': Parameter('integer', 'Axial compression uses a line domain.', choices=(1,)),
         'periodic': Parameter('boolean', 'The chamber has two ends.', choices=(False,)),
     },
-    supportedSchemes=('CRKSPH',),
+    supportedSchemes=REFLECTED_SCHEMES,
 ))
 
 

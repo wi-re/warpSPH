@@ -24,12 +24,11 @@ from typing import Dict
 
 import torch
 
-from ...enumTypes import CompressibleSPHScheme
 from ...runner import Case, Parameter, RunContext, caseMain, registerCase
 from ..compressible.common import (COMPRESSIBLE_DEFAULTS, COMPRESSIBLE_PARAMS,
                            compressibleDiagnostics, compressibleTimestep,
                            configureCompressible, paramExtraData)
-from .common import WALL_PARAMS, buildWalledBox, circleSDF, walledDomainBounds
+from .common import configureReflected, WALL_PARAMS, buildWalledBox, circleSDF, walledDomainBounds
 from ..common.plotting import Field, particlePlot
 
 __all__ = ['bowShockCase', 'bowShockStates']
@@ -61,13 +60,11 @@ def configureScheme(ctx: RunContext) -> None:
     if representation not in ('sampled', 'reflected'):
         raise ValueError("wallRepresentation must be 'sampled' or 'reflected'")
     if representation == 'reflected':
-        if ctx.scheme is not CompressibleSPHScheme.CRKSPH:
-            raise NotImplementedError('Reflected bow-shock walls require CRKSPH')
         lo, hi = _box(ctx)
         start, radius = (ctx.param('startX'), ctx.param('startY')), ctx.param('radius')
         if not (radius > 0 and all(a + radius < c < b - radius for a, c, b in zip(lo, start, hi))):
             raise ValueError('The disc needs a positive radius and must start strictly inside the box')
-        ctx.schemeConfig.crkReflectGas = True
+        configureReflected(ctx)
 
 
 def buildSystem(ctx: RunContext):

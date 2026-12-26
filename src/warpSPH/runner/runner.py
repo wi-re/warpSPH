@@ -485,6 +485,11 @@ def _run(case: Case, spec: CaseSpec, startedAt: float, onVelocityAlarm=None) -> 
                 primary.add_note(f'Trajectory cleanup: {type(secondary).__name__}: {secondary}')
 
 
+_COMPRESSIBLE_ELEMENT_SCHEMES = (CompressibleSPHScheme.CRKSPH, CompressibleSPHScheme.CompSPH,
+                                 CompressibleSPHScheme.Monaghan, CompressibleSPHScheme.PESPH,
+                                 CompressibleSPHScheme.GSPH)
+
+
 def _requireElementBodies(ctx, system):
     """Reject non-particle bodies a scheme cannot evaluate, before its setup uses them.
 
@@ -494,9 +499,10 @@ def _requireElementBodies(ctx, system):
     bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
         return
-    if ctx.scheme is CompressibleSPHScheme.CRKSPH:
-        if _runtime_backend != 'warp':
-            raise NotImplementedError('Analytic CRK walls require Warp')
+    if ctx.scheme in _COMPRESSIBLE_ELEMENT_SCHEMES:
+        from warpSPHCore.radiusSearch import ChunkedAdjacency
+        if _runtime_backend != 'warp' or isinstance(system.adjacency, ChunkedAdjacency):
+            raise NotImplementedError('Reflected gas walls require unchunked Warp adjacency')
         from ..modules.compressibleWall.crkIncident import requireCRKWalls
         requireCRKWalls(system.state, ctx.config, ctx.schemeConfig)
         return
@@ -515,7 +521,7 @@ def _requireElementTerms(ctx, system):
     from ..rigidBody.elements import hasElementBodies, placeElementBodies, usesElementWalls
     if not hasElementBodies(system.state):
         return
-    if ctx.scheme is CompressibleSPHScheme.CRKSPH:
+    if ctx.scheme in _COMPRESSIBLE_ELEMENT_SCHEMES:
         system.boundaryAdjacency = placeElementBodies(system.state)
         return
     if usesElementWalls(system.state):

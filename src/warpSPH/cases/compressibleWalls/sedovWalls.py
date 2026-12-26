@@ -20,12 +20,11 @@ from typing import Dict
 import torch
 
 from ...caseUtils import buildSedov
-from ...enumTypes import CompressibleSPHScheme
 from ...runner import Case, Parameter, RunContext, caseMain, registerCase
 from ..compressible.common import (COMPRESSIBLE_DEFAULTS, COMPRESSIBLE_PARAMS,
                            compressibleDiagnostics, configureCompressible,
                            paramExtraData)
-from .common import WALL_PARAMS
+from .common import configureReflected, WALL_PARAMS
 from ..common.plotting import Field, particlePlot
 from ..compressible.sedov import goalTime, sedovSolution
 from ..compressible.sedov import setupPlot as sedovProfileSetup
@@ -51,10 +50,12 @@ def configureScheme(ctx: RunContext) -> None:
     representation = ctx.param('wallRepresentation', 'sampled')
     if representation not in ('sampled', 'reflected'):
         raise ValueError("wallRepresentation must be 'sampled' or 'reflected'")
+    if ctx.scheme.name == 'PESPH' and representation != 'reflected':
+        raise NotImplementedError('PESPH wall cases require --wallRepresentation reflected')
     if representation == 'reflected':
-        if ctx.spec.dim != 2 or ctx.scheme is not CompressibleSPHScheme.CRKSPH:
-            raise NotImplementedError('Reflected Sedov walls require 2D CRKSPH')
-        ctx.schemeConfig.crkReflectGas = True
+        if ctx.spec.dim != 2:
+            raise NotImplementedError('Reflected Sedov walls require two dimensions')
+        configureReflected(ctx)
 
 
 def _appendWalls(state, nx: int, nw: int, dim: int):
