@@ -84,7 +84,7 @@ def test_reflected_box_preserves_the_discrete_rest_balance(runtime):
                                atol=p0 * budget, rtol=0)
 
 
-def _reflected_density_and_rate(gas, rows, speeds=(0, 0)):
+def _reflected_density_and_rate(gas, rows, speeds=(0, 0), *, scheme='CRKSPH'):
     """Evaluate maple/105_crk_reflected_rate.mpl's fixed-basis sums exactly.
 
     Use the binary inputs of this stage, including its current supports.
@@ -120,6 +120,16 @@ def _reflected_density_and_rate(gas, rows, speeds=(0, 0)):
         return 1 / sum(kernel(pos - x[i], h[i])[0] for _, pos, _ in donors)
 
     def reference(i):
+        if scheme != 'CRKSPH':
+            # Ordinary SPH uses the mean of the two B7 kernels and their
+            # gradients. The query density cancels out of -rho_i div(v).
+            rho = rate = Fraction(0)
+            for j, pos, velocity in donors:
+                wi, di = kernel(pos - x[i], h[i])
+                wj, dj = kernel(pos - x[i], h[j])
+                rho += m[j] * (wi + wj) / 2
+                rate -= m[j] * (velocity - v[i]) * (di + dj) / 2
+            return float(rho), float(rate)
         stencil = []
         for j, pos, velocity in donors:
             d = pos - x[i]
@@ -180,11 +190,12 @@ def test_periodic_column_has_no_isolated_half_kernel(runtime):
 
 
 @pytest.mark.parametrize("speed", [1.0, -1.0], ids=["push", "withdraw"])
-def test_reflected_piston_wave_and_work(runtime, speed):
+@pytest.mark.parametrize("scheme", ["CRKSPH", "CompSPH", "Monaghan", "GSPH"])
+def test_reflected_piston_wave_and_work(runtime, speed, scheme):
     """Registered piston at its configured resolution, with an impulsive start."""
     from warpSPH.cases.compressibleWalls.piston import pistonCase
 
-    spec = CaseSpec(scheme='CRKSPH', params=dict(pistonCase.params, wallRepresentation='reflected',
+    spec = CaseSpec(scheme=scheme, params=dict(pistonCase.params, wallRepresentation='reflected',
                                                  pistonSpeed=speed), **pistonCase.defaults)
     ctx = prepareContext(pistonCase, spec.merged(device=str(runtime.device), precision=runtime.precision,
                                                 supportMode='KernelMeanSymmetric'))
@@ -215,7 +226,8 @@ def test_reflected_piston_wave_and_work(runtime, speed):
             assert load[1].item() == pytest.approx(1 - 2**-21, rel=lattice_tol)
             # The Owen table shifts H slightly away from ideal 4 dx.
             # Evaluate the Maple 105 basis at the actual binary radii.
-            _, rate = _reflected_density_and_rate(first.aux[1], [0], (speed, 0))
+            rho, rate = _reflected_density_and_rate(first.aux[1], [0], (speed, 0), scheme=scheme)
+            assert first.aux[1].densities[0].item() == pytest.approx(rho[0], rel=96 * eps)
             assert speed * rate[0] > 0.5 / ctx.config.dx
             assert first.update.drhodt[0].item() == pytest.approx(rate[0], rel=96 * eps)
             assert first.update.dEdt.sum().item() == pytest.approx(speed * pressure, rel=lattice_tol)
@@ -239,7 +251,19 @@ def test_reflected_piston_wave_and_work(runtime, speed):
         change = (mass * (thermal + 0.5 * (v - old) * (v + old))).sum()
         work = -dt * speed * reaction[0]
         assert work.item() * speed > 0
-        assert abs(change - work) <= 4 * eps * (mass * before.internalEnergies.double()).sum()
+        budget = 4 * eps * (mass * before.internalEnergies.double()).sum()
+        if scheme in ('Monaghan', 'GSPH'):
+            # These schemes advance both u and E with explicit midpoint.
+            # ΔK uses the mean endpoint velocity, whereas the thermal RHS
+            # subtracts kinetic work at the predictor velocity. Keep that
+            # finite-step difference separate from the wall work balance.
+            predicted = step.stages[1].aux[1].velocities[:, 0].double()
+            kinetic_difference = (mass * (v - old) * ((v + old)/2 - predicted)).sum()
+            total_change = (gas.totalEnergies.double() - before.totalEnergies.double()).sum()
+            assert abs(total_change - work) <= budget
+            assert abs(change - work - kinetic_difference) <= budget
+        else:
+            assert abs(change - work) <= budget
         impulse = (mass * (v - old)).sum()
         assert abs(impulse + dt * reaction.sum()) <= 64 * eps * dt * reaction.abs().sum()
         ctx.config.dt = pistonCase.timestep(ctx, system)
