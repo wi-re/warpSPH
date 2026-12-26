@@ -68,6 +68,7 @@ CASE_MODULES = (
     'compressibleWalls.woodwardColellaWalls',
     'compressibleWalls.sedovWalls',
     'compressibleWalls.shockCylinder',
+    'compressibleWalls.sodCylinder',
     'compressibleWalls.bowShock',
     'compressibleWalls.forwardStep',
     # free surface
