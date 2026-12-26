@@ -7,6 +7,7 @@ from typing import Any
 import warp as wp
 
 from warpSPHCore import DomainDescription, SupportScheme
+from warpSPHCore.coreOperations._jvpCommon import buildDomainState
 from warpSPHCore.dataTypes import adjacencyData, domainData
 from warpSPHCore.kernels.kernelFunctions.cubicSpline import cubicSpline_k, cubicSpline_dkdq
 from warpSPHCore.kernels.kernelFunctions.quinticSpline import quinticSpline_k, quinticSpline_dkdq
@@ -15,6 +16,8 @@ from warpSPHCore.math.wp_distance import computeDistanceVec, project_mod
 from warpSPHCore.radiusSearch.compactHash import buildFixed, makeHashMapSlots
 from warpSPHCore.radiusSearch.grid_util import checkOffset
 from warpSPHCore.type_config import index_t, offset_t, scalar_t, vecArray_t
+
+from ...configurations.spmhd import spmhdDomain
 
 wp.set_module_options({'enable_backward': False, 'fuse_fp': False})
 
@@ -120,15 +123,6 @@ def warpView(value, dtype=None):
     if dtype is None or value.dtype == dtype:
         return value
     return wp.array(ptr=value.ptr, shape=(value.shape[0],), dtype=dtype, device=value.device)
-
-
-def _domain(lo, hi, periodic, device):
-    result = domainData()
-    result.domainMin = wp.array(lo, dtype=scalar_t, device=device)
-    result.domainMax = wp.array(hi, dtype=scalar_t, device=device)
-    result.periodicity = wp.array(periodic, dtype=wp.bool, device=device)
-    result.dim = len(lo)
-    return result
 
 
 @wp.func
@@ -295,7 +289,8 @@ _collect3D = _collectorOverload(wp.types.vector(length=3, dtype=scalar_t), _Volu
 class SPMHDNeighbors:
     """Core typed hash and fixed-stride CSR, all backed by persistent Warp arrays."""
 
-    def __init__(self, state, config, *, maxSupport, neighborsPerParticle=128, boundedCandidates=False):
+    def __init__(self, state, config, *, maxSupport, neighborsPerParticle=128, boundedCandidates=False,
+                 domain=None):
         wp.init()
         positions = warpView(state.positions)
         self.n, self.dim = positions.shape
@@ -319,12 +314,16 @@ class SPMHDNeighbors:
         if self.reflecting and self.maxSupport >= config.xmax[0] - config.xmin[0]:
             raise ValueError('SPMHD reflecting support must fit inside the tube length')
 
-        self.domain = _domain(config.xmin, config.xmax, config.periodic, self.device)
+        if domain is None:
+            domain = spmhdDomain(config, device=state.positions.device, dtype=state.positions.dtype)
+        self.domain = buildDomainState(domain)
         gridDomain = self.domain
         if self.dim == 1:
             # Core's resident 2D grid indexes one nonperiodic dummy cell in y.
-            gridDomain = _domain((*config.xmin, -0.5 * self.maxSupport),
-                                 (*config.xmax, 0.5 * self.maxSupport), (False, False), self.device)
+            gridDomain = buildDomainState(DomainDescription(
+                domain.min.new_tensor((*config.xmin, -0.5 * self.maxSupport)),
+                domain.max.new_tensor((*config.xmax, 0.5 * self.maxSupport)),
+                domain.periodic.new_zeros(2), 2))
         self.gridDomain = gridDomain
         gridDim = gridDomain.dim
         typedDomain = DomainDescription(gridDomain.domainMin, gridDomain.domainMax, gridDomain.periodicity, gridDim)

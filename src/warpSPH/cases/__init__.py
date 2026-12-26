@@ -1,7 +1,7 @@
 """Runnable cases, grouped by physical regime.
 
-Each case module declares one :class:`~warpSPH.runner.case.Case` and nothing
-else -- the boilerplate, the config plumbing and the step loop all live in
+A case module declares :class:`~warpSPH.runner.case.Case` instances.
+The boilerplate, the config plumbing and the step loop all live in
 :mod:`warpSPH.runner`. Import a case module to register it; ``warpSPHRun``
 imports them all so it can dispatch by name.
 
@@ -11,6 +11,7 @@ The families are subpackages (the same grouping as the pages of the
 ========================  ==============================================================
 :mod:`.compressible`      shock tubes, blasts, vortices, instabilities (no walls)
 :mod:`.compressibleWalls` compressible gas with solid walls
+:mod:`.magnetic`          experimental magnetohydrodynamic cases
 :mod:`.freeSurface`       dam break, sloshing, droplet, impact, column collapse
 :mod:`.periodic`          periodic-box flows (Taylor-Green, Kolmogorov, random flow, ...)
 :mod:`.wallBounded`       lid-driven cavity, obstacle flows, driven square
@@ -69,6 +70,8 @@ CASE_MODULES = (
     'compressibleWalls.shockCylinder',
     'compressibleWalls.bowShock',
     'compressibleWalls.forwardStep',
+    # experimental magnetohydrodynamics
+    'magnetic.spmhd',
     # free surface
     'freeSurface.impact',
     'freeSurface.rotatingSquarePatch',
@@ -105,7 +108,7 @@ LEGACY_MODULES = {
     'weaklyCompressible': 'common.weaklyCompressible',
     'channelFlow': 'boundaries.channelFlow',
     'randomFlowIncompressible': 'periodic.randomFlowIncompressible',
-    **{name.rsplit('.', 1)[1]: name for name in CASE_MODULES},
+    **{name.rsplit('.', 1)[1]: name for name in CASE_MODULES if name != 'magnetic.spmhd'},
 }
 
 

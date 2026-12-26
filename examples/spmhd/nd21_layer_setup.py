@@ -1,12 +1,8 @@
 """Setup-only magnetic controls for the NDSPMHD v2.1 Kelvin–Helmholtz test."""
 
-LAYER_INPUT = 'HYDRO/test6-2Dkhinstability/kh.in'
-LAYER_SETUP = 'setup_kelvinhelmholtz2D.f90'
-KH_BX = .5
-CONTACT_BX = 1.5
-LAYER_PRESSURE = 2.5
-CONTACT_PRESSURE = 1.5
-LAYER_INTERFACE = .25
+from warpSPH.configurations.spmhdPresets import (
+    CONTACT_BX, CONTACT_PRESSURE, KH_BX, LAYER_INPUT, LAYER_INTERFACE, LAYER_PRESSURE, LAYER_SETUP, layerMetadata,
+)
 
 
 def layerSetup(source, *, contact, bx, unseeded=False):
@@ -42,21 +38,3 @@ def layerSetup(source, *, contact, bx, unseeded=False):
         source = source.replace(seed, '')
         note = 'Modified by warpSPH on 2026-12-26 for a Kelvin–Helmholtz control without a transverse seed.'
     return f'! {note}\n' + source
-
-
-def layerMetadata(*, contact, bx, unseeded=False):
-    """Describe the fitted release lattice and the prescribed primitive states."""
-    return dict(
-        numericalDeck=f'NDSPMHD v2.1 {LAYER_INPUT}',
-        setup=LAYER_SETUP,
-        initialConditions='Pressure-balanced magnetic contact' if contact else 'Release Kelvin–Helmholtz shear layer',
-        pressureDensity='Reimpose prescribed gas pressure after summing startup density',
-        innerLayer=dict(absYLessThan=LAYER_INTERFACE, rho=2., vx=0. if contact else -.5,
-                        Bx=CONTACT_BX if contact else bx, pressure=CONTACT_PRESSURE if contact else LAYER_PRESSURE),
-        outerLayer=dict(rho=1., vx=0. if contact else .5, Bx=bx, pressure=LAYER_PRESSURE),
-        transverseSeed=None if contact or unseeded else dict(amplitude=.025, halfWidth=.025, waveNumber=6,
-                                                            lowerSign=1, upperSign=-1),
-        lattice='Equal mass, three independently fill-fitted hexagonal strips in lower, upper, middle order',
-        magneticVariable='B/rho',
-        imhd=1, iav=2, iavlimu=0, iavlimB=0, alphaBMin=0., iresist=0,
-    )

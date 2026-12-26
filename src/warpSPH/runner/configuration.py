@@ -123,7 +123,7 @@ def simulationParameters():
                     'graphMaxParticles', 'iterationChecks', 'krylovCheckEvery', 'neighborOmitI', 'neighborBackend', 'particleOrder', 'coverageRetries'},
     }
     positive = {'nx', 'L', 'n_h', 'tLimit', 'dt', 'cflFactor', 'minDt', 'maxDt',
-                'exportInterval', 'plotInterval', 'storeInterval', 'verletScale',
+                'exportInterval', 'plotInterval', 'storeInterval', 'videoFps', 'verletScale',
                 'graphMaxParticles', 'krylovCheckEvery'}
     for f in fields(CaseSpec):
         if f.name in ('params', 'scheme', 'schemeOverrides', 'configuration'):
@@ -175,6 +175,8 @@ def solverParameters(scheme):
         return P('string', description, group, choices=tuple(m.name for m in enum))
     def positive(description, group='diffusion'):
         return P('number', description, group, minimum=0)
+    if scheme == 'SPMHD':
+        return {}  # SPMHD controls come from the matched case preset.
     if scheme == 'artificialCompressible':
         return {
             'acParams.cflT': P('number', 'Real-time CFL factor.', 'time', exclusiveMinimum=0, maximum=.4),

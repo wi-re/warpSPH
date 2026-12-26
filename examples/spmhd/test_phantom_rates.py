@@ -10,7 +10,8 @@ import warp as wp
 from warpSPHCore import adjacencyData, get_torch_precision
 from warpSPHCore.type_config import index_t, offset_t
 from warpSPH.configurations.spmhd import SPMHDConfig
-from warpSPH.modules.spmhd.neighbors import _domain, makeKernelTable
+from test_rates import _pairDomain
+from warpSPH.modules.spmhd.neighbors import makeKernelTable
 from warpSPH.modules.spmhd.rates import launchPhantomViscosityTarget, launchRates
 from warpSPH.systems.spmhd import SPMHDUpdate
 
@@ -30,7 +31,7 @@ def _adjacency(config, count):
                                 dtype=index_t, device='cpu')
     csr.neighborOffsets = wp.array([i * (count - 1) for i in range(count)], dtype=offset_t, device='cpu')
     csr.numNeighbors = wp.array([count - 1] * count, dtype=wp.int32, device='cpu')
-    return SimpleNamespace(adjacency=csr, domain=_domain(config.xmin, config.xmax, (True,) * 3, 'cpu'),
+    return SimpleNamespace(adjacency=csr, domain=_pairDomain(config),
                            table=makeKernelTable(config.dim, config.ikernel, 'cpu'))
 
 

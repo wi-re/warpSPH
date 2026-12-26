@@ -1,6 +1,5 @@
 """Capture original and instrumented planar NDSPMHD v2.1 releases."""
 import argparse
-from dataclasses import asdict, dataclass, replace
 import json
 import os
 from pathlib import Path
@@ -11,229 +10,24 @@ import subprocess
 
 import numpy as np
 
-from nd21_reference import (COLUMNS, EXTRA, RESISTIVITY_CONTROLS, TRACE, instrument, record, resistivityInputs,
+from nd21_reference import (COLUMNS, EXTRA, TRACE, instrument, record, resistivityInputs,
                             resistivityLabel, reuseBinary, run, unpack)
-from nd21_blast_setup import BLAST_PAPER, blastSetup
-from nd21_layer_setup import KH_BX, LAYER_INPUT, LAYER_SETUP, layerMetadata, layerSetup
-from nd21_ohmic_setup import OHMIC_SETUP, ohmicInputControls, ohmicMetadata, ohmicSetup
-from nd21_sheet_setup import SHEET_SETUP, sheetMetadata, sheetSetup
+from nd21_blast_setup import blastSetup
+from nd21_layer_setup import LAYER_INPUT, LAYER_SETUP, layerSetup
+from nd21_ohmic_setup import OHMIC_SETUP, ohmicInputControls, ohmicSetup
+from nd21_sheet_setup import SHEET_SETUP, sheetSetup
 from nd21_tensile_setup import equilibriumOptions, equilibriumSetup
 
 
-@dataclass(frozen=True)
-class Deck:
-    name: str
-    psep: float
-    end: float
-    interval: float
-    courant: float = .3
-    cleaning: int = 0
-    equilibrium: float | None = None
-    perturbed: bool = False
-    alphaBMin: float | None = None
-    iavlimB: int = 0
-    contact: bool = False
-    layerBx: float = KH_BX
-    iavlim: int = 1
-    alphaUMin: float = 1.
-    unseeded: bool = False
-    ohmicEta: float | None = None
-    sheetForce: int | None = None
-
-    @property
-    def key(self):
-        if self.wave:
-            return 'mstable'
-        return 'mshk1-2d' if self.name == 'mshk1' else self.name
-
-    @property
-    def gamma(self):
-        if self.blast:
-            return 1.4
-        return 2. if self.name == 'mshk1' else GAMMA
-
-    @property
-    def wave(self):
-        return self.name in ('mstable', 'munstable')
-
-    @property
-    def blast(self):
-        return self.name == 'mblast'
-
-    @property
-    def sheet(self):
-        return self.name == 'msheet'
-
-    @property
-    def loop(self):
-        return self.name == 'jadvect'
-
-    @property
-    def layer(self):
-        return self.name == 'kh'
-
-    @property
-    def imagforce(self):
-        if self.sheetForce is not None:
-            return self.sheetForce
-        return {'mshk1': 2, 'mstable': 6, 'munstable': 3,
-                'morstang': 6, 'mrotor': 6, 'mblast': 6, 'msheet': 6, 'jadvect': 2, 'kh': 2}[self.name]
-
-    @property
-    def template(self):
-        return 'mrotor' if self.blast or self.sheet else self.name
-
-    @property
-    def path(self):
-        if self.layer:
-            return Path('ndspmhd-examples') / Path(LAYER_INPUT).parent
-        directory = {
-            'mshk1': 'test1.1-2Dbriowu-shock', 'mstable': 'test4-2.5Dalfvenwave',
-            'morstang': 'test6-2Dorszag-tang-vortex', 'mrotor': 'test5-2Dmhdrotor',
-            'jadvect': 'test7-2Dcurrent-loop-advection',
-        }['mstable' if self.wave else self.template]
-        return Path('ndspmhd-examples/MHD') / directory
-
-    @property
-    def times(self):
-        return np.arange(round(self.end / self.interval) + 1) * self.interval
-
-    @property
-    def evolvesRatio(self):
-        return self.wave or self.blast or self.sheet or self.layer or self.name == 'mrotor'
-
-    @property
-    def bounds(self):
-        if self.sheet:
-            return np.array([[0., 0.], [2., 2.]])
-        if self.name == 'mshk1':
-            return np.array([[-.5-6*self.psep, 0.], [.5+6*self.psep, 24*self.psep]])
-        if self.loop:
-            return np.array([[-1., -.5], [1., .5]])
-        if self.wave:
-            angle = 30. * 3.1415926536 / 180.
-            return np.array([[0., 0.], [1./np.cos(angle), 1./np.sin(angle)]])
-        return np.array([[-.5, -.5], [.5, .5]])
-
-
-WAVE = Deck('mstable', .036084375, 5., .1)
-UNSTABLE = Deck('munstable', WAVE.psep, 3., .1)
-VORTEX = Deck('morstang', 1./128, 1., .01)
-ROTOR = Deck('mrotor', .005, .15, .01)
-SHEET = replace(ROTOR, name='msheet', end=.5, interval=.1, alphaBMin=1., iavlim=2)
-LOOP = Deck('jadvect', .02, 10., .1)
-BRIO2D = Deck('mshk1', .000705, .08, .01)
-KH = Deck('kh', 1./256, 3.5, .035, courant=.4)
-LAYER_RESOLUTIONS = (32, 64, 96)
-LAYER_END = 6*.035
-KH_FIELDS = (('', KH_BX), ('-weak', .05), ('-strong', 1.))
-
-
-def equilibriumDeck(beta, perturbed, force, *, courant=.3):
-    """Create an equilibrium control on the release Alfvén lattice."""
-    base = {3: UNSTABLE, 6: WAVE}[force]
-    return replace(base, end=.3, interval=.01, courant=courant, equilibrium=beta, perturbed=perturbed)
-
-
-CASES = {
-    'mshk1-2d': BRIO2D,
-    **{f'kh{nx}{tag}': replace(KH, psep=1./nx, end=LAYER_END, layerBx=bx)
-       for tag, bx in KH_FIELDS for nx in LAYER_RESOLUTIONS},
-    'kh256': replace(KH, end=LAYER_END),
-    **{f'kh96{tag}-unseeded': replace(KH, psep=1./96, end=LAYER_END, layerBx=bx, unseeded=True)
-       for tag, bx in KH_FIELDS},
-    'kh64-half': replace(KH, psep=1./64, end=LAYER_END, courant=.2),
-    'kh64-av2': replace(KH, psep=1./64, end=LAYER_END, iavlim=2),
-    **{f'contact{nx}{tag}': replace(KH, psep=1./nx, end=LAYER_END, contact=True, alphaUMin=minimum)
-       for tag, minimum in (('', 1.), ('-nocond', 0.)) for nx in LAYER_RESOLUTIONS},
-    'contact64-half': replace(KH, psep=1./64, end=LAYER_END, courant=.2, contact=True),
-    'mrotor': ROTOR,
-    **{f'sheet{nx}': replace(SHEET, psep=2./nx) for nx in (32, 64, 128, 256)},
-    'sheet64-half': replace(SHEET, psep=2./64, courant=.15),
-    **{f'sheet{nx}-long': replace(SHEET, psep=2./nx, end=4., interval=.5) for nx in (32, 64, 128)},
-    **{f'sheet{nx}-long-noar': replace(SHEET, psep=2./nx, end=4., interval=.5, alphaBMin=0.)
-       for nx in (64, 128)},
-    'sheet64-long-noar-half': replace(SHEET, psep=2./64, end=4., interval=.5, alphaBMin=0., courant=.15),
-    'sheet64-noar': replace(SHEET, psep=2./64, alphaBMin=0.),
-    **{f'blast{nx}': Deck('mblast', 1./nx, .02, .002) for nx in (32, 64, 128)},
-    'blast64-half': Deck('mblast', 1./64, .02, .002, courant=.15),
-    'jadvect': LOOP,
-    'mstable': WAVE,
-    **{f'ohmic{nx}-{tag}': replace(WAVE, psep=WAVE.psep*32/nx, end=2., ohmicEta=eta)
-       for nx in (16, 32, 64) for tag, eta in (('off', 0.), ('low', .001), ('high', .003))},
-    **{f'ohmic{nx}-high-half': replace(WAVE, psep=WAVE.psep*32/nx, end=2., courant=.15, ohmicEta=.003)
-       for nx in (32, 64)},
-    'munstable': UNSTABLE,
-    **{f'{deck.name}-ar-{tag}': replace(deck, end=end, alphaBMin=minimum, iavlimB=switch)
-       for deck, end in ((WAVE, WAVE.end), (LOOP, 1.))
-       for tag, (minimum, switch) in RESISTIVITY_CONTROLS.items()},
-    **{f'eq{tag}-{lattice}-f{force}': equilibriumDeck(beta, lattice == 'perturbed', force)
-       for tag, beta in (('10', 10.), ('1', 1.), ('01', .1))
-       for lattice in ('ordered', 'perturbed')
-       for force in (3, 6)},
-    **{f'eq01-perturbed-f{force}-half': equilibriumDeck(.1, True, force, courant=.15)
-       for force in (3, 6)},
-    'wave16': Deck('mstable', WAVE.psep*2, 5., .1),
-    'wave16-half': Deck('mstable', WAVE.psep*2, 5., .1, .15),
-    'wave64-period': Deck('mstable', WAVE.psep/2, 1., .1),
-    'wave32-period': Deck('mstable', WAVE.psep, 1., .1),
-    'wave32-half': Deck('mstable', WAVE.psep, 1., .1, .15),
-    'morstang': VORTEX,
-    'ot64': Deck('morstang', 1./64, .5, .01),
-    'ot16': Deck('morstang', 1./16, .5, .01),
-    'ot32': Deck('morstang', 1./32, .5, .01),
-    'ot32-psi': Deck('morstang', 1./32, .5, .01, cleaning=2),
-    'ot32-half': Deck('morstang', 1./32, .5, .01, .15),
-    'ot64-early': Deck('morstang', 1./64, .1, .01),
-}
-
-SHEET_STRESS_CASES = (
-    'sheet32-long-noar',
-    'sheet64-long-f2', 'sheet64-long-noar-f2', 'sheet64-long-noar-half-f2', 'sheet32-long-noar-f2',
+from warpSPH.configurations.spmhdPresets import (
+    BRIO2D, GAMMA, KH, KH_FIELDS, LAYER_END, LAYER_RESOLUTIONS, LOOP, PLANE as CASES, ROTOR, SHEET,
+    SHEET_STRESS_CASES, UNSTABLE, VORTEX, WAVE, Deck, deckMetadata, equilibriumDeck,
 )
-CASES['sheet32-long-noar'] = replace(CASES['sheet32-long'], alphaBMin=0.)
-CASES.update({case: replace(CASES[case.removesuffix('-f2')], sheetForce=2)
-              for case in SHEET_STRESS_CASES[1:]})
 
-for switch in (2, 3):
-    for base in ('mstable', 'jadvect'):
-        name = f'{base}-ar-s{switch}'
-        nominal = CASES[name]
-        CASES[name+'-half'] = replace(nominal, courant=.5*nominal.courant)
-        if nominal.wave:
-            CASES[name+'-coarse'] = replace(nominal, psep=2.*nominal.psep)
 
 HISTORY = TRACE + EXTRA + 'y psi dpsi divB gradPsiX gradPsiY gradPsiZ'.split()
 CLOCKS = ('time', 'dt', 'dtCourant', 'dtForce', 'dtAV')
 PUBLIC = ['x', 'y', *COLUMNS[1:]]
-GAMMA = 1.66666667
-
-
-def deckMetadata(deck):
-    metadata = asdict(deck)
-    del metadata['sheetForce']
-    if deck.sheetForce is not None:
-        metadata['imagforce'] = deck.imagforce
-    if not deck.unseeded:
-        del metadata['unseeded']
-    if deck.equilibrium is None:
-        del metadata['equilibrium'], metadata['perturbed']
-    if deck.alphaBMin is None:
-        del metadata['alphaBMin'], metadata['iavlimB']
-    if deck.ohmicEta is None:
-        del metadata['ohmicEta']
-    else:
-        metadata.update(ohmicMetadata(deck.ohmicEta))
-    if deck.layer:
-        metadata.update(layerMetadata(contact=deck.contact, bx=deck.layerBx, unseeded=deck.unseeded))
-    else:
-        del metadata['contact'], metadata['layerBx'], metadata['iavlim'], metadata['alphaUMin']
-    if deck.sheet:
-        metadata.update(sheetMetadata(), iavlim=deck.iavlim, alphaUMin=deck.alphaUMin)
-    if deck.blast:
-        metadata.update(initialConditions=BLAST_PAPER, numericalDeck='NDSPMHD v2.1 mrotor',
-                        pressureDensity='Reimpose prescribed pressure after summing startup density')
-    return metadata
 
 
 def inputs(text, deck):

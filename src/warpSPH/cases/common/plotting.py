@@ -67,7 +67,7 @@ class Field:
     colorMapKind: str = 'uniform'          # 'uniform' | 'diverging' | 'cyclic'
     flip: bool = False
     scaling: str = 'Linear'                # 'Linear' | 'Logarithmic'
-    mapping: str = 'none'                  # 'none' | 'L2Norm' | 'x' | 'y'
+    mapping: str = 'none'                  # 'none' | 'L2Norm' | 'x' | 'y' | 'z'
     vMin: Optional[float] = None
     vMax: Optional[float] = None
     midPoint: Optional[float] = 0.0
@@ -281,7 +281,7 @@ def _mosaicKeys(fields: Sequence[Field]) -> List[str]:
 
 def buildFieldPlotter(ctx: RunContext, state, fields: Sequence[Field],
                       figsize: Tuple[float, float] = (11, 5), dpi: int = 300,
-                      exportFrame0: bool = True):
+                      exportFrame0: bool = True, *, mosaic: Optional[str] = None):
     """Build the `fields` plotter and export its frame 0 -- no window calls.
 
     This is `particlePlot`'s `setupPlot` minus `openWindow`; a notebook calls
@@ -307,7 +307,7 @@ def buildFieldPlotter(ctx: RunContext, state, fields: Sequence[Field],
         quantities={k: f.tensor(state) for k, f in zip(keys, fields)},
         plotOptions={k: _plotOptions(f, markerSize) for k, f in zip(keys, fields)},
         figTitle=figureTitle(ctx, state),
-        mosaic=''.join(keys),
+        mosaic=mosaic if mosaic is not None else ''.join(keys),
         figsize=figsize,
         backendOptions=getattr(ctx.spec, 'plotBackendOptions', None),
     )
@@ -336,15 +336,14 @@ def refreshFieldPlotter(ctx: RunContext, state, plotter, fields: Sequence[Field]
 
 
 def particlePlot(fields: Sequence[Field], figsize: Tuple[float, float] = (11, 5),
-                 dpi: int = 300) -> Tuple[Callable, Callable]:
-    """`(setupPlot, updatePlot)` rendering `fields` side by side.
+                 dpi: int = 300, *, mosaic: Optional[str] = None) -> Tuple[Callable, Callable]:
+    """`(setupPlot, updatePlot)` rendering `fields` in a row or a given mosaic.
 
-    Panels are keyed 'A', 'B', ... in order, which is exactly the mosaic string
-    the notebooks passed.
+    Panels are keyed 'A', 'B', ... in order.
     """
 
     def setupPlot(ctx: RunContext, state):
-        plotter = buildFieldPlotter(ctx, state, fields, figsize, dpi, exportFrame0=False)
+        plotter = buildFieldPlotter(ctx, state, fields, figsize, dpi, exportFrame0=False, mosaic=mosaic)
         openWindow(ctx, plotter)
         _export(ctx, plotter, 0, dpi)
         return plotter
@@ -405,7 +404,8 @@ class ProfileAxis:
 
 def profilePlot(axes: Sequence[ProfileAxis], shape: Tuple[int, int],
                 figsize: Tuple[float, float] = (10, 6), dpi: int = 150,
-                xlim: Optional[Tuple[float, float]] = None) -> Tuple[Callable, Callable, Callable]:
+                xlim: Optional[Tuple[float, float]] = None, *,
+                vispy: bool = False) -> Tuple[Callable, Callable, Callable]:
     """`(setupPlot, updatePlot, draw)` scattering 1D state fields against position.
 
     `draw(ctx, state, (fig, axis))` is the self-contained per-frame redraw
@@ -424,10 +424,42 @@ def profilePlot(axes: Sequence[ProfileAxis], shape: Tuple[int, int],
     Sod's `x`, just with the invariant coordinate a radially symmetric problem
     actually has. That branch only triggers when `ctx.spec.dim > 1`, so it is
     inert for every existing `dim==1` caller.
+
+    A case can opt into VisPy for linear 1D profiles by passing `vispy=True`.
     """
     rows, cols = shape
 
+    def setupVispy(ctx, state):
+        from .profileVispy import VispyProfiles
+
+        if ctx.spec.dim != 1 or any(axis.yscale != 'linear' or axis.hlines or axis.vlines or axis.reference
+                                  for axis in axes):
+            raise ValueError('VisPy profiles require 1D linear axes without overlays')
+        domain = ctx.config.domain
+        limits = xlim or (float(domain.min[0]), float(domain.max[0]))
+        opts = ctx.spec.plotBackendOptions or {}
+        panels = [(index, axis.title, axis.ylim) for index, axis in enumerate(axes)]
+        handle = VispyProfiles(panels, limits, columns=cols, appBackend=opts.get('app_backend'))
+        ctx.scratch['plotBackend'] = 'vispy'
+        drawVispy(ctx, state, handle)
+        openWindow(ctx, handle)
+        _export(ctx, handle, 0, dpi)
+        return handle
+
+    def drawVispy(ctx, state, handle):
+        particles = state.state
+        columns = [particles.positions[:, 0]]
+        for axis in axes:
+            values = getattr(particles, axis.quantity)
+            columns.append(values if axis.component is None else values[:, axis.component])
+        x, *values = torch.stack(columns).detach().cpu().numpy()
+        handle.update(dict(enumerate(values), x=x), figureTitle(ctx, state))
+
     def draw(ctx: RunContext, state, handle):
+        if not isinstance(handle, tuple):
+            drawVispy(ctx, state, handle)
+            return
+
         import matplotlib.pyplot as plt  # noqa: F401  (backend already chosen)
 
         fig, axis = handle
@@ -463,6 +495,9 @@ def profilePlot(axes: Sequence[ProfileAxis], shape: Tuple[int, int],
         fig.tight_layout()
 
     def setupPlot(ctx: RunContext, state):
+        if vispy and resolvePlotBackend(ctx) == 'vispy':
+            return setupVispy(ctx, state)
+
         import matplotlib.pyplot as plt
 
         fig, axis = plt.subplots(rows, cols, figsize=figsize, squeeze=False)
@@ -474,10 +509,14 @@ def profilePlot(axes: Sequence[ProfileAxis], shape: Tuple[int, int],
         return handle
 
     def updatePlot(ctx: RunContext, state, handle, step: int) -> None:
-        fig, _ = handle
         draw(ctx, state, handle)
-        _save(ctx, fig, step, dpi)
-        pumpEvents(handle)
+        if isinstance(handle, tuple):
+            _save(ctx, handle[0], step, dpi)
+            pumpEvents(handle)
+        else:
+            _export(ctx, handle, step, dpi)
+            if getattr(ctx.spec, 'show', True):
+                pumpEvents(handle)
 
     return setupPlot, updatePlot, draw
 

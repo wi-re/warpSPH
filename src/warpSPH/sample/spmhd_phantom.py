@@ -1,12 +1,11 @@
 """Device-side initial conditions on the Phantom v1.0-20180313 close-packed lattice."""
 import math
-import re
 import sys
 
 import warp as wp
 from warpSPHCore.type_config import scalar_t as Real
 
-from ..configurations.spmhd import PHANTOM_SEED_CASES
+from ..configurations.spmhd import PHANTOM_SEED_CASES, phantomWaveResolution
 from ..modules.spmhd.neighbors import PHANTOM_PI
 from .spmhd import Vec, _allocate
 
@@ -32,16 +31,6 @@ ALFVEN_BASIS = ((_COS_A*_COS_B, _COS_A*_SIN_B, _SIN_A),
                 (-_SIN_A*_COS_B, -_SIN_A*_SIN_B, _COS_A))
 ALFVEN_ORIGIN = sum(lower*direction for lower, direction in zip(XMIN, ALFVEN_BASIS[0], strict=True))
 _QUADRATURE_CELLS = 1024
-
-
-def phantomWaveResolution(case):
-    """Extract the longitudinal resolution from a Phantom volume deck name."""
-    if case in PHANTOM_SEED_CASES:
-        return int(case.removeprefix('seed'))
-    match = re.fullmatch(r'(?:fast|slow|alfven)([1-9][0-9]*)', case)
-    if match is None or int(match[1]) < 8:
-        raise ValueError(f'Unknown Phantom v1.0 wave deck {case}')
-    return int(match[1])
 
 
 def phantomWaveMode(case):

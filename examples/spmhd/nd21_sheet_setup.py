@@ -1,7 +1,7 @@
 """Gardiner & Stone (2005) current sheet on the NDSPMHD v2.1 rotor deck."""
 
-SHEET_PAPER = 'https://arxiv.org/pdf/astro-ph/0501557#page=36'
-SHEET_SETUP = 'setup_rotor2D_mhd.f90'
+from warpSPH.configurations.spmhdPresets import SHEET_PAPER, SHEET_SETUP, sheetMetadata
+
 
 _SETUP = """subroutine setup
  use dimen_mhd, only:ndim
@@ -60,19 +60,3 @@ def sheetSetup(source):
     _, restart = body.split(stop)
     return (license + '\n! Modified by warpSPH on 2026-12-26 for the planar magnetic current sheet.\n\n'
             + _SETUP + stop + restart)
-
-
-def sheetMetadata():
-    """Record the paper's initial conditions and the local particle discretization."""
-    return dict(
-        initialConditions=SHEET_PAPER,
-        numericalDeck='NDSPMHD v2.1 mrotor',
-        setup=SHEET_SETUP,
-        pressureDensity='Reimpose prescribed gas pressure after summing startup density',
-        lattice='Uniform equal-mass hexagonal lattice fitted to the periodic square',
-        upstream=dict(rho=1., pressure=.1, magneticBeta=.2, By=1.),
-        innerLayer=dict(xMin=.5, xMax=1.5, By=-1.),
-        transverseSeed=dict(component='vx', amplitude=.1, wavelength=2.),
-        magneticVariable='B/rho',
-        iresist=0,
-    )

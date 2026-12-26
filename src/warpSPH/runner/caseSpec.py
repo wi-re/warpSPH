@@ -172,6 +172,8 @@ class CaseSpec:
     #: also use an explicit offset for diagnostics, hooks and file numbering.
     resumeStepOffset: int = 0
     video: bool = False
+    videoFps: int = 50
+    videoGif: bool = True
     #: `None` means "when a terminal is watching". Redirected to a file, a tqdm
     #: bar writes a carriage-return smear that buries the report an unattended
     #: run exists to produce, so it is off unless asked for.
@@ -324,6 +326,8 @@ _FIELD_HELP = {
                   "$WARPSPH_EXPORT_ROOT, else 'export'",
     'resumeFrom': 'path to a storeMode=states or supported managed HDF5 checkpoint',
     'resumeStepOffset': 'completed steps before this run segment; zero uses the saved count when available',
+    'videoFps': 'playback frame rate for exported video',
+    'videoGif': 'also write a GIF when encoding a video',
     'video': 'encode the exported frames with ffmpeg; skipped if it is missing',
     'progress': 'show a progress bar; unset means "when a terminal is watching"',
     'verbose': 'print extra detail during setup',
@@ -385,14 +389,14 @@ def _addField(parser: argparse.ArgumentParser, name: str, default: Any, annotati
 
 
 def schemeNames() -> List[str]:
-    """Every solver name `--scheme` accepts, across the five scheme families."""
+    """Every solver name `--scheme` accepts, across the registered scheme families."""
     from ..enumTypes import (ArtificialCompressibleSPHScheme, CompressibleSPHScheme,
-                             IncompressibleSPHScheme, WaveEquationScheme,
+                             IncompressibleSPHScheme, MagneticSPHScheme, WaveEquationScheme,
                              WeaklyCompressibleSPHScheme)
     return [member.name
             for enumClass in (CompressibleSPHScheme, WeaklyCompressibleSPHScheme,
                               IncompressibleSPHScheme, ArtificialCompressibleSPHScheme,
-                              WaveEquationScheme)
+                              WaveEquationScheme, MagneticSPHScheme)
             for member in enumClass]
 
 

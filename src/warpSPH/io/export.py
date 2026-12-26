@@ -1,6 +1,7 @@
 """Writing a run to disk: per-frame HDF5 export, ``config.json``, and run-folder layout."""
 
 import json
+from enum import Enum
 import os
 from contextlib import contextmanager
 import warnings
@@ -12,29 +13,15 @@ import numpy as np
 import torch
 
 from ..configurations import *
-from ..enumTypes import (ArtificialCompressibleSPHScheme, CompressibleSPHScheme,
-                         WeaklyCompressibleSPHScheme, IncompressibleSPHScheme,
-                         WaveEquationScheme)
+from ..enumTypes import CompressibleSPHScheme
 from ..utils import getCurrentTimestamp
 from .checkpointControl import CONTROL_ATTRS
 from .hdf5 import dumpAdjacency, dumpState, dumpStage, copy_dict_to_h5, _encode_callable
 
 
 def schemeAttribute(scheme) -> str:
-    """The scheme's name, as an HDF5 attribute can store it.
-
-    Every scheme enum has to be named here: an enum member that falls through
-    lands in `attrs` as a Python object, and h5py rejects it with "Object
-    dtype has no native HDF5 equivalent" (and `json.dump` rejects it outright
-    for `config.json`). `IncompressibleSPHScheme` was missing from two of the
-    three sites, so `--store` had never worked for the incompressible family;
-    `WaveEquationScheme` was missing here entirely, breaking `--plot`/`--store`
-    for the wave case with the same `TypeError`.
-    """
-    return scheme.name if isinstance(
-        scheme, (CompressibleSPHScheme, WeaklyCompressibleSPHScheme,
-                 IncompressibleSPHScheme, ArtificialCompressibleSPHScheme,
-                 WaveEquationScheme)) else scheme
+    """Encode a registered scheme enum by name for HDF5 and JSON."""
+    return scheme.name if isinstance(scheme, Enum) else scheme
 
 
 def validateSortedExtraData(extraData):
@@ -351,8 +338,10 @@ def writeInitialData(
 
     outFile.attrs['uniqueParticles'] = uniqueParticles
     outFile.attrs['exportInterval'] = args.exportInterval
-    outFile.attrs['original_dt'] = config.dt if isinstance(config.dt, float) else config.dt.cpu().item()
-    outFile.attrs['exportRatio'] = args.exportInterval / (config.dt if isinstance(config.dt, float) else config.dt.cpu().item())
+    initialDt = float(config.dt)
+    outFile.attrs['original_dt'] = initialDt
+    if initialDt > 0.:
+        outFile.attrs['exportRatio'] = args.exportInterval / initialDt
 
     outFile.create_group('config')
     loadedConfig = json.load(open(f'{exportPath}/config.json', 'r'))

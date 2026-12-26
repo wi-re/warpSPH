@@ -10,8 +10,9 @@ import warp as wp
 
 from warpSPHCore import adjacencyData, get_torch_precision, scalar_t
 from warpSPHCore.type_config import index_t, offset_t
-from warpSPH.configurations.spmhd import SPMHDConfig
-from warpSPH.modules.spmhd.neighbors import _domain, makeKernelTable
+from warpSPHCore.coreOperations._jvpCommon import buildDomainState
+from warpSPH.configurations.spmhd import SPMHDConfig, spmhdDomain
+from warpSPH.modules.spmhd.neighbors import makeKernelTable
 from warpSPH.modules.spmhd.rates import launchRates
 from warpSPH.modules.spmhd.pair_rates import vec3
 from warpSPH.systems.spmhd import SPMHDUpdate
@@ -31,6 +32,10 @@ def _array(values, device):
 def _assert(actual, expected):
     tolerance = 3.e-13 if actual.dtype == torch.float64 else 2.e-5
     torch.testing.assert_close(actual, expected, rtol=tolerance, atol=tolerance)
+
+
+def _pairDomain(config, device='cpu'):
+    return buildDomainState(spmhdDomain(config, device=device, dtype=get_torch_precision()))
 
 
 def _pair(device, config):
@@ -54,7 +59,7 @@ def _pair(device, config):
     csr.neighborOffsets = wp.array([0, 1], dtype=offset_t, device=device)
     csr.numNeighbors = wp.array([1, 1], dtype=wp.int32, device=device)
     neighbors = SimpleNamespace(
-        adjacency=csr, domain=_domain(config.xmin, config.xmax, (config.dim == 2,) * config.dim, device),
+        adjacency=csr, domain=_pairDomain(config, device),
         table=makeKernelTable(config.dim, config.ikernel, device),
     )
     return state, neighbors

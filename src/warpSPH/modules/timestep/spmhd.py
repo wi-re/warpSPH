@@ -239,10 +239,6 @@ def _describe(blocks: wp.array2d(dtype=scalar_t), count: wp.int32, limits: wp.ar
     decision[19] = scalar_t(clock.running[0])
 
 
-def _real(tensor):
-    return wp.from_torch(tensor, dtype=scalar_t, requires_grad=False)
-
-
 class SPMHDTimestep:
     """Fixed storage for one device clock and two deterministic block reductions."""
 
@@ -250,18 +246,18 @@ class SPMHDTimestep:
         state, rates = system.state, system.rates
         self.clock = _Clock()
         for name in ('t', 'dt', 'lastDt'):
-            setattr(self.clock, name, _real(getattr(system, name)))
+            setattr(self.clock, name, warpView(getattr(system, name)))
         for name in ('step', 'outputIndex', 'outputDue', 'finished', 'running'):
             setattr(self.clock, name, wp.from_torch(getattr(system, name), dtype=wp.int32))
         self.velocityDtype = state.velocities.dtype
         self.count = len(state.positions)
         self.blockCount = (self.count + _BLOCK - 1) // _BLOCK
-        self.limitBlocks = _real(state.densities.new_empty((self.blockCount, 7 if config.phantom else 5)))
-        self.observationBlocks = _real(state.densities.new_empty((self.blockCount, 6)))
-        self.limits = _real(state.densities.new_empty(5))
-        self.decision = _real(system.decision)
+        self.limitBlocks = warpView(state.densities.new_empty((self.blockCount, 7 if config.phantom else 5)))
+        self.observationBlocks = warpView(state.densities.new_empty((self.blockCount, 6)))
+        self.limits = warpView(state.densities.new_empty(5))
+        self.decision = warpView(system.decision)
         self.device = self.decision.device
-        self.rateArgs = [_real(getattr(rates, field)) for field in ('dtCourant', 'dtForce', 'dtAV', 'dtClean')]
+        self.rateArgs = [warpView(getattr(rates, field)) for field in ('dtCourant', 'dtForce', 'dtAV', 'dtClean')]
         self.observation = _Observation()
         for name, tensor in (
                 ('rho', state.densities), ('h', state.smoothingLengths), ('u', state.internalEnergies),
@@ -269,7 +265,7 @@ class SPMHDTimestep:
                 ('phi', state.cleaning), ('positions', state.positions), ('velocity', state.velocities),
                 ('field', state.field), ('acceleration', rates.dvdt), ('induction', rates.dbdt),
                 ('heating', rates.dudt), ('continuity', rates.drhodt)):
-            setattr(self.observation, name, _real(tensor))
+            setattr(self.observation, name, warpView(tensor))
         self.config = config
         self.clearStatus = wp.from_torch(torch.zeros_like(system.step), dtype=wp.int32)
 
@@ -277,10 +273,10 @@ class SPMHDTimestep:
         """Consume the integrator time and clip the next step to the deck schedule."""
         config = self.config
         advance = acceptedTime is not None
-        time = _real(acceptedTime.reshape(1)) if advance else self.clock.t
+        time = warpView(acceptedTime.reshape(1)) if advance else self.clock.t
         check = advance and config.phantom
         velocity = self.observation.velocity
-        prediction = _real(predictedVelocity) if check else velocity
+        prediction = warpView(predictedVelocity) if check else velocity
         wp.launch_tiled(_limitBlocks, dim=self.blockCount, block_dim=_BLOCK,
                         inputs=[*self.rateArgs, self.count, self.limitBlocks, check, velocity, prediction],
                         device=self.device)

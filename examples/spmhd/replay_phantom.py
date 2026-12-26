@@ -13,7 +13,7 @@ from decks import VOLUME, configuration
 from seed_controls import withCourant
 from phantom_frames import WaveFrames
 from replay_cuda import Restore
-from run_cuda import build
+from warpSPH.initializers.spmhd import buildSPMHD as build
 from stepper import SPMHDGraph
 from validate_phantom import (
     CLOCK_LIMIT, FIELD_LIMIT, SEED_LIMIT, FIELDS, FORCE_DIVERGENCE, POSITIONS, _metric, _readReference,

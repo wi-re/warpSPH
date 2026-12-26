@@ -632,7 +632,7 @@ _ROOT = _namespace(
         'EnergyScheme', 'AdaptiveSupportScheme', 'ViscositySwitch', 'CompressibleSPHScheme',
         'PESPHVariant', 'WeaklyCompressibleSPHScheme', 'DensityDiffusionScheme',
         'PressureForceScheme', 'IncompressibleSPHScheme', 'ArtificialCompressibleSPHScheme',
-        'PressureSmoothingScheme',
+        'PressureSmoothingScheme', 'MagneticSPHScheme',
     ),
     _from_owner(
         'warpSPH.io.parsers',

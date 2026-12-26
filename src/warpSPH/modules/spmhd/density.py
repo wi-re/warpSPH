@@ -178,11 +178,12 @@ def _sweep(
 class SPMHDDensity(ResidentMonaghan):
     """Supply the release's table, reflected velocity and partial-row rules."""
 
-    def __init__(self, state, config, *, maxSupport, neighborsPerParticle=128, boundedCandidates=False):
+    def __init__(self, state, config, *, maxSupport, neighborsPerParticle=128, boundedCandidates=False,
+                 domain=None):
         self.config = config
         self.boundedCandidates = bool(boundedCandidates)
         neighbors = SPMHDNeighbors(state, config, maxSupport=maxSupport, neighborsPerParticle=neighborsPerParticle,
-                                   boundedCandidates=self.boundedCandidates)
+                                   boundedCandidates=self.boundedCandidates, domain=domain)
         super().__init__(neighbors, config.radius, config.maxdensits,
                          fixed=config.hasFixed)
         self.phantomEvaluatedH = None

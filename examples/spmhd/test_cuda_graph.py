@@ -7,7 +7,7 @@ import warp as wp
 from warpSPHCore import get_torch_precision
 
 from decks import configuration
-from run_cuda import build
+from warpSPH.initializers.spmhd import buildSPMHD as build
 from warpSPH.sample.spmhd import sampleSPMHD
 from warpSPH.modules.adaptiveSupport.residentMonaghan import NOT_CONVERGED
 from warpSPH.initializers.spmhd import initializeSPMHD

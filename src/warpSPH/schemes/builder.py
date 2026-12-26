@@ -18,7 +18,7 @@ from ..configurations import (
 )
 from ..enumTypes import (
     ArtificialCompressibleSPHScheme, CompressibleSPHScheme,
-    WeaklyCompressibleSPHScheme, IncompressibleSPHScheme, WaveEquationScheme,
+    WeaklyCompressibleSPHScheme, IncompressibleSPHScheme, MagneticSPHScheme, WaveEquationScheme,
 )
 
 __all__ = ['SchemeBundle', 'buildScheme']
@@ -49,7 +49,7 @@ class SchemeBundle:
     SimulationSystem: type
     #: The per-step state class the system hands out.
     SimulationState: type
-    #: The scheme's own config dataclass, instantiated with no arguments.
+    #: The scheme's own config dataclass. Resident schemes receive one from the case.
     SimulationConfig: type
     #: The update class the integrator accumulates into.
     SimulationUpdate: type
@@ -63,6 +63,8 @@ class SchemeBundle:
     integrationMethod: Callable | IntegrationSchemeType | None = None
     #: Resolve an integrated-field layout after scheme config overrides.
     stateFactory: Callable | None = None
+    #: Advance a fixed-buffer system using its own clock and retained rates.
+    residentStep: Callable | None = None
 
     def configured(self, config):
         return self if self.stateFactory is None else replace(self, SimulationState=self.stateFactory(config))
@@ -293,6 +295,15 @@ def _waveEquation() -> SchemeBundle:
     )
 
 
+def _spmhd() -> SchemeBundle:
+    from ..configurations.spmhd import SPMHDConfig, spmhdConfigToDict, dictToSPMHDConfig
+    from ..systems.spmhd import SPMHDSystem, SPMHDState, SPMHDUpdate
+    from .experimental.spmhd import advance, spmhdStep
+    return SchemeBundle(SPMHDSystem, SPMHDState, SPMHDConfig, SPMHDUpdate,
+                        spmhdStep, spmhdConfigToDict, dictToSPMHDConfig,
+                        integrationMethod=IntegrationSchemeType.leapFrog, residentStep=advance)
+
+
 #: enum member -> the factory that builds its bundle.
 _SCHEMES = {
     CompressibleSPHScheme.Monaghan: _monaghan,
@@ -311,6 +322,7 @@ _SCHEMES = {
     IncompressibleSPHScheme.dfsphShift: lambda: _dfsph('np_df_shift'),
     IncompressibleSPHScheme.iisph: _iisph,
     ArtificialCompressibleSPHScheme.artificialCompressible: _artificialCompressible,
+    MagneticSPHScheme.SPMHD: _spmhd,
     WaveEquationScheme.waveEquation: _waveEquation,
 }
 
@@ -325,7 +337,7 @@ _ALIASES['monaghancompressiblesph'] = CompressibleSPHScheme.Monaghan
 def buildScheme(
     schemeName: Union[str, CompressibleSPHScheme, WeaklyCompressibleSPHScheme,
                       IncompressibleSPHScheme, ArtificialCompressibleSPHScheme,
-                      WaveEquationScheme]
+                      MagneticSPHScheme, WaveEquationScheme]
 ) -> SchemeBundle:
     """Resolve a scheme name or enum member to its :class:`SchemeBundle`."""
     rejectRetiredScheme(schemeName)

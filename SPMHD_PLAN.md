@@ -16,8 +16,8 @@ the repository's state, scheme and solver split with Warp GPU acceleration.
 Revision `6286c656` removes the previous solver paths. It retains the
 independent reference readers, original input decks, continuum checks
 and validation criteria. The [implementation guide](docs/mhd_scaffolding.md)
-maps each equation and driver to its owner. The public solver roster and
-defaults are unchanged.
+maps each equation and driver to its owner. The [normal runner integration](#normal-runner-integration-26-december-2026)
+adds experimental cases only in this worktree. Existing solver defaults are unchanged.
 
 On 26 December the user clarified the deliverable. Reproduce the behavior
 of existing implementations in warpSPH with the published or explicitly
@@ -369,6 +369,57 @@ it enters the matched suite.
 | Decaying 3D MHD turbulence | Compare spectra, energy transfer, decay and effective dissipation. |
 | Driven turbulence and turbulent dynamo | Match forcing and initial fields. Compare weak-field amplification, saturation and energy budgets. |
 | Magnetoconvection | Match thermal and magnetic boundary conditions, heat flux and magnetic response. Coordinate with the [driving and magnetoconvection work](docs/mhd_scaffolding.md#magnetic-driving-and-magnetoconvection). |
+
+### Normal runner integration, 26 December 2026
+
+User decision on 26 December 2026. Route the experimental CUDA implementation
+through normal cases and the registered scheme. Keep matched settings and the
+reference programs as validation clients. Work only in the experimental tree.
+
+1. Register the scheme, configuration and stage entry. Use the shared runner
+   and graph lifecycle with the release clock, retained rates and device status.
+   Check one Orszag–Tang case before extending the numerical comparison.
+2. Separate all physical setups and presets from reference file tooling.
+   Register parameterized families with ordinary case declarations and CLI
+   discovery. Preserve the 137 named parameter sets and check their metadata.
+3. Expose physical B, divergence and cleaning through standard plotting and
+   completed-step publication, including lower dimensional states with
+   three-component fields. Keep traces optional for comparisons.
+4. Retire the parallel benchmark loop. Review neighborhood, timestep and
+   observation overlap against shared helpers. Retain only specializations
+   needed for the matched equations, clock or device-resident execution.
+5. Exercise the normal CLI, rendered fields, graph replay and callbacks.
+   Compare output indices, states, rates, physical diagnostics and costs to
+   the frozen pre-integration histories and the pinned reference results.
+   Preserve earlier failures and report unverified coverage separately.
+
+**Outcome on the experimental branch.** The [case guide](docs/mhd_scaffolding.md#running-a-magnetic-case)
+covers 14 registered families and 137 presets. The shared runner owns
+stepping, graph replay, acceptance, watchdogs and output. The registered
+scheme uses the existing leapfrog driver and the release-specific device
+clock. The validation client adds history capture and reference scoring.
+It has no separate simulation loop. The shared plotting hooks and native
+completed-step adapter expose physical magnetic fields in 1D, 2D and 3D.
+
+The [comparison and movies](reports/spmhd/runner26/README.md) record
+17 complete trajectories, 8,415 accepted graph replays, zero fallbacks
+and 398 decoded frames. Every saved trace and dump array matched the
+prior CUDA history. Twelve runs passed every external check. Three missed
+the inactive force-clock check. The Phantom Alfvén wave and planar
+Brio–Wu trajectory retain their earlier discrepancies. Two additional
+wave movies cover unpaired presets. All 137 short graph and eager checks
+agreed exactly. This is a migration result, not a new physical qualification.
+
+A shared-runner audit isolated repeated GPU mask indexing in the plot
+backend. Packing the display fields once per frame reduced the eight-step
+Orszag–Tang audit from 1,060 host synchronizations to 25. All plotted
+pixels below the title were unchanged. Three full comparisons repeated
+after this change matched again. The runner reads one packed observation
+per accepted step for the normal callbacks and watchdogs. The old benchmark
+could queue a block between reads. Timing varied in both directions.
+Retain the cost investigation and the existing trajectory failures before
+considering a merge. Full stage files use eager stepping and do not yet
+support restart. Particle reordering remains unsupported.
 
 ### Implementation and verification work
 

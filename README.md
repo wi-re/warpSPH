@@ -6,12 +6,12 @@
 ![](examples/compressible/14-triplePoint/outputs/14-Triple_Point_equal_mass.gif)
 
 A GPU-oriented Python package for Smoothed Particle Hydrodynamics experiments,
-built on [NVIDIA Warp](https://github.com/NVIDIA/warp) and PyTorch. It covers
-three families of scheme against one shared infrastructure:
+built on [NVIDIA Warp](https://github.com/NVIDIA/warp) and PyTorch. The solver families share the runner and numerical infrastructure.
 
 | family | schemes | typical cases |
 |---|---|---|
 | compressible | `Monaghan`, `CompSPH`, `CRKSPH` | shock tubes, blast waves, instabilities |
+| magnetic (experimental) | `SPMHD` | [shock tubes, Orszag–Tang, current sheets and periodic waves](docs/mhd_scaffolding.md#running-a-magnetic-case) |
 | weakly compressible | `deltaSPH` | free surfaces, dam breaks, channel flow |
 | incompressible | `dfsph`, `dfsphPredictor`, `dfsphShift`, `iisph` | Taylor-Green, decaying turbulence |
 

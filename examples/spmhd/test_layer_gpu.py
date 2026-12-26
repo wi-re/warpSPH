@@ -8,7 +8,7 @@ import torch
 import warp as wp
 
 from decks import configuration, settings
-from run_cuda import build
+from warpSPH.initializers.spmhd import buildSPMHD as build
 from warpSPH.modules.eos.idealGas import idealGasPressure
 from warpSPH.sample.spmhd_layer import sampleLayer
 

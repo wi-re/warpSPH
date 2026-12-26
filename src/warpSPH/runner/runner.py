@@ -19,6 +19,7 @@ import sys
 import time
 import warnings
 from dataclasses import dataclass, field, replace
+from functools import partial
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
 
@@ -31,7 +32,7 @@ from warpSPHIntegrators.state.history import clockVersion
 
 from ..configurations import buildConfig
 from ..enumTypes import (ArtificialCompressibleSPHScheme, CompressibleSPHScheme,
-                         IncompressibleSPHScheme, WaveEquationScheme,
+                         IncompressibleSPHScheme, MagneticSPHScheme, WaveEquationScheme,
                          WeaklyCompressibleSPHScheme)
 from ..io.hdf5 import createOutFile
 from ..io.export import exportSimulationSystem, prepExport, writeFrame, writeInitialData
@@ -97,11 +98,13 @@ def resolveEnum(enumClass, value):
 
 
 def _resolveScheme(name: str):
-    """Map a scheme name onto whichever of the five scheme enums owns it."""
+    """Map a scheme name onto its registered enum member."""
     from ..schemes.builder import rejectRetiredScheme
     rejectRetiredScheme(name)
     for enumClass in (CompressibleSPHScheme, WeaklyCompressibleSPHScheme, IncompressibleSPHScheme,
-                      ArtificialCompressibleSPHScheme, WaveEquationScheme):
+                      ArtificialCompressibleSPHScheme, MagneticSPHScheme, WaveEquationScheme):
+        if isinstance(name, enumClass):
+            return name
         for member in enumClass:
             if member.name.lower() == str(name).lower():
                 return member
@@ -171,7 +174,7 @@ def buildContext(case: Case, spec: CaseSpec) -> RunContext:
         case=case,
         config=config,
         integrator=integrator,
-        schemeConfig=bundle.SimulationConfig(),
+        schemeConfig=bundle.SimulationConfig() if bundle.residentStep is None else None,
         scheme=scheme,
         device=device,
         dtype=dtype,
@@ -240,6 +243,23 @@ def _readAccepted(ctx, system, nativeLayout, stepRead):
     return t, vmax
 
 
+def _readResidentStep(ctx, system):
+    """Read the resident clock and its fused reductions on the accepted stream."""
+    with record_function("[runner] read resident step observation"):
+        observation = system.stepObservation()
+    ctx.scratch['stepObservation'] = observation
+    ctx.recordTime(system, observation['time'])
+    ctx.config.dt = observation['dt']
+    return observation
+
+
+def _residentFailure(observation):
+    return (f"invalid resident step (step={int(observation['step'])}, "
+            f"t={observation['time']:g}, dt={observation['dt']:g}, "
+            f"densityStatus={int(observation['densityStatus'])}, "
+            f"neighborStatus={int(observation['neighborStatus'])})")
+
+
 def _rejectNonFiniteStep(result, say, absStep, t, vmax):
     if not math.isfinite(vmax):
         reason = 'non-finite velocities'
@@ -294,8 +314,9 @@ def _stallWatchdog(ctx, result, say, absStep, t, dtAtFloorStreak, recentTimes):
 class _Timer:
     """CUDA-event timing where available, wall clock otherwise."""
 
-    def __init__(self, device):
+    def __init__(self, device, *, deferred=False):
         self.cuda = torch.cuda.is_available() and device.type == 'cuda'
+        self.deferred = deferred
 
     def __enter__(self):
         if self.cuda:
@@ -310,16 +331,24 @@ class _Timer:
         try:
             if self.cuda:
                 self._end.record()
-                with record_function("[runner] step timer (cuda synchronize)"):
-                    torch.cuda.synchronize()
-                self.elapsed_ms = self._begin.elapsed_time(self._end)
+                if not self.deferred:
+                    with record_function("[runner] step timer (cuda synchronize)"):
+                        torch.cuda.synchronize()
+                    self._elapsed_ms = self._begin.elapsed_time(self._end)
             else:
-                self.elapsed_ms = (time.perf_counter() - self._begin) * 1000.0
+                self._elapsed_ms = (time.perf_counter() - self._begin) * 1000.0
         except Exception as secondary:
             if exc[1] is None:
                 raise
             exc[1].add_note(f'Step timer cleanup: {type(secondary).__name__}: {secondary}')
         return False
+
+    @property
+    def elapsed_ms(self):
+        # A deferred timer is read after a blocking read on the same stream.
+        if self.cuda and self.deferred:
+            return self._begin.elapsed_time(self._end)
+        return self._elapsed_ms
 
 
 def run(case: Case, spec: Optional[CaseSpec] = None, *, onVelocityAlarm=None,
@@ -353,6 +382,8 @@ def run(case: Case, spec: Optional[CaseSpec] = None, *, onVelocityAlarm=None,
         from .configuration import resolveSimulationChoices
         spec = resolveSimulationChoices(case, spec, overrides, legacy=legacySpec)
 
+    if spec.video and (type(spec.videoFps) is not int or spec.videoFps <= 0):
+        raise ValueError('videoFps must be a positive integer')
     startedAt = time.perf_counter()
     with quietedWarp(spec.quiet):
         return _run(case, spec, startedAt, onVelocityAlarm)
@@ -386,6 +417,14 @@ def prepareContext(case: Case, spec: CaseSpec) -> RunContext:
         ctx.integrator = get_scheme(method)
         if isinstance(method, IntegrationSchemeType):
             ctx.config.integrationScheme = method
+    if ctx.scheme is MagneticSPHScheme.SPMHD:
+        from ..configurations.spmhd import SPMHDConfig
+        if not isinstance(ctx.schemeConfig, SPMHDConfig):
+            raise ValueError('An SPMHD case must configure a deck before building its system')
+        if spec.resumeFrom or spec.resumeStepOffset or spec.particleOrder != 'input':
+            raise ValueError('SPMHD requires a fresh run in the deck particle order')
+        if case.timestep is not None:
+            raise ValueError('The SPMHD release clock supplies the timestep')
     if hasattr(ctx.schemeConfig, 'validate'):
         ctx.schemeConfig.validate(ctx.config)
     ctx.bundle = ctx.bundle.configured(ctx.schemeConfig)
@@ -584,6 +623,12 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         from ..modules.timestep.projection import limitProjectionCase
         case = limitProjectionCase(case)
     system = case.buildSystem(ctx)
+    residentStep = ctx.bundle.residentStep
+    if residentStep is not None:
+        residentStep = partial(residentStep, schemeConfig=ctx.schemeConfig,
+                               integrator=ctx.integrator.function, stage=ctx.stepFunction,
+                               keepStages=spec.store and spec.storeMode == 'states', verbose=spec.verbose)
+        ctx.config.domain = system.domain
     if getattr(ctx.schemeConfig, 'crkEvolution', 'summation') in ('spheral', 'paper'):
         state = system.state
         if state.crkMassDensities is None:
@@ -613,7 +658,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     from ..configurations import resolveExecution
     _positions = system.state.positions
     ctx.scratch['execution'] = resolveExecution(ctx.config, ctx.scheme, ctx.schemeConfig, ctx.spec, _positions.shape[0], _positions.shape[1])
-    if ctx.scratch['execution'] == 'graph' and ctx.scheme not in (CompressibleSPHScheme.CompSPH, CompressibleSPHScheme.CRKSPH):
+    if (ctx.scratch['execution'] == 'graph' and residentStep is None
+            and ctx.scheme not in (CompressibleSPHScheme.CompSPH, CompressibleSPHScheme.CRKSPH)):
         ctx.schemeConfig.cudaGraph = True
     if case.timestep is None and ctx.scheme in (CompressibleSPHScheme.MFM, CompressibleSPHScheme.MFV):
         # The meshless schemes re-pick the core signal dt every step
@@ -745,7 +791,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     requestedExportInterval = spec.exportInterval
     legacyExportStride = None
     spatialStepper = _spatialStepper(ctx, spec, system)
-    runningState = system.initializeNewState()
+    # A resident solver has already initialized its accepted state, clock
+    # and device views. Stage construction is part of its step.
+    runningState = system if residentStep is not None else system.initializeNewState()
     nativeLayout=ctx.scratch.get('nativeLayout')
     if nativeLayout is not None:
         runningState,ctx.config,ctx.schemeConfig,_=nativeLayout.prepare(runningState,ctx.config,ctx.schemeConfig)
@@ -763,8 +811,13 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # velocities, supports and viscosity. Setup dt is only a ceiling.
         ctx.config.dt = case.timestep(ctx, runningState)
 
-    runningState.t = deviceScalar(runningState.t, ctx)
-    ctx.recordTime(runningState, _scalar(runningState.t))
+    if residentStep is not None:
+        observation = _readResidentStep(ctx, runningState)
+        if observation['invalid']:
+            raise RuntimeError(_residentFailure(observation))
+    else:
+        runningState.t = deviceScalar(runningState.t, ctx)
+        ctx.recordTime(runningState, _scalar(runningState.t))
 
     # --- output setup -------------------------------------------------------
     outFile = None
@@ -792,17 +845,21 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     outputCadence = None
     if trajectoryOutput:
         startTime = ctx.readTime(runningState)
-        stride = legacyExportStride or _legacyRemoteStride(ctx, requestedExportInterval)
-        outputCadence = _TrajectoryCadence(spec.exportInterval, startTime, ctx.dtype, stride)
+        stride = None
+        if residentStep is None:
+            stride = legacyExportStride or _legacyRemoteStride(ctx, requestedExportInterval)
+            outputCadence = _TrajectoryCadence(spec.exportInterval, startTime, ctx.dtype, stride)
+        exportInterval = spec.exportInterval if residentStep is None else ctx.schemeConfig.outputInterval
         outFile = createOutFile(ctx.exportPath)
         ctx.scratch['trajectoryFile'] = outFile
         ctx.scratch['trajectoryFrames'] = 0
         groups = writeInitialData(ctx.exportPath, outFile, ctx.scheme, ctx.config,
                                   ctx.schemeConfig,
-                                  SimpleNamespace(exportInterval=spec.exportInterval),
+                                  SimpleNamespace(exportInterval=exportInterval),
                                   runningState, extraData=extraData,
                                   extraFields=case.extraFields, acceptedTime=startTime)
-        outFile.attrs['exportCadence'] = 'remote-step-stride' if stride else 'accepted-time'
+        outFile.attrs['exportCadence'] = ('device-output-clock' if residentStep is not None else
+                                          'remote-step-stride' if stride else 'accepted-time')
         outFile.attrs['initialCompletedStep'] = spec.resumeStepOffset
         if stride:
             outFile.attrs['exportStepStride'] = stride
@@ -822,8 +879,10 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
     # A case with a `timestep` hook re-picks dt every step, so a step count
     # derived from the initial dt would be wrong -- those runs are bounded by
     # simulated time instead, exactly as the notebooks' `while t < tLimit` was.
-    nSteps = spec.nSteps if spec.nSteps is not None else int(spec.tLimit / dt)
-    timeLimited = spec.nSteps is None and case.timestep is not None
+    timeLimited = spec.nSteps is None and (case.timestep is not None or residentStep is not None)
+    nSteps = spec.nSteps
+    if nSteps is None and residentStep is None:
+        nSteps = int(spec.tLimit / dt)
     if spec.tLimit is not None:
         # The end time is a time like `t`, a device tensor at the run's
         # precision: represent it the same way, so a step that reaches it
@@ -902,14 +961,18 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
             wholeStepBlocker = 'the particles are not on a CUDA device'
         elif spec.verbose:
             wholeStepBlocker = 'verbose integration runs the whole step eagerly'
-        elif spec.store:
+        elif spec.store and (residentStep is None or spec.storeMode == 'states'):
             wholeStepBlocker = 'trajectory / state storing requires per-stage output'
         elif spatialStepper is not None:
             wholeStepBlocker = 'the spatial-history driver has no whole-step replay route'
-        elif not _stepGraphable(ctx, runningState):
+        elif residentStep is None and not _stepGraphable(ctx, runningState):
             wholeStepBlocker = 'the scheme or its configuration has no whole-step replay route'
     ctx.scratch['wholeStepGraphBlocker'] = wholeStepBlocker
-    if graphWanted and wholeStepBlocker is None:
+    if graphWanted and wholeStepBlocker is None and residentStep is not None and nSteps != 0:
+        from ..utils.cudaGraph import GraphedResidentStep
+        stepGraph = GraphedResidentStep(residentStep, runningState)
+        ctx.scratch['stepGraph'] = stepGraph
+    elif graphWanted and wholeStepBlocker is None and residentStep is None:
         from ..utils.cudaGraph import GraphedDiagnostics, GraphedIntegratorStep
         integrate = ctx.integrator.function
         if historyMethod:
@@ -929,9 +992,10 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
 
     # While the simulation runs, its time and step are device tensors at the
     # run's precision; the integrators advance `t + dt` without reading it.
-    if ctx.config.dt is not None:
+    if ctx.config.dt is not None and residentStep is None:
         ctx.config.dt = deviceScalar(ctx.config.dt, ctx)
-    pipelined = stepGraph is not None and ctx.config.compute.pipelineOutputs
+    # Resident replay updates the same buffers consumed by output hooks.
+    pipelined = stepGraph is not None and residentStep is None and ctx.config.compute.pipelineOutputs
     ctx.scratch['stepTimingScope'] = ('pipelined launch-to-finish (includes overlapped output)' if pipelined
                                      else 'CUDA integration events' if ctx.device.type == 'cuda'
                                      else 'CPU integration wall clock')
@@ -959,10 +1023,11 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # Previous outputs have consumed their stage data. Release it before
         # entering the next integrator call; the accepted system stays live.
         stepResult = None
-        ctx.config.dt = deviceScalar(ctx.config.dt, ctx)
-        step_dt=ctx.config.dt
+        if residentStep is None:
+            ctx.config.dt = deviceScalar(ctx.config.dt, ctx)
+        step_dt = ctx.config.dt
         try:
-            with _Timer(ctx.device) as timer:
+            with _Timer(ctx.device, deferred=residentStep is not None) as timer:
                 if nativeLayout is not None:
                     runningState,ctx.config,ctx.schemeConfig,changed=nativeLayout.prepare(runningState,ctx.config,ctx.schemeConfig)
                     if changed and stepGraph is not None:stepGraph.invalidateLayout()
@@ -972,7 +1037,9 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                         recoveryBoundary = captureBoundary(ctx, runningState)
                 with record_function("[runner] integrator step"), \
                         collectStepDecisions(capturing=False) as stepDecisions:
-                    if stepGraph is not None:
+                    if residentStep is not None:
+                        stepResult = stepGraph() if stepGraph is not None else residentStep(runningState)
+                    elif stepGraph is not None:
                         stepResult = stepGraph(runningState, ctx.config.dt, ctx.config, ctx.schemeConfig,
                                                verbose=spec.verbose)
                     elif spatialStepper is not None:
@@ -1022,7 +1089,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         # `postStep` cannot otherwise reach -- neither gets `stepResult`, only
         # `runningState`. Stashed here, read with `getattr(..., None)` by anything
         # that wants it; `None` for every scheme that sets nothing extra.
-        ctx.scratch['lastStageUpdate'] = stepResult.stages[-1].update if stepResult.stages else None
+        ctx.scratch['lastStageUpdate'] = (runningState.rates if residentStep is not None else
+                                          stepResult.stages[-1].update if stepResult.stages else None)
 
         # Absolute step number: equal to `i` for a fresh run (offset 0), or
         # continues from where `spec.resumeFrom`'s checkpoint left off -- used
@@ -1033,6 +1101,14 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         absStep = i + spec.resumeStepOffset
         callAudit.markStep()    # no-op unless the call audit is on (warpSPHCore/callAudit.py)
 
+        observation = None
+        if residentStep is not None:
+            observation = _readResidentStep(ctx, runningState)
+            if observation['invalid']:
+                result.diverged = True
+                result.stopReason = _residentFailure(observation)
+                say(f'[warpSPH] stopping on {result.stopReason}')
+                break
         discardSpatialHistory = False
         if case.postStep is not None:
             with record_function("[runner] case postStep hook"):
@@ -1054,7 +1130,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                     except TypeError:
                         afterHook = None
                     discardSpatialHistory = beforeHook is None or beforeHook != afterHook
-        t, vmax = _readAccepted(ctx, runningState, nativeLayout, stepRead)
+        t, vmax = ((observation['time'], observation['maxSpeed']) if observation is not None else
+                   _readAccepted(ctx, runningState, nativeLayout, stepRead))
         if rowCommunication is None and _rejectNonFiniteStep(result, say, absStep, t, vmax):
             break
         if case.timestep is not None:
@@ -1091,6 +1168,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
             case.acceptedStep(ctx, runningState, absStep + 1)
 
         row = {'step': absStep, 't': t, 'stepTime_ms': timer.elapsed_ms}
+        if observation is not None:
+            row.update(dt=observation['dt'], maxVelocity=vmax)
         if spatialStepper is not None:
             row['coverageRenewals'] = runningState.spatialContext.coverage_renewals
         if nativeLayout is not None:
@@ -1100,14 +1179,17 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
                 row.update(case.diagnostics(ctx, runningState))
         result.trajectory.append(row)
 
-        last = (timeLimited and t >= spec.tLimit) or (not timeLimited and i == nSteps - 1)
+        finished = observation['finished'] if observation is not None else timeLimited and t >= spec.tLimit
+        last = finished or (not timeLimited and i == nSteps - 1)
         if progress is not None and spatialStepper is None:
             with record_function("[runner] progress bar"):
                 _showStep(progress, i, None if timeLimited else nSteps, row, spec.tLimit, force=last)
 
         with record_function("[runner] plot and store"):
-            _plotAndStore(ctx, case, spec, runningState, stepResult, absStep, extraData,
-                          groups, outputCadence, acceptedTime=t, final=last)
+            frame = absStep + 1 if observation is not None else absStep
+            _plotAndStore(ctx, case, spec, runningState, stepResult, frame, extraData,
+                          groups, outputCadence, acceptedTime=t, final=last,
+                          outputDue=bool(observation['outputDue']) if observation is not None else None)
 
         if spatialStepper is not None:
             # Every hook/output above consumed this step in its evaluated input
@@ -1163,7 +1245,8 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         renderedFrames = _newFrames(ctx.imagePath, previousFrames)
         ctx.scratch['renderedFrames'] = len(renderedFrames)
         if spec.video:
-            result.videoPath = encodeFrames(ctx.imagePath, ctx.exportPath, frames=renderedFrames)
+            result.videoPath = encodeFrames(ctx.imagePath, ctx.exportPath, frames=renderedFrames,
+                                            framerate=spec.videoFps, gif=spec.videoGif)
 
     _teardownPlot(ctx)
 
@@ -1352,6 +1435,11 @@ class _RenderThread:
         from ..utils.cudaGraph import _cloneState
         snapshot = _cloneState(state)
         frameContext = replace(ctx)
+        if ctx.bundle is not None and ctx.bundle.residentStep is not None:
+            snapshot.t = state.t.clone()
+            snapshot.rates = state.plotRates()
+            frameContext.config = replace(ctx.config)
+            frameContext.scratch = dict(ctx.scratch)
         frameContext.recordTime(snapshot, ctx.readTime(state))
         ready = None
         if self.stream is not None:
@@ -1575,20 +1663,25 @@ class _TrajectoryCadence:
 
 def _plotAndStore(ctx: RunContext, case: Case, spec: CaseSpec, state, stepResult,
                   i: int, extraData: Dict[str, Any], groups, outputCadence,
-                  acceptedTime: float, final: bool) -> None:
+                  acceptedTime: float, final: bool, outputDue: bool | None = None) -> None:
     """Write plots, periodic checkpoints, and selected accepted trajectory frames."""
-    if spec.plot and case.updatePlot is not None and i > 0 and \
-            (i % spec.plotInterval == 0 or final):
-        renderer = ctx.scratch.get('renderThread')
-        if renderer is not None:
-            renderer.submitFrame(case.updatePlot, ctx, state, ctx.scratch.get('plot'), i)
-        else:
-            case.updatePlot(ctx, state, ctx.scratch.get('plot'), i)
-        collectFrameGarbage(ctx)
+    if spec.plot and case.updatePlot is not None and i > 0:
+        alarm = ctx.scratch.get('velocityAlarmMonitor')
+        alarmFrames = alarm is not None and alarm.level is not None and alarm.plotInterval
+        byInterval = outputDue is None or alarmFrames
+        if final or outputDue or (byInterval and i % spec.plotInterval == 0):
+            renderer = ctx.scratch.get('renderThread')
+            if renderer is not None:
+                renderer.submitFrame(case.updatePlot, ctx, state, ctx.scratch.get('plot'), i)
+            else:
+                case.updatePlot(ctx, state, ctx.scratch.get('plot'), i)
+            collectFrameGarbage(ctx)
 
     if not spec.store:
         return
-    if outputCadence is not None:
+    if outputDue is not None:
+        store = outputDue or final
+    elif outputCadence is not None:
         store = outputCadence.due(i, acceptedTime, final=final)
     else:
         store = i % max(1, spec.storeInterval) == 0 or final
@@ -1610,7 +1703,7 @@ def _plotAndStore(ctx: RunContext, case: Case, spec: CaseSpec, state, stepResult
                                    stages=stepResult.stages,
                                    exportStagesAdjacency=True, extraData=frameExtra,
                                    acceptedTime=ctx.readTime(state),
-                                   **_checkpointOptions(ctx, state, i + 1))
+                                   **_checkpointOptions(ctx, state, i if outputDue is not None else i + 1))
             ctx.scratch['stateFilesWritten'] += 1
 
 
@@ -1625,6 +1718,8 @@ def _showStep(progress, i: int, nSteps: Optional[int], row: Dict[str, float],
         return
     if nSteps is None:  # time-limited: the bar is a 1000-tick scale over t
         progress.n = min(progress.total, int(row['t'] / tLimit * progress.total))
+    elif force:
+        progress.n = i + 1
     progress.set_description(_describeStep(i, nSteps, row, tLimit))
     # Throttle from completion: a slow terminal must not consume the interval
     # itself and make the next step redraw immediately.

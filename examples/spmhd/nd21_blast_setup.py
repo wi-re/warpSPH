@@ -1,6 +1,6 @@
 """Setup-only Tricco & Price (2012) blast on the NDSPMHD v2.1 rotor solver deck."""
 
-BLAST_PAPER = 'https://users.monash.edu.au/~dprice/pubs/spmhd/TriccoPrice2012.pdf#page=14'
+from warpSPH.configurations.spmhdPresets import BLAST_PAPER
 
 _SETUP = """subroutine setup
  use dimen_mhd, only:ndim

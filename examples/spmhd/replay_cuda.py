@@ -13,7 +13,7 @@ from cuda_history import History, fields
 from decks import configuration, settings
 from nd21_2d_reference import CASES, CLOCKS, VORTEX, deckMetadata, traceColumns
 from nd21_reference import RYU, SHOCK_RESISTIVITY, columns as shockColumns, inputs, resistivityLabel
-from run_cuda import build
+from warpSPH.initializers.spmhd import buildSPMHD as build
 from signed_replay import SignedReplay
 from validate_nd21_2d import STATE, metric
 from stepper import SPMHDGraph

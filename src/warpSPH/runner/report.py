@@ -283,6 +283,8 @@ def describeRun(ctx, state, nSteps: int, timeLimited: bool) -> None:
     if timeLimited:
         print(_row('duration', f'until t = {spec.tLimit:g} '
                                f'(dt is recomputed each step)'))
+    elif 'stepObservation' in ctx.scratch:
+        print(_row('duration', f'up to {nSteps:,} accepted steps, until t = {spec.tLimit:g}'))
     elif spec.resumeFrom:
         duration = f'{nSteps:,} resumed steps | start t = {ctx.readTime(state):g}'
         if spec.nSteps is None:
@@ -308,12 +310,14 @@ def _plannedOutput(ctx) -> None:
         return
 
     what = []
+    if 'stepObservation' in ctx.scratch:
+        what.append(f'output every {ctx.schemeConfig.outputInterval:g} simulation time units')
     if spec.store:
         what.append('trajectory.h5' if spec.storeMode == 'trajectory'
-                    else f'states every {spec.storeInterval} steps')
+                    else 'states' if 'stepObservation' in ctx.scratch else f'states every {spec.storeInterval} steps')
     if spec.plot:
-        what.append(f'frames every {spec.plotInterval} steps '
-                    f'({ctx.scratch.get("plotBackend", "?")})')
+        frames = 'frames' if 'stepObservation' in ctx.scratch else f'frames every {spec.plotInterval} steps'
+        what.append(f'{frames} ({ctx.scratch.get("plotBackend", "?")})')
     if spec.video:
         what.append('video')
     print(_row('output', ctx.exportPath))

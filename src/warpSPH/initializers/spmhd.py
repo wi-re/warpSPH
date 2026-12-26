@@ -4,12 +4,13 @@ from dataclasses import dataclass
 
 import torch
 import warp as wp
-from warpSPHCore import DomainDescription
 from warpSPHCore.type_config import get_torch_precision
 
-from ..modules.eos.idealGas import idealGasEOS
+from ..configurations.spmhd import spmhdDomain
+from ..modules.eos.idealGas import idealGasEOS, idealGasPressure
 from ..modules.spmhd.boundaries import launchFixed
 from ..modules.spmhd.density import SPMHDDensity
+from ..sample.spmhd import sampleSPMHD
 from ..schemes.experimental.spmhd import evaluateSPMHD, prepareSPMHD
 from ..modules.timestep.spmhd import DECISION_FIELDS, SPMHDTimestep
 from ..systems.spmhd import SPMHDSystem, SPMHDUpdate
@@ -65,7 +66,7 @@ def _initializeRates(system, config):
 
 
 def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, initialPressure=None,
-                    boundedCandidates=False):
+                    boundedCandidates=False, domain=None):
     """Convert primitive B and evaluate rates, optionally seeding scalar or particle pressures."""
     if state.fixedParent is None:
         state.fixedParent = torch.full_like(state.kinds, -1)
@@ -73,12 +74,13 @@ def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, init
         state.conductivity = torch.full_like(state.internalEnergies, config.alphaUMin)
     _validate(state, config)
     x = state.positions
-    domain = DomainDescription(x.new_tensor(config.xmin), x.new_tensor(config.xmax),
-                               x.new_tensor(config.periodic, dtype=torch.bool), config.dim)
+    if domain is None:
+        domain = spmhdDomain(config, device=x.device, dtype=x.dtype)
     def intFlag(value=0):
         return x.new_full((1,), value, dtype=torch.int32)
 
     system = SPMHDSystem(state=state, domain=domain, rates=SPMHDUpdate.allocate(state),
+                         schemeConfig=config,
                          t=x.new_zeros(1), dt=x.new_zeros(1), lastDt=x.new_zeros(1),
                          step=intFlag(), outputIndex=intFlag(), outputDue=intFlag(1), finished=intFlag(),
                          running=intFlag(1), decision=x.new_empty(len(DECISION_FIELDS)))
@@ -88,7 +90,7 @@ def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, init
         for module in ('boundaries', 'rates'):
             wp.load_module(f'warpSPH.modules.spmhd.{module}', device=stream.device)
         density = SPMHDDensity(state, config, maxSupport=maxSupport, neighborsPerParticle=neighborsPerParticle,
-                               boundedCandidates=boundedCandidates)
+                               boundedCandidates=boundedCandidates, domain=domain)
         clock = SPMHDTimestep(system, config)
         system.workspace = SPMHDWorkspace(SPMHDUpdate.allocate(state), density, clock)
         system.adjacency = density.neighbors.adjacency
@@ -114,3 +116,23 @@ def initializeSPMHD(state, config, *, maxSupport, neighborsPerParticle=128, init
         clock.evaluate()
         clock.observe(density.status, density.neighbors.status)
     return system
+
+
+def buildSPMHD(config, *, device='cuda', boundedCandidates=True, domain=None):
+    """Sample a preset and prepare its release startup state."""
+    state = sampleSPMHD(config, device=device)
+    # This bounds cell width, not physical support. Any violation stops the run.
+    if config.phantom:
+        return initializeSPMHD(state, config, maxSupport=3.25*config.psep, neighborsPerParticle=256,
+                               boundedCandidates=boundedCandidates, domain=domain)
+    width = {'mstable': 4.5, 'morstang': 6., 'mrotor': 4., 'mblast': 6., 'msheet': 6., 'jadvect': 4.5, 'kh': 4.5,
+             'mshk1': 26., 'mshk3': 5., 'mshk7': 5., 'mshk1-2d': 8.}
+    # The archived unstable wave expands beyond 6.26 spacings in the
+    # reference. Reserve room for rarefaction without clipping physical h.
+    if config.case == 'mstable' and config.imagforce == 3 and config.equilibriumBeta is None:
+        width['mstable'] = 9.
+    pressure = 1. if config.case == 'mrotor' else None
+    if config.case in ('mblast', 'kh', 'msheet'):
+        pressure = idealGasPressure(state.densities, state.internalEnergies, config.gamma)
+    return initializeSPMHD(state, config, maxSupport=width[config.case]*config.psep, initialPressure=pressure,
+                           domain=domain)

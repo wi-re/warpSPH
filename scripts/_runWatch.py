@@ -16,8 +16,9 @@ Use::
 
 from __future__ import annotations
 
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import Any, Dict
 
 
@@ -108,6 +109,29 @@ def withPseudoIterationDiagnostics(case):
     return replace(case, diagnostics=diagnostics)
 
 
+def _fieldPublisher(publisherType, name, fields):
+    class FieldPublisher(publisherType):
+        _additionalFields = None
+
+        @contextmanager
+        def observing(self, ctx, system):
+            # The native publisher repeatedly reads state.t while servicing
+            # the viewer. Reuse the runner's accepted-time observation.
+            self._additionalFields = lambda: fields(ctx, system)
+            try:
+                yield SimpleNamespace(t=ctx.readTime(system), state=system.state)
+            finally:
+                self._additionalFields = None
+
+        def snapshot(self, arrays, **metadata):
+            if self._additionalFields is not None:
+                arrays = dict(arrays)
+                arrays.update(self._additionalFields())
+            return super().snapshot(arrays, **metadata)
+
+    return FieldPublisher(name)
+
+
 def runWithViewer(case, launch, output, *, name):
     """Register an observed checkout run through the native publisher.
 
@@ -118,40 +142,68 @@ def runWithViewer(case, launch, output, *, name):
     from pathlib import Path
     from shutil import copy2
 
+    if __package__:
+        from ._runBudget import publisher_receipt
+    else:
+        from _runBudget import publisher_receipt
+
     output = Path(output)
     publisher = None
+    fields = case.viewerFields
     bound_case = None
     final = None
     with ExitStack() as receipts:
         def initial(ctx, state):
             nonlocal publisher, bound_case, final
+            # extraData also supplies metadata for later HDF5 frames.
+            if fields is not None and publisher is not None:
+                return case.extraData(ctx, state) if case.extraData else {}
             if publisher is None:
                 try:
                     from warpsph_remote import publisher as remote
-                    from _runBudget import publisher_receipt
 
                     for source in (Path(__file__), Path(__file__).with_name('_runBudget.py')):
                         copy2(source, output / source.name)
                     copy2(remote.__file__, output / 'publisher.py')
-                    publisher = remote.SimulationPublisher(name)
+                    if fields is not None:
+                        publisher = _fieldPublisher(remote.SimulationPublisher, name, fields)
+                    else:
+                        publisher = remote.SimulationPublisher(name)
                 except Exception as error:
                     raise RuntimeError(f'Could not register {name} with warpSPHRemote: {error}') from error
-                bound_case = publisher.bind_case(case)
+                if fields is None:
+                    bound_case = publisher.bind_case(case)
                 final = receipts.enter_context(publisher_receipt(publisher, output, name=name))
                 print(f'Remote run registered: {publisher.id} at {publisher.info["endpoint"]}', flush=True)
-            return bound_case.extraData(ctx, state)
+            if fields is None:
+                return bound_case.extraData(ctx, state)
+            data = case.extraData(ctx, state) if case.extraData else {}
+            with publisher.observing(ctx, state) as frame:
+                publisher.initial_state(ctx, frame)
+            return data
 
         def post(ctx, state, step):
             bound_case.postStep(ctx, state, step)
 
+        def accepted(ctx, state, step):
+            if case.acceptedStep is not None:
+                case.acceptedStep(ctx, state, step)
+            with publisher.observing(ctx, state) as frame:
+                publisher.post_step(ctx, frame, step)
+
         try:
-            result = launch(replace(case, extraData=initial, postStep=post))
+            hooks = dict(acceptedStep=accepted) if fields is not None else dict(postStep=post)
+            result = launch(replace(case, extraData=initial, **hooks))
             if publisher is not None:
                 publisher.recording(result.ctx)
                 failed = result.diverged or result.stopReason
                 if not failed:
                     step = result.ctx.spec.resumeStepOffset + result.nSteps
-                    publisher.finish(result.ctx, result.state, step)
+                    if fields is None:
+                        publisher.finish(result.ctx, result.state, step)
+                    else:
+                        with publisher.observing(result.ctx, result.state) as frame:
+                            publisher.finish(result.ctx, frame, step)
                     publisher.update(step=step, time=result.ctx.readTime(result.state),
                                      dt=float(result.ctx.config.dt),
                                      particles=int(result.state.state.positions.shape[0]))

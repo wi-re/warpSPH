@@ -8,7 +8,8 @@ import torch
 import warp as wp
 
 from decks import VOLUME, configuration, settings
-from warpSPH.modules.spmhd.neighbors import _domain, makeKernelTable
+from test_rates import _pairDomain
+from warpSPH.modules.spmhd.neighbors import makeKernelTable
 from warpSPH.modules.spmhd.rates import launchRates
 from warpSPH.modules.timestep.spmhd import DECISION_FIELDS, SPMHDTimestep
 from warpSPH.sample.spmhd_phantom import phantomWaveResolution, samplePhantomWave
@@ -72,7 +73,7 @@ def test_seed_modes_activate_both_conjugate_terms_and_the_clock():
     csr.neighborList = wp.array([1, 0], dtype=index_t, device='cpu')
     csr.neighborOffsets = wp.array([0, 1], dtype=offset_t, device='cpu')
     csr.numNeighbors = wp.array([1, 1], dtype=wp.int32, device='cpu')
-    neighbors = SimpleNamespace(adjacency=csr, domain=_domain(config.xmin, config.xmax, config.periodic, 'cpu'),
+    neighbors = SimpleNamespace(adjacency=csr, domain=_pairDomain(config),
                                 table=makeKernelTable(config.dim, config.ikernel, 'cpu'))
 
     def evaluate(sigma):

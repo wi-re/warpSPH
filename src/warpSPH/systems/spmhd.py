@@ -123,13 +123,22 @@ class SPMHDSystem(BaseSystem):
     schemeConfig: 'SPMHDConfig | None' = None
     ghostViscosity: torch.Tensor | None = None
 
+    def plotRates(self):
+        """Freeze the retained divergence before the next in-place graph replay."""
+        return replace(self.rates, divergence=self.rates.divergence.clone())
+
+    def stepObservation(self):
+        """Read the packed device clock, safety status and progress metrics once."""
+        from ..modules.timestep.spmhd import DECISION_FIELDS
+        return dict(zip(DECISION_FIELDS, self.decision.detach().cpu().tolist(), strict=True))
+
     def priorStep(self, config):
         """Reuse the release endpoint rates with the accepted drift velocity."""
         velocity = self.state.velocities[:, :config.dim]
         acceleration = self.rates.dvdt[:, :config.dim]
         if config.hasFixed:
             velocity, acceleration = fixedDrift(self.state, velocity, acceleration)
-        return StageResult(update=replace(self.rates, dxdt=velocity, driftAcceleration=acceleration))
+        return StageResult(update=replace(self.rates, dxdt=velocity, driftAcceleration=acceleration), aux=())
 
     def initializeNewState(self, *, schemeConfig, borrowStageFields=False, **kwargs):
         state = self.state.initializeNewState(borrowStageFields=borrowStageFields)

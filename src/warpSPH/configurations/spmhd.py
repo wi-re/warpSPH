@@ -1,13 +1,33 @@
-"""Private controls for the graph-captured SPMHD scheme.
+"""Controls for the experimental SPMHD scheme.
 
 Integer choices follow the input switches in NDSPMHD v2.1. Benchmark
 sampling and release presets are separate from the numerical controls.
 """
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import math
+import re
 
 
 PHANTOM_SEED_CASES = ("seed16", "seed32")
+
+
+def spmhdDomain(config, *, device, dtype):
+    """Build the release domain, including asymmetric bounds and per-axis periodicity."""
+    import torch
+    from warpSPHCore import DomainDescription
+    return DomainDescription(torch.tensor(config.xmin, device=device, dtype=dtype),
+                             torch.tensor(config.xmax, device=device, dtype=dtype),
+                             torch.tensor(config.periodic, device=device, dtype=torch.bool), config.dim)
+
+
+def phantomWaveResolution(case):
+    """Extract the longitudinal resolution from a Phantom volume deck name."""
+    if case in PHANTOM_SEED_CASES:
+        return int(case.removeprefix('seed'))
+    match = re.fullmatch(r'(?:fast|slow|alfven)([1-9][0-9]*)', case)
+    if match is None or int(match[1]) < 8:
+        raise ValueError(f'Unknown Phantom v1.0 wave deck {case}')
+    return int(match[1])
 
 
 @dataclass(frozen=True)
@@ -150,3 +170,14 @@ class SPMHDConfig:
         if self.cleanSigma is not None and (
                 self.idivbzero or not math.isfinite(self.cleanSigma) or self.cleanSigma < 0.):
             raise ValueError('Constrained cleaning requires sigma >= 0 and the native switch off')
+
+
+def spmhdConfigToDict(config):
+    return asdict(config)
+
+
+def dictToSPMHDConfig(values):
+    fields = dict(values)
+    for name in ('xmin', 'xmax'):
+        fields[name] = tuple(fields[name])
+    return SPMHDConfig(**fields)

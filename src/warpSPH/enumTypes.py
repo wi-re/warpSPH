@@ -18,6 +18,7 @@ __all__ = [
     'IncompressibleSPHScheme',
     'ArtificialCompressibleSPHScheme',
     'PressureSmoothingScheme',
+    'MagneticSPHScheme',
     'WaveEquationScheme',
     'EquationOfState',
     'DensityDiffusionScheme', 'DualDensityModes',
@@ -183,6 +184,11 @@ def isArtificialCompressibleScheme(scheme) -> bool:
 def isIncompressibleScheme(scheme) -> bool:
     """Whether a supported scheme uses pressure projection rather than an EOS."""
     return isinstance(scheme, IncompressibleSPHScheme)
+
+
+class MagneticSPHScheme(Enum):
+    """Experimental smoothed particle magnetohydrodynamics."""
+    SPMHD = 0
 
 
 class WaveEquationScheme(Enum):

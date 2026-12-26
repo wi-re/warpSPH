@@ -53,18 +53,39 @@ class History:
         self.starts = [torch.cuda.Event(enable_timing=True) for _ in self.slots]
         self.ends = [torch.cuda.Event(enable_timing=True) for _ in self.slots]
 
+        self.pending = 0
+
+    def _copy(self, slot):
+        if self.sweeps is not None:
+            self.slab[slot, -1:].copy_(self.sweeps)
+        torch._foreach_copy_(self.slots[slot], self.sources)
+
+    def append(self):
+        """Snapshot a runner-owned accepted state without advancing the solver."""
+        self._copy(self.pending)
+        self.pending += 1
+        if self.pending == len(self.slots):
+            yield from self.flush()
+
+    def flush(self):
+        if self.pending:
+            count, self.pending = self.pending, 0
+            yield from self._rows(self.slab[:count].cpu().numpy())
+
     def capture(self, graph=None):
-        count = len(self.slots) if graph else 1
-        for slot in range(count):
-            if graph:
-                self.starts[slot].record()
-                graph.step()
-                self.ends[slot].record()
-            if self.sweeps is not None:
-                self.slab[slot, -1:].copy_(self.sweeps)
-            torch._foreach_copy_(self.slots[slot], self.sources)
-        batch = self.slab[:count].cpu().numpy()
-        for i, row in enumerate(batch):
+        """Isolated transition diagnostic with an externally restored input."""
+        if len(self.slots) != 1 or self.pending:
+            raise ValueError('Isolated replay requires a single empty slot')
+        if graph:
+            self.starts[0].record()
+            graph.step()
+            self.ends[0].record()
+        clock, data = next(self.append())
+        elapsed = self.starts[0].elapsed_time(self.ends[0]) if graph else 0.
+        yield clock, data, elapsed
+
+    def _rows(self, batch):
+        for row in batch:
             clock = dict(zip(DECISION_FIELDS, row[self.offset:self.offset+len(DECISION_FIELDS)], strict=True))
             data = dict(zip(self.names, row[:self.offset].reshape(-1, self.n), strict=True))
             data['gradh'] = np.reciprocal(data.pop('omega'))
@@ -81,7 +102,4 @@ class History:
                 data['dtClean'] = clock['dtClean']
             data.update({k: clock[k] for k in ('time', 'dt', 'dtCourant', 'dtForce', 'dtAV')})
             data['p'] = idealGasPressure(data['rho'], data['u'], self.config.gamma)
-            elapsed = self.starts[i].elapsed_time(self.ends[i]) if graph else 0.
-            yield clock, data, elapsed
-            if clock['finished']:
-                break
+            yield clock, data

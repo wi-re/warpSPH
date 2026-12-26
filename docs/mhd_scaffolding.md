@@ -5,17 +5,81 @@ formulation and its validation gates. The [driven turbulence plan](../DRIVEN_TUR
 owns magnetic extensions to meshless fluxes and forcing. Both can use the
 [independent continuum references](../scripts/_mhdReference.py).
 
+## Running a magnetic case
+
+The experimental `SPMHD` scheme is available through the normal runner in
+this worktree. Use the Warp backend on a CUDA device with graph conditionals
+(CUDA 12.4+). The CLI defaults to FP64 for magnetic cases. For Python, call
+`warpSPHBootstrap.bootstrap(precision='float64')` before importing warpSPH.
+A preset supplies the particle spacing, geometry, kernel, release switches,
+Courant factor and output times together. Use `--help` on each case to list
+the available presets.
+
+```bash
+warpsph-run spmhdOrszagTang --preset ot32 --plot --video --no-show --progress \
+    --exportRoot reports/spmhd/normal --velocityAlarmPlotInterval 1 --stallProgress 1e-3
+warpsph-run spmhdShockTube --preset mshk1 --plot --video --no-show --progress \
+    --exportRoot reports/spmhd/normal --velocityAlarmPlotInterval 1 --stallProgress 1e-3
+warpsph-run spmhdPhantomWave --preset fast22 --plot --video --no-show --progress \
+    --exportRoot reports/spmhd/normal --velocityAlarmPlotInterval 1 --stallProgress 1e-3
+```
+
+| Case | Example preset | Physical problem |
+|---|---|---|
+| `spmhdShockTube` | `mshk1`, `mshk3`, `mshk7` | Brio–Wu, Ryu–Jones and Tóth |
+| `spmhdBrioWu2d` | `mshk1-2d` | Planar shock with fixed strips |
+| `spmhdAlfven` | `wave16`, `munstable` | Oblique Alfvén waves |
+| `spmhdOrszagTang` | `ot32` | Periodic vortex |
+| `spmhdRotor` | `mrotor` | Magnetic braking |
+| `spmhdBlast` | `blast32` | Magnetized blast |
+| `spmhdCurrentLoop` | `jadvect` | Field advection |
+| `spmhdCurrentSheet` | `sheet32` | Double current sheet |
+| `spmhdLayer` | `kh32` | Kelvin–Helmholtz instability |
+| `spmhdContact` | `contact32` | Pressure-balanced contact |
+| `spmhdEquilibrium` | `eq1-ordered-f6` | Tensile stability |
+| `spmhdOhmic` | `ohmic16-high` | Ohmic diffusion |
+| `spmhdPhantomWave` | `fast22`, `slow22`, `alfven16` | Three-dimensional periodic waves |
+| `spmhdSeed` | `seed16` | Longitudinal divergence and cleaning |
+
+The [case declarations](../src/warpSPH/cases/magnetic/spmhd.py) also
+support `run(importCase('spmhdOrszagTang'), params={'preset': 'ot32'}, ...)`
+with `importCase` from `warpSPH.cases` and `run` from `warpSPH.runner`.
+A versioned run document selects the same preset as its `variant`.
+Use `--nSteps` for a short prefix. The first NDSPMHD iteration has zero
+elapsed time. Phantom advances immediately. The release clock determines
+the frame schedule and the runner includes a final frame at an early stop.
+The default magnetic movie runs at eight frames per second. Use
+`--videoFps` to change playback speed and `--videoGif` to request a GIF.
+
+The panels show density, physical B components, retained force divergence
+and the native cleaning scalar. The [checkout viewer adapter](../scripts/_runWatch.py)
+publishes `magneticField`, `divB`, `cleaning` and pressure on requested snapshots.
+Use `--store --storeMode trajectory` to keep graph replay while exporting
+the native `field` and `cleaning` arrays. For `imhd=1` multiply `field`
+by density to get B. Velocity and B always have three components.
+Full stage exports use eager stepping. They retain the incoming derivative
+and evaluated endpoint, omitting the transient neighbor workspace.
+The runner reads the release clock and safety reductions together once
+per accepted step. When plotting, the render thread transfers the display
+columns together before VisPy filters particles for each panel. Restart, reordered particles and
+a different integrator are outside the supported release path.
+
+To compare with a release, [run_cuda.py](../examples/spmhd/run_cuda.py)
+attaches a full-history recorder and the native viewer to these same
+cases. It writes the numeric histories and a copy of the runner movie
+beside the normal export directory. The recorder uses bounded batches
+on the device and retains one host row per step. Ordinary cases omit
+this recorder. The specialized one-step replay tools are diagnostics
+for restoring independent reference states.
+
 ## Warp CUDA particle solver
 
-Use a Warp backend with CUDA graph conditionals (CUDA 12.4+). The
-[experimental scheme](../src/warpSPH/schemes/experimental/spmhd.py)
-assembles the selected numerical operators for the line, plane and volume decks. This branch
-does not register a public runner switch. Use the repository environment
-with this checkout first on the Python path. The release comparisons
-require Core FP64. Warp kernels specialize on the Core scalar type.
+The [registered experimental scheme](../src/warpSPH/schemes/experimental/spmhd.py)
+assembles the numerical operators for all three dimensions. Warp kernels
+specialize on the Core scalar type. Release comparisons require FP64.
 
 - [Configuration](../src/warpSPH/configurations/spmhd.py) contains
-  physical and numerical controls. [Decks](../examples/spmhd/decks.py)
+  physical and numerical controls. [Presets](../src/warpSPH/configurations/spmhdPresets.py)
   choose the benchmark constants and domain.
 - [Sampling](../src/warpSPH/sample/spmhd.py) fills primitive data on
   CUDA. [State, update and system](../src/warpSPH/systems/spmhd.py) use
@@ -57,7 +121,7 @@ require Core FP64. Warp kernels specialize on the Core scalar type.
   ideal-gas pressure and sound speed, per-side pressure weighting and
   the raw pair velocity with the hydro operators. The magnetic stress,
   induction, cleaning and release dissipation coefficients belong here.
-- The [benchmark driver](../examples/spmhd/stepper.py) invokes the
+- The [registered step](../src/warpSPH/schemes/experimental/spmhd.py) invokes the
   synchronized `leapFrog` driver from `warpSPHIntegrators`. Shared
   position and tagged component updates perform the drift and
   trapezoidal correction. The system's `preprocess` hook predicts
@@ -87,22 +151,6 @@ require Core FP64. Warp kernels specialize on the Core scalar type.
   status failures stop advancement. The [verification
   exporter](../examples/spmhd/cuda_history.py) reads a bounded block of
   snapshots outside the solver. Full adaptive trajectories are forward-only.
-
-To build an unregistered example from the repository root, put
-`examples/spmhd` on the Python path and use the same sequence as
-[run_cuda.py](../examples/spmhd/run_cuda.py).
-
-```python
-from decks import configuration
-from run_cuda import build
-from stepper import SPMHDGraph
-
-config = configuration("ot32")
-system = build(config)
-graph = SPMHDGraph(system, config)
-graph.step()  # zero-time startup
-graph.step()  # first physical step
-```
 
 Use the monitored CLI below to run whole trajectories. The [matrix
 driver](../examples/spmhd/matrix_cuda.py) can also score multiple
@@ -178,7 +226,7 @@ Warp solver. The validator preserves this discrepancy separately.
 Startup evaluates derivatives twice before raising the viscosity coefficient
 to the local target. The [viscosity predictor](../src/warpSPH/modules/spmhd/viscosity.py)
 uses immediate growth and implicit decay with the predicted sound speed.
-The [shared leapfrog](../examples/spmhd/stepper.py) starts with a positive
+The [shared leapfrog](../src/warpSPH/schemes/experimental/spmhd.py) starts with a positive
 interval here. The release stores reciprocal Ω, div v and the switch
 coefficients in FP32 even in its double build. The velocity criterion in
 [step_leapfrog.F90](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/step_leapfrog.F90)
@@ -422,7 +470,7 @@ Include scalar `gamma=2` and `mu=1` alongside the primitive arrays and time.
   absolute normal velocity jump. This differs from the example in
   [Price (2012), Eq. 138](https://arxiv.org/pdf/1012.1885#page=35).
 * The [state](../src/warpSPH/systems/spmhd.py) distinguishes accepted
-  values from retained predictor rates. The [leapfrog step](../examples/spmhd/stepper.py)
+  values from retained predictor rates. The [leapfrog step](../src/warpSPH/schemes/experimental/spmhd.py)
   predicts a full step, evaluates one fresh set of rates and corrects
   velocity, field, u, h and viscosity by the trapezoidal rule. Density
   stays at the predictor sum. The [clock](../src/warpSPH/modules/timestep/spmhd.py)
@@ -450,7 +498,7 @@ Each buffer has three fixed particles at nominal resolution. Their
 positions follow the closest interior row while their velocities remain
 prescribed. [Density iteration](../src/warpSPH/modules/adaptiveSupport/residentMonaghan.py)
 copies the parent density, h and Ω. For `ihvar=3` the Tóth corrector keeps
-the iterated h. The [benchmark driver](../examples/spmhd/stepper.py)
+the iterated h. The [registered step](../src/warpSPH/schemes/experimental/spmhd.py)
 also copies boundary primitives and rates at scheduled writes. Changing
 the dump interval can therefore change the integration.
 

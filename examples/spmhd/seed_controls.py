@@ -1,8 +1,7 @@
 """Explicit controls and full-dump diagnostics for the longitudinal mode."""
-from dataclasses import replace
-
 import numpy as np
 
+from warpSPH.configurations.spmhdPresets import withCourant
 from warpSPH.sample.spmhd_phantom import XMIN, XMAX
 
 
@@ -19,14 +18,6 @@ def seedDecay(sigma):
     if sigma is None:
         return 0.
     return 1.e-30 if sigma == 0. else sigma
-
-
-def withCourant(config, courant):
-    if courant is None:
-        return config
-    if not config.phantomSeed or courant not in (.15, .3):
-        raise ValueError('Only seed cases support the controlled Courant sweep')
-    return replace(config, courantFactor=courant)
 
 
 def scoreSeed(snapshot):

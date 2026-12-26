@@ -41,7 +41,7 @@ else:
     from .schemes import *
     from .modules import *
     from .utils import *
-    from .enumTypes import EnergyScheme, AdaptiveSupportScheme, ViscositySwitch, CompressibleSPHScheme, PESPHVariant, WeaklyCompressibleSPHScheme, DensityDiffusionScheme, PressureForceScheme, IncompressibleSPHScheme, ArtificialCompressibleSPHScheme, PressureSmoothingScheme
+    from .enumTypes import EnergyScheme, AdaptiveSupportScheme, ViscositySwitch, CompressibleSPHScheme, PESPHVariant, WeaklyCompressibleSPHScheme, DensityDiffusionScheme, PressureForceScheme, IncompressibleSPHScheme, ArtificialCompressibleSPHScheme, PressureSmoothingScheme, MagneticSPHScheme
     from .sample import *
 
     __all__.extend(configurations.__all__)
@@ -55,7 +55,7 @@ else:
     from .geometry import *
     __all__.extend(geometry.__all__)
 
-    __all__.extend(['EnergyScheme', 'AdaptiveSupportScheme', 'ViscositySwitch', 'CompressibleSPHScheme', 'PESPHVariant', 'WeaklyCompressibleSPHScheme', 'DensityDiffusionScheme', 'PressureForceScheme', 'IncompressibleSPHScheme', 'ArtificialCompressibleSPHScheme', 'PressureSmoothingScheme'])
+    __all__.extend(['EnergyScheme', 'AdaptiveSupportScheme', 'ViscositySwitch', 'CompressibleSPHScheme', 'PESPHVariant', 'WeaklyCompressibleSPHScheme', 'DensityDiffusionScheme', 'PressureForceScheme', 'IncompressibleSPHScheme', 'ArtificialCompressibleSPHScheme', 'PressureSmoothingScheme', 'MagneticSPHScheme'])
 
 
     from .io.parsers import parseKernelFunctions, parseIntegrationScheme, parseViscositySwitch, parseCompressibleSPHScheme, parseAdaptiveSupportScheme

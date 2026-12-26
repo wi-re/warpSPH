@@ -52,10 +52,12 @@ import copy
 import dataclasses
 import gc
 import threading
+import time
 import warnings
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import torch
+from warpSPHCore.profiling import record_function
 
 __all__ = ['GraphedStateFunction', 'GraphedTensorFunction', 'GraphedIntegratorStep']
 
@@ -520,6 +522,30 @@ def captureResidentStep(step, running: torch.Tensor):
             with wp.ScopedCapture(stream=warpStream, external=True, force_module_load=False):
                 wp.capture_if(condition, step, stream=warpStream)
     return graph
+
+
+class GraphedResidentStep:
+    """Replay a step that updates one fixed set of buffers in place."""
+
+    def __init__(self, step, system):
+        from warpSPHIntegrators.state.specs import IntegrationResult
+
+        self.replays = 0
+        self.acceptedReplays = 0
+        self.captures = 1
+        self.result = IntegrationResult(state=system)
+        started = time.perf_counter()
+        self.graph = captureResidentStep(lambda: step(system), system.running)
+        self.captureSeconds = time.perf_counter() - started
+
+    def __call__(self):
+        with record_function('[warpSPH] - Resident CUDA replay'):
+            self.graph.replay()
+        self.replays += 1
+        return self.result
+
+    def markAccepted(self):
+        self.acceptedReplays += 1
 
 
 def _packDevice(dev) -> Tuple[List[str], List[Tuple[int, ...]], torch.Tensor]:

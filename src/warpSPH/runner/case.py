@@ -195,6 +195,10 @@ class Case:
     #: the configuration. The collection contains explicitly supplied fields.
     resolveSimulation: Optional[Callable[[CaseSpec, Collection[str]], CaseSpec]] = None
 
+    #: Additional per-particle arrays, evaluated only when the viewer requests
+    #: a snapshot of the initialized state or a completed step.
+    viewerFields: Optional[Callable[[RunContext, Any], Dict[str, Any]]] = None
+
 _REGISTRY: Dict[str, Case] = {}
 
 

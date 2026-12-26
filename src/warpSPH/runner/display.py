@@ -230,6 +230,35 @@ def resolvePlotBackend(ctx: 'RunContext') -> str:
     return 'vispy' if ctx.spec.dim >= 2 else 'matplotlib'
 
 
+def _balanceVispyRows(plotter, mosaic):
+    """Put a regular VisPy mosaic in a grid separate from the figure title."""
+    if not isinstance(mosaic, str):
+        return
+    rows = mosaic.strip().splitlines()
+    if len(rows) < 2 or len({len(row) for row in rows}) != 1:
+        return
+    labels = ''.join(rows)
+    if not labels.isalpha() or len(set(labels)) != len(labels):
+        return
+    backend = getattr(plotter, '_backend_instance', None)
+    outer = getattr(backend, '_grid_widget', None)
+    subgrids = getattr(backend, '_subgrids', None)
+    if outer is None or subgrids is None:
+        return
+
+    # VisPy's weak stretch constraints let the fixed figure title compress
+    # one data row almost to zero. Keep the title and the data grid as the
+    # only siblings, then allow the unbounded data grid to share its rows.
+    body = outer.add_grid(row=1, col=0, col_span=len(rows[0]), spacing=outer.spacing)
+    for key, (row, col) in plotter.axes.items():
+        panel = subgrids[key]
+        outer.remove_widget(panel)
+        body.add_widget(panel, row=row, col=col)
+        # Reparenting assigned new Grid size variables. Rebuild their solver
+        # on the next layout pass using VisPy's spacing setter.
+        panel.spacing = panel.spacing
+
+
 def visualizeWithFallback(ctx: 'RunContext', backend: str, **kwargs):
     """`visualize(...)`, degrading to matplotlib if `backend` cannot start.
 
@@ -260,6 +289,9 @@ def visualizeWithFallback(ctx: 'RunContext', backend: str, **kwargs):
                   f'Pass --plotBackend matplotlib to select it directly.')
         backend = 'matplotlib'
         plotter = visualize(backend=backend, **kwargs)
+
+    if backend == 'vispy':
+        _balanceVispyRows(plotter, kwargs.get('mosaic', 'A'))
 
     # What the banner and the report quote -- the backend that actually
     # started, which after a fallback is not the one that was asked for.

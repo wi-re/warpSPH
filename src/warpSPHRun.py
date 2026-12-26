@@ -30,7 +30,7 @@ def _buildParser() -> argparse.ArgumentParser:
     parser.add_argument('--configurationCatalogue', metavar='JSON', help='Write case contract coverage and exit.')
     parser.add_argument('--config', help='Legacy CaseSpec or versioned JSON/YAML run document.')
     parser.add_argument('--precision', choices=PRECISIONS, default=None,
-                        help='scalar precision; must be chosen before import (default: float32)')
+                        help='scalar precision; must be chosen before import (SPMHD defaults to float64, others to float32)')
     parser.add_argument('--dim', default=None,
                         help="fixed dimension for warp types, or 'Any' (default: Any)")
     parser.add_argument('-h', '--help', action='store_true', dest='help')
@@ -81,9 +81,6 @@ def _main(argv: Optional[List[str]], *, run_case=None) -> int:
     simulation = raw.get('simulation', {}) if versioned else raw
     if not isinstance(simulation, dict):
         parser.error('configuration.simulation must be a mapping')
-    precision = known.precision or simulation.get('precision', 'float32')
-    if precision not in PRECISIONS:
-        parser.error(f'invalid configuration precision: {precision!r}')
     if versioned:
         fileCase = raw.get('case')
         if not isinstance(fileCase, str) or not fileCase:
@@ -91,6 +88,11 @@ def _main(argv: Optional[List[str]], *, run_case=None) -> int:
         if known.case is not None and known.case != fileCase:
             parser.error('positional case must agree with configuration.case')
         known.case = fileCase
+    # Matched SPMHD decks need double precision before Core is imported.
+    defaultPrecision = 'float64' if (known.case or '').startswith('spmhd') else 'float32'
+    precision = known.precision or simulation.get('precision', defaultPrecision)
+    if precision not in PRECISIONS:
+        parser.error(f'invalid configuration precision: {precision!r}')
     dim = known.dim
     if dim is None or str(dim).lower() in ('any', 'dynamic'):
         from typing import Any

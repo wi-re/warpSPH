@@ -4,7 +4,6 @@ Only the diagnostic build writes the internal state at each accepted step.
 The public dumps of the pristine executable are the benchmark authority.
 """
 import argparse
-from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -18,69 +17,15 @@ import time
 
 import numpy as np
 
+from warpSPH.configurations.spmhdPresets import (
+    BRIO, LINE as CASES, RESISTIVITY_CONTROLS, RYU, SHOCK_RESISTIVITY, SHOCKS, TOTH, Shock, evolvesRatio,
+)
+
 
 ARCHIVES = {
     'ndspmhd-v2.1.tar.gz': '8b10e1c6ade036391f6995e4d1d4f1a06471f32c833111271984db307defba28',
     'ndspmhd-examples-v2.1.tar.gz': '83448e29217fddbd7cf9e0f69e28c099f004ffffdf70a98f1e4b1e7316436a30',
 }
-
-@dataclass(frozen=True)
-class Shock:
-    name: str
-    directory: str
-    title: str
-    psep: float
-    courant: float
-    gamma: float
-    bx: float
-    end: float
-    interval: float
-    imhd: int = 11
-
-    @property
-    def path(self):
-        return Path('ndspmhd-examples/MHD') / self.directory
-
-    @property
-    def times(self):
-        return np.arange(round(self.end/self.interval) + 1) * self.interval
-
-    @property
-    def fields(self):
-        base = ('rho', 'p', 'vx', 'vy', 'By', 'u')
-        return base + ('vz', 'Bz') if self.name == 'mshk3' else base
-
-
-BRIO = Shock('mshk1', 'test1-1.5Dbriowu-shock', 'Brio–Wu', .000705, .3, 2., .75, .1, .01)
-RYU = Shock('mshk3', 'test2-1.75Dmhd-shock', 'Ryu–Jones', .001485, .3, 1.666667, .5641896, .2, .01)
-TOTH = Shock('mshk7', 'test3-1.5Dtoth-strong-mhdshock', 'Tóth', .005, .2, 1.66666667, 1.410474, .08, .005, 1)
-
-# Retain the original control names for the Brio–Wu fixture.
-SHOCKS = {}
-CASES = {}
-for shock in (BRIO, RYU, TOTH):
-    for control, spacing, courant in (('', 1., 1.), ('half-courant', 1., .5), ('coarse', 2., 1.), ('fine', .5, 1.)):
-        key = shock.name if not control else control if shock == BRIO else f'{shock.name}-{control}'
-        SHOCKS[key] = shock
-        CASES[key] = (shock.psep * spacing, shock.courant * courant)
-
-
-for key in tuple(CASES):
-    if SHOCKS[key] != BRIO:
-        suffix = '-direct' if SHOCKS[key] == TOTH else '-morris'
-        SHOCKS[key + suffix] = SHOCKS[key]
-        CASES[key + suffix] = CASES[key]
-
-
-RESISTIVITY_CONTROLS = {'off': (0., 0), 'fixed': (.5, 0), 's1': (0., 1), 's2': (0., 2), 's3': (0., 3)}
-SHOCK_RESISTIVITY = {f'{RYU.name}-ar-{tag}': values for tag, values in RESISTIVITY_CONTROLS.items()}
-for key in SHOCK_RESISTIVITY:
-    SHOCKS[key] = RYU
-    CASES[key] = CASES[RYU.name]
-
-
-def evolvesRatio(case):
-    return SHOCKS[case].imhd == 1 and not case.endswith('-direct')
 
 
 COLUMNS = 'x vx vy vz h rho u m alpha alphaU alphaB Bx By Bz psi p divV divB curlX curlY curlZ gradh dvx dvy dvz'.split()

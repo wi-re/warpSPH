@@ -9,7 +9,7 @@ import warp as wp
 
 from decks import configuration, settings
 from nd21_2d_reference import CASES, SHEET_STRESS_CASES
-from run_cuda import build
+from warpSPH.initializers.spmhd import buildSPMHD as build
 from warpSPH.modules.eos.idealGas import idealGasPressure
 from warpSPH.sample.spmhd_sheet import sampleSheet
 

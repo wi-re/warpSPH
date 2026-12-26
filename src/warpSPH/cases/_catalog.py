@@ -1,5 +1,8 @@
 """Builtin Case metadata; simulation objects remain owned by their modules."""
 
+from .magnetic._families import FAMILIES as _SPMHD_FAMILIES
+
+
 CASE_OWNERS = {'blob': 'compressible.blob',
  'bowShock': 'compressibleWalls.bowShock',
  'closedBox': 'compressibleWalls.closedBox',
@@ -58,7 +61,7 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'closedBox': 'Quiescent gas in a closed box with solid walls (1D), compressible SPH.',
  'columnCollapse': 'Water-column collapse in a closed tank (2D): a released column oscillates '
                    'under gravity.',
- 'cylinderWake': 'Periodic delta-SPH wake past a stationary sampled no-slip disc.',
+ 'cylinderWake': 'Periodic delta-SPH wake past a stationary no-slip disc.',
  'dambreak': 'Dam break with optional obstacle (2D), weakly compressible deltaSPH.',
  'drivenSquare': 'Square rigid body driven back and forth through fluid (2D), weakly compressible '
                  'deltaSPH.',
@@ -116,3 +119,6 @@ CASE_DESCRIPTIONS = {'blob': '2D periodic Mach-2.7 wind / density-10 cloud; publ
  'woodwardColella': 'Woodward-Colella interacting blast waves (1D), compressible SPH.',
  'woodwardColellaWalls': 'Woodward-Colella blast waves between solid walls (1D), compressible SPH.',
  'yee': 'Yee isentropic vortex (2D), compressible SPH.'}
+
+CASE_OWNERS.update(dict.fromkeys(_SPMHD_FAMILIES, 'magnetic.spmhd'))
+CASE_DESCRIPTIONS.update((name, description) for name, (_, description) in _SPMHD_FAMILIES.items())

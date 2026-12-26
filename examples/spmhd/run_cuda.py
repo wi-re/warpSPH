@@ -1,56 +1,84 @@
-"""Advance a CUDA SPMHD benchmark independently of all reference histories."""
+"""Record a matched history using the registered Warp CUDA cases and normal runner."""
 import argparse
-from collections import deque
-from types import SimpleNamespace
+from dataclasses import replace
 import json
 from pathlib import Path
+import shutil
+import sys
 import time
 
 import numpy as np
 import torch
-import warp as wp
 from warpSPHCore import get_torch_precision
 
 from cuda_history import History
-from seed_controls import withCourant
-from decks import LINE, PLANE, VOLUME, SHOCKS, configuration, settings
-from warpSPH.runner.media import encodeFrames
-from warpSPH.runner.caseSpec import CaseSpec
-from warpSPH.runner.runner import STALL_WINDOW_STEPS, _stallWatchdog
-from warpSPH.runner.velocityAlarm import VelocityAlarm
-from warpSPH.sample.spmhd import sampleSPMHD
-from warpSPH.initializers.spmhd import initializeSPMHD
-from warpSPH.modules.eos.idealGas import idealGasPressure
-from stepper import SPMHDGraph
+from warpSPH.cases.magnetic.spmhd import caseForPreset
+from warpSPH.configurations.spmhdPresets import LINE, PLANE, VOLUME, SHOCKS, settings
+from warpSPH.runner import run as runCase
+from warpSPH.runner.configuration import executionConfiguration
 
 
-def build(config, *, boundedCandidates=True):
-    state = sampleSPMHD(config)
-    # This bounds cell width, not physical support. Any violation stops the run.
-    if config.phantom:
-        return initializeSPMHD(state, config, maxSupport=3.25*config.psep, neighborsPerParticle=256,
-                               boundedCandidates=boundedCandidates)
-    width = {'mstable': 4.5, 'morstang': 6., 'mrotor': 4., 'mblast': 6., 'msheet': 6., 'jadvect': 4.5, 'kh': 4.5,
-             'mshk1': 26., 'mshk3': 5., 'mshk7': 5., 'mshk1-2d': 8.}
-    # The archived unstable wave expands beyond 6.26 spacings in the
-    # reference. Reserve room for rarefaction without clipping physical h.
-    if config.case == 'mstable' and config.imagforce == 3 and config.equilibriumBeta is None:
-        width['mstable'] = 9.
-    pressure = 1. if config.case == 'mrotor' else None
-    if config.case in ('mblast', 'kh', 'msheet'):
-        pressure = idealGasPressure(state.densities, state.internalEnergies, config.gamma)
-    return initializeSPMHD(state, config, maxSupport=width[config.case]*config.psep, initialPressure=pressure)
+class ComparisonTrace:
+    """Optional observer for full release diagnostics, including the startup row."""
 
+    def __init__(self, root, preset, block):
+        self.root, self.preset, self.block = root, preset, block
+        self.rows, self.outputs = [], []
+        self.history = None
 
-def save(root, history, outputs, kinds, timing):
-    (root/'timing.json').write_text(json.dumps(timing, indent=2)+'\n')
-    if not history:
-        return
-    arrays = {name: np.stack([row[name] for row in history]) for name in history[0]}
-    np.savez(root/'trace.npz', **arrays)
-    public = {name: values[outputs] for name, values in arrays.items()}
-    public['kind'] = np.broadcast_to(kinds, public['x'].shape)
-    np.savez(root/'dumps.npz', step=outputs, **public)
+    def attach(self, case):
+        def initial(ctx, system):
+            metadata = case.extraData(ctx, system) if case.extraData else {}
+            if self.history is not None:
+                return metadata
+            config = ctx.schemeConfig
+            record = settings(self.preset, config)
+            (self.root/'case.json').write_text(json.dumps(record, indent=2)+'\n')
+            self.kinds = system.state.kinds.cpu().numpy()
+            self.history = History(system, config, self.block)
+            self.consume(self.history.append())
+            self.started = time.perf_counter()
+            return metadata
+
+        def accepted(ctx, system, step):
+            if case.acceptedStep:
+                case.acceptedStep(ctx, system, step)
+            self.consume(self.history.append())
+
+        return replace(case, extraData=initial, acceptedStep=accepted)
+
+    def consume(self, batch):
+        for clock, row in batch:
+            step = int(clock['step'])
+            if step != len(self.rows) or clock['invalid']:
+                raise RuntimeError(f'Invalid accepted history after {len(self.rows)} rows: {clock}')
+            if clock['outputDue']:
+                self.outputs.append(step)
+            self.rows.append(row)
+
+    def verify(self, result):
+        if result.diverged or result.stopReason:
+            raise RuntimeError(result.stopReason or 'SPMHD trajectory diverged')
+        config = result.ctx.schemeConfig
+        if config.phantom:
+            count = round(config.endTime/config.outputInterval)
+            expected = np.arange(count+1)*config.outputInterval
+        else:
+            expected = (PLANE if config.dim == 2 else SHOCKS)[self.preset].times
+        times = [self.rows[i]['time'] for i in self.outputs]
+        atol = 2*np.spacing(max(config.endTime, 1.)) if config.phantom else 0.
+        if (len(self.rows) != result.nSteps+1 or self.outputs[-1:] != [result.nSteps]
+                or len(times) != len(expected) or not np.allclose(times, expected, rtol=0., atol=atol)):
+            raise RuntimeError('Incomplete benchmark output schedule')
+
+    def save(self):
+        if not self.rows:
+            return
+        arrays = {name: np.stack([row[name] for row in self.rows]) for name in self.rows[0]}
+        np.savez(self.root/'trace.npz', **arrays)
+        public = {name: values[self.outputs] for name, values in arrays.items()}
+        public['kind'] = np.broadcast_to(self.kinds, public['x'].shape)
+        np.savez(self.root/'dumps.npz', step=self.outputs, **public)
 
 
 def run(exportRoot, case, *, cleanSigma=None, courant=None, block=16, video=True, plot=True, progress=True,
@@ -59,115 +87,55 @@ def run(exportRoot, case, *, cleanSigma=None, courant=None, block=16, video=True
         raise RuntimeError('The matched validation driver requires CUDA and warpSPHCore_PRECISION=float64')
     if not 1 <= block <= 128:
         raise ValueError('Validation block size must be between 1 and 128')
-    config = withCourant(configuration(case, cleanSigma), courant)
-    if config.phantom:
-        count = round(config.endTime/config.outputInterval)
-        deck = SimpleNamespace(times=np.arange(count+1)*config.outputInterval)
-    else:
-        deck = PLANE[case] if config.dim == 2 else SHOCKS[case]
     root = Path(exportRoot)
     root.mkdir(parents=True, exist_ok=False)
-    (root/'case.json').write_text(json.dumps(settings(case, config), indent=2)+'\n')
-    print(f'Initializing {case} on {torch.cuda.get_device_name()}', flush=True)
-    wp.init()
-    start = time.perf_counter()
-    system = build(config)
-    kinds = system.state.kinds.cpu().numpy()
-    recorder = History(system, config, block)
-    graph = SPMHDGraph(system, config)
-    setup = time.perf_counter()-start
-    frames = viewer = None
-    label = 'Warp CUDA' if cleanSigma is None else f'Warp CUDA   /   constrained σ={cleanSigma:g}'
-    if '-ar-' in case:
-        from nd21_reference import resistivityLabel
-        label += '   /   ' + resistivityLabel(config.alphaBMin, config.iavlimB)
-    if plot:
-        if config.phantom:
-            from phantom_frames import WaveFrames
-            frames = WaveFrames(root, case, label, cleanSigma=cleanSigma)
-        elif config.dim == 2:
-            from nd21_2d_reference import makeFrames
-            frames = makeFrames(root, deck, label)
-        else:
-            from brio_wu_plot import BrioWuProfiles
-            frames = BrioWuProfiles(root, {}, paper=True, tube=deck.name)
-            frames.caseTitle = f'{label}   /   {deck.title}   /   N = {len(kinds)}'
-    if config.dim >= 2 or '-ar-' in case:
-        from nd21_2d_viewer import Viewer
-        viewer = Viewer(root, config, label+' / '+case, kinds=kinds)
-    # The release writes at nonuniform step numbers. Use the runner's
-    # watchdogs on accepted snapshots without polling a later queued step.
-    scale = .00025 if config.phantom else max(config.vxLeft, -config.vxRight, .1 if config.case == 'mstable' else 1.5)
-    if case.startswith(('alfven', 'seed')):
-        scale = .1
-    spec = CaseSpec(caseName=case, velocityScale=scale, tLimit=config.endTime, plot=plot,
-                    velocityAlarmPlotInterval=velocityAlarmPlotInterval, stallProgress=stallProgress)
-    ctx = SimpleNamespace(spec=spec, config=SimpleNamespace(dt=0.), scratch={})
-    watchdog = SimpleNamespace(diverged=False, stopReason=None)
-    recent = deque(maxlen=STALL_WINDOW_STEPS + 1)
-    alarm = VelocityAlarm(ctx, system, write=lambda msg: print(msg, flush=True))
-    history, outputs, events = [], [], []
-    complete = False
-    start = last = time.perf_counter()
+    trace = ComparisonTrace(root, case, block)
+    observed = trace.attach(caseForPreset(case))
+    params = dict(preset=case, cleanSigma=cleanSigma, courant=courant)
+
+    def launch(watched):
+        return runCase(watched, params=params, exportRoot=str(root), plot=plot, video=video,
+                       plotBackend='vispy', show=False, progress=progress, quiet=True, cudaGraph=True,
+                       velocityAlarmPlotInterval=velocityAlarmPlotInterval, stallProgress=stallProgress)
+
+    # Checkout-only adapter shared by the validation scripts.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     try:
-        while not complete:
-            for clock, row, duration in recorder.capture(graph if history else None):
-                t, dt = float(clock['time']), float(clock['dt'])
-                step = int(clock['step'])
-                if step != len(history):
-                    raise RuntimeError(f'Unexpected device step {step} after {len(history)} samples')
-                history.append(row)
-                if step:
-                    events.append(duration)
-                if clock['outputDue']:
-                    outputs.append(step)
-                vmax = float(clock['maxSpeed'])
-                ctx.config.dt = dt
-                if alarm.check(ctx, system, vmax, step, t):
-                    raise RuntimeError(alarm.stopReason)
-                _stallWatchdog(ctx, watchdog, print, step, t, 0, recent)
-                if watchdog.diverged:
-                    raise RuntimeError(watchdog.stopReason)
-                now = time.perf_counter()
-                if progress and (clock['outputDue'] or step < 4 or now-last > .25):
-                    print(f'step={step:5d} | t={t:.10g} | dt={dt:.6g} | maxVelocity={vmax:.6g} | '
-                          f'wall={now-start:.3f}s | graph={duration:.4f} ms', flush=True)
-                    last = now
-                if clock['invalid']:
-                    raise RuntimeError(f'stopping on device status {clock}')
-                if frames and (clock['outputDue'] or
-                               (alarm.level is not None and step % spec.plotInterval == 0)):
-                    if config.dim >= 2:
-                        frames.draw(row, step)
-                    else:
-                        frames.draw(row, t, step)
-                if viewer:
-                    viewer.step(row, step)
-                if clock['finished']:
-                    times = [history[i]['time'] for i in outputs]
-                    atol = 2*np.spacing(max(config.endTime, 1.)) if config.phantom else 0.
-                    if len(times) != len(deck.times) or not np.allclose(times, deck.times, rtol=0., atol=atol):
-                        raise RuntimeError('Incomplete benchmark output schedule')
-                    complete = True
-                    break
+        from scripts._runWatch import runWithViewer
     finally:
+        sys.path.pop(0)
+    start = time.perf_counter()
+    timing = dict(completed=False, device=torch.cuda.get_device_name(), precision='float64',
+                  validationBlock=block, runnerCase=observed.name)
+    try:
+        result = runWithViewer(observed, launch, root, name=f'SPMHD / {case}')
+        trace.consume(trace.history.flush())
+        trace.verify(result)
+        if plot and result.ctx.scratch.get('plotBackend') != 'vispy':
+            raise RuntimeError('Matched video requires the VisPy backend')
+        graph = executionConfiguration(result.ctx)['wholeStep']
+        if graph['acceptedReplays'] != result.nSteps:
+            raise RuntimeError(f'Incomplete CUDA graph replay: {graph}')
+        if plot and video:
+            if not result.videoPath:
+                raise RuntimeError('Missing runner video')
+            shutil.copyfile(result.videoPath, root/'output.mp4')
+        solver = sum(result.series('stepTime_ms'))
+        timing.update(completed=True, setupSeconds=trace.started-start, cudaGraph=True,
+                      graphLaunches=graph['replayLaunches'], graph=graph,
+                      boundedCandidates=result.state.workspace.density.boundedCandidates,
+                      solverSeconds=solver/1.e3, solverMsPerStep=solver/result.nSteps)
+    finally:
+        if trace.history is not None:
+            trace.consume(trace.history.flush())
+        steps = max(0, len(trace.rows)-1)
         seconds = time.perf_counter()-start
-        steps = max(1, len(events))
-        timing = dict(completed=complete, device=torch.cuda.get_device_name(), precision='float64',
-                      steps=outputs, lastStep=len(events), setupSeconds=setup, seconds=seconds,
-                      msPerStep=1.e3*seconds/steps, solverSeconds=sum(events)/1.e3,
-                      solverMsPerStep=sum(events)/steps, cudaGraph=True, graphLaunches=graph.launches,
-                      validationBlock=block, boundedCandidates=system.workspace.density.boundedCandidates)
-        print(f'completed={complete} | steps={len(events)} | wall={seconds:.4f}s | '
-              f'{timing["msPerStep"]:.4f} ms/step | CUDA events={timing["solverMsPerStep"]:.5f} ms/step',
-              flush=True)
-        if viewer:
-            viewer.close(complete)
-        if frames:
-            frames.close()
-        save(root, history, outputs, kinds, timing)
-        if frames and video and outputs and complete and not encodeFrames(str(root), framerate=8, gif=False):
-            raise RuntimeError('Could not encode CUDA benchmark video')
+        timing.update(steps=trace.outputs, lastStep=steps, seconds=seconds,
+                      msPerStep=1.e3*seconds/max(1, steps))
+        (root/'timing.json').write_text(json.dumps(timing, indent=2)+'\n')
+        print(f'completed={timing["completed"]} | steps={steps} | wall={seconds:.4f}s | '
+              f'{timing["msPerStep"]:.4f} ms/step', flush=True)
+        trace.save()
     return timing
 
 
