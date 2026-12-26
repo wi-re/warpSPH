@@ -1,4 +1,4 @@
-"""Registered CRK blast and bow-shock startup, traction and prescribed wall work."""
+"""Registered compressible blast and bow-shock startup, traction and prescribed wall work."""
 
 import math
 from dataclasses import replace
@@ -280,3 +280,43 @@ def test_reflected_bow_midpoint_impulse_work_and_motion(runtime, overlap):
         resolved_load += reactions[1].norm()
         assert (impulse + dt * reactions.sum(dim=0)).norm() <= 512 * eps * dt * resolved_load
         ctx.config.dt = bowShockCase.timestep(ctx, system)
+
+
+@pytest.mark.parametrize('scheme', ['CompSPH', 'Monaghan', 'PESPH', 'GSPH'])
+def test_reflected_disc_receives_the_gas_impulse_and_supplies_work(runtime, scheme):
+    """A moving circular wall loads resting gas while all four outer walls stay fixed."""
+    ctx, system = _planar(runtime, bowShockCase, 'reflected', scheme=scheme)
+    if scheme == 'PESPH':
+        from warpSPH.modules.pesph.initialization import initializePESPHState
+        from warpSPH.modules.timestep.pesph import pesphTimestep
+        initializePESPHState(system, ctx.config, ctx.schemeConfig)
+        ctx.config.dt = pesphTimestep(ctx, system)
+    before = system.state
+    dt = float(ctx.config.dt)
+    step = ctx.integrator.function(state=system, f=ctx.stepFunction, dt=ctx.config.dt,
+                                   config=ctx.config, schemeConfig=ctx.schemeConfig)
+    assert step.step_status.successful
+    gas = step.state.state
+    _, predictor, boundary, loads = step.stages[-1].aux
+    assert not boundary.status.any()
+    speed = bowShockStates(ctx)['U']
+    eps = torch.finfo(gas.masses.dtype).eps
+    assert gas.bodyPoses[1, 0].item() == pytest.approx(ctx.param('startX') + dt*speed, rel=8*eps)
+    reaction = loads.bodies[:, BodyLoadChannel.pressure].double()
+    radius = ctx.param('radius')
+    assert -reaction[1, 0] > ctx.param('p0') * radius
+    assert abs(reaction[1, 2]) <= 128 * eps * radius * reaction[1, :2].norm()
+    mass = gas.masses.double()
+    delta = gas.velocities.double() - before.velocities.double()
+    impulse = (mass[:, None] * delta).sum(0)
+    assert impulse[0] > dt * ctx.param('p0') * radius
+    wall_scale = loads.elements[BodyLoadChannel.pressure]['polygons'][:, :2].double().norm(dim=1).sum()
+    assert (impulse + dt * reaction[:, :2].sum(0)).norm() <= 512 * eps * dt * (wall_scale + reaction[1, :2].norm())
+    work = -dt * speed * reaction[1, 0]
+    change = _energy_change(before, gas)
+    if scheme in ('Monaghan', 'GSPH'):
+        # With midpoint integration the kinetic increment uses the mean
+        # endpoint velocity. The thermal rate uses the predictor velocity.
+        mean = (gas.velocities.double() + before.velocities.double()) / 2
+        change -= (mass[:, None] * delta * (mean - predictor.velocities.double())).sum()
+    assert abs(change - work) <= 2048 * eps * work
