@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.1 — 2026-12-27
+
+- Add opt-in reflected boundaries for compressible flow with stationary
+  walls, translating pistons, moving discs and isolated convex polygons.
+  See the [paired examples and limitations](docs/crk-analytic-wall-model.md#run-a-sampled-and-analytic-pair).
+- Add shared CRKSPH settings, driven gas turbulence and magnetic test cases.
+- Pair with warpSPHCore 0.8.2 and optional warpSPHBoundaries 0.2.1 for
+  analytic wall geometry. Sampled walls remain the default where supported.
+
 ## 0.8.0 — 2026-12-20
 
 Coordinated source release with warpSPHCore, warpSPHIntegrators and

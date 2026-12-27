@@ -5,7 +5,7 @@ and Spheral `116c71f2e`. The first model is a single ideal gas in a 1D
 interval with reflecting ends. It separates the pressure flux through a
 physical wall, reconstruction of its gas-side state, and the behavior of
 the truncated CRK stencil. The [live 1D experiment](#live-stationary-intervals) is opt-in
-on the separate CRK branches. The homogeneous continuation loses
+in warpSPH 0.8.1. The homogeneous continuation loses
 equilibrium in the stationary box. [Reflected gas](#reflected-gas-at-stationary-intervals)
 substantially reduces this drift. The [moving piston](#translating-interval-piston)
 also checks the signed work on the gas. The [2D trial](#reflected-walls-in-two-dimensions)
@@ -13,18 +13,19 @@ checks a moving disc and a fixed box. Keep sampled walls as the default.
 
 ## Run a sampled and analytic pair
 
-Use a Warp environment with the matching warpSPH, warpSPHCore and
-warpSPHBoundaries checkouts. From the warpSPH checkout, run the same
-registered case twice. Set `boundary` to the
-curvatureBoundaries checkout. This example records the triangular wedge.
+Use the [matched source installation](../README.md#install) including
+warpSPHBoundaries. From the warpSPH checkout, run the same registered
+case twice. The video example uses CUDA and the VisPy plotting backend.
+Adjust `boundary` if your local boundary directory has a different name.
 
 ```bash
-mkdir -p "${boundary:?Set boundary to the curvatureBoundaries checkout}/results"
+boundary=../warpSPHBoundaries
+mkdir -p "$boundary/results"
 out=$(mktemp -d "$boundary/results/warpsph-walls.XXXXXX")
 echo "$out"
 for wall in sampled reflected; do
     mkdir -p "$out/$wall"
-    python scripts/probe_crkWallControl.py sodCylinder --obstacleShape polygon \
+    python -m warpSPHRun sodCylinder --obstacleShape polygon \
         --scheme CRKSPH --supportMode KernelMeanSymmetric --wallRepresentation "$wall" \
         --device cuda:0 --precision float32 --execution eager --plot --video \
         --plotBackend vispy --no-asyncPlot --no-show --progress --plotInterval 12 \
@@ -34,9 +35,9 @@ for wall in sampled reflected; do
 done
 ```
 
-The probe uses the registered runner and adds diagnostics. Look under
-each export root for the video and trajectory. For ordinary interactive
-use, `python -m warpSPHRun` accepts the same case and wall options.
+Look under each export root for the video and trajectory. The optional
+`scripts/probe_crkWallControl.py` adds diagnostics and requires the
+warpSPHRemote viewer service.
 The following choices replace `sodCylinder --obstacleShape polygon` in
 the loop. Each row uses the same gas solver on both walls. These cases
 currently use the ordinary CLI. The separate `--checkConfig` validator
@@ -85,7 +86,7 @@ cylinder and Woodward–Colella examples do not expose the same switch.
 
 ## Other compressible SPH consumers
 
-The opt-in setting on the experimental branch is
+The opt-in setting for reflected walls is
 `--wallRepresentation reflected --supportMode KernelMeanSymmetric`.
 For conserved MFM and MFV rates see [meshless walls](meshless.md#reflected-analytic-walls).
 Use `--scheme CompSPH`, `Monaghan`, `PESPH` (pressure-energy), `GSPH` or
@@ -1155,9 +1156,9 @@ by global pressure balance or a globally conservative work ledger.
   flux above. [Spheral reflection](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/Boundary/ReflectingBoundary.cc) ·
   [Spheral CRKSPH pair forces](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/CRKSPH/CRKSPH.cc) ·
   [Compatible thermal-energy policy](https://github.com/LLNL/spheral/blob/116c71f2ea559d569456ba694194e5a6de3c75f7/src/Hydro/SpecificThermalEnergyPolicy.cc)
-- [Runner admission](../src/warpSPH/runner/runner.py) on this branch
+- [Runner admission](../src/warpSPH/runner/runner.py)
   covers a 1D column between two interval bodies and the experimental
-  2D box with an optional translating disc. Both require gas-only rows,
+  2D box with an optional translating disc or fixed convex polygon. Both require gas-only rows,
   nonperiodic B7 with symmetric kernel means, one
   unweighted lattice Owen update, the volume bound, legacy summation
   density and compatible CRK work. The [admission checks](../src/warpSPH/modules/compressibleWall/crkIncident.py)

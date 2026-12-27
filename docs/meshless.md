@@ -7,7 +7,7 @@ primitive-field boundary hooks do not update this conserved state.
 
 ## Reflected analytic walls
 
-Use the linked Warp builds of Core, warpSPH and curvatureBoundaries.
+Use the [matching Warp builds](../README.md#install) of Core, warpSPH and warpSPHBoundaries.
 Select `--scheme MFM` or `--scheme MFV` with `--wallRepresentation reflected`.
 The registered examples include `closedBox`, `piston`, `shockReflection`,
 `cylinderCompression`, `sodCylinder` and `bowShock`. Use single-gas B7,

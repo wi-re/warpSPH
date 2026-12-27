@@ -10,7 +10,8 @@ built on [NVIDIA Warp](https://github.com/NVIDIA/warp) and PyTorch. The solver f
 
 | family | schemes | typical cases |
 |---|---|---|
-| compressible | `Monaghan`, `CompSPH`, `CRKSPH` | shock tubes, blast waves, instabilities |
+| compressible SPH | `Monaghan`, `CompSPH`, `CRKSPH`, `PESPH`, `GSPH` | shock tubes, moving pistons, blast waves, flow around obstacles |
+| meshless finite mass and volume | `MFM`, `MFV` | gas dynamics, experimental reflected walls |
 | magnetic benchmarks (Warp CUDA) | `SPMHD` | [shock tubes, Orszag–Tang, current sheets and periodic waves](docs/mhd_scaffolding.md#running-a-magnetic-case) |
 | weakly compressible | `deltaSPH` | free surfaces, dam breaks, channel flow |
 | incompressible | `dfsph`, `dfsphPredictor`, `dfsphShift`, `iisph` | Taylor-Green, decaying turbulence |
@@ -25,11 +26,39 @@ types live in [`warpSPHCore`](https://github.com/wi-re/warpSPHCore), the time
 integrators in [`warpSPHIntegrators`](https://github.com/wi-re/warpSPHIntegrators),
 and the visualisation in [`warpSPHPlotting`](https://github.com/wi-re/warpSPHPlotting).
 
+## New in 0.8.1
+
+- **Compressible walls.** Sampled walls remain the default where supported.
+  Selected ideal-gas cases can opt into free-slip reflected walls
+  for 1D intervals and selected 2D boxes, discs and convex polygon obstacles.
+  The experimental path covers CRKSPH, CompSPH, Monaghan, PESPH, GSPH, MFM
+  and MFV. Moving pistons exchange energy with the gas through wall work.
+  Gas particles can still cross curved surfaces and corners. Use isolated
+  obstacles with room for reflected neighbors. [Cases, scheme requirements and a sampled/reflected wedge example](docs/crk-analytic-wall-model.md#run-a-sampled-and-analytic-pair)
+- **Conservative reproducing kernel SPH (CRKSPH).** Corrected kernels
+  account for irregular particle spacing. Compatible work couples the
+  momentum and internal energy updates. Set `solver.commonDefaults: true` for shared
+  support settings, fresh midpoint stages and an adaptive step limited by acoustic
+  and relative-motion signals. [Configuration and Sod example](docs/CONFIGURATION.md#shared-crksph-settings)
+- **Analytic element walls.** The optional `warpSPHBoundaries` package evaluates
+  interactions for planar triangle area meshes, polygon edges and discs.
+  Selected δ⁺-SPH operators use the shared rigid-body roster and report wall
+  loads. The periodic cylinder array offers a sampled/element comparison.
+  Free-surface and wake qualification remain open.
+  [Boundary interface](https://github.com/wi-re/warpSPHBoundaries/blob/37f54306ee8db6e9ae5dfc37f92c864f6bbbaa96/docs/discretization-interface.md) · [Cylinder-array case](src/warpSPH/cases/wallBounded/stokesArray.py)
+- **SPMHD benchmarks on Warp CUDA.** Registered NDSPMHD and Phantom presets
+  cover magnetic shock tubes, Orszag–Tang, current sheets and periodic
+  waves. [Presets and supported runtime](docs/mhd_scaffolding.md#running-a-magnetic-case)
+- **Driven 2D compressible turbulence.** The periodic ideal-gas case uses
+  reproducible Fourier forcing and supports finite-time thermal relaxation
+  or adiabatic flow. Validation covers developing flow. Stationary
+  statistics remain open. [Configuration and validation scope](docs/driven_turbulence.md)
+
 ---
 
 ## Contents
 
-- [Install](#install)
+- [Install](#install) · [Try a shock hitting a wedge](#try-a-shock-hitting-a-wedge)
 - [Container images and optional Remote companion](containers/README.md)
 - [Staged Isambard Slurm checks and SSH retrieval](scripts/isambard/README.md)
 - [Quick start](#quick-start)
@@ -59,31 +88,44 @@ and the visualisation in [`warpSPHPlotting`](https://github.com/wi-re/warpSPHPlo
 ## Install
 
 The stack requires Python 3.11 or newer and PyTorch 2.10 or newer.
-Install the Warp runtime and plotting dependencies with
-`python -m pip install "warpSPH[warp]==0.8.0" "warpSPHCore>=0.8.1"`.
-The Core patch fixes an import error on Python 3.11. If you already have
-the 0.8.0 stack, run `python -m pip install "warpSPHCore>=0.8.1"`.
+Use the source revisions below for the new wall capabilities.
 
-To install the 0.8.0 frontend from source, use the matching dependency
-revisions below. Put the checkouts under a common parent, activate the Python
-environment and install from that directory.
+For warpSPH 0.8.1, put the checkouts under a common parent, activate the
+Python environment and install from that directory.
 
 | Dependency checkout | Source revision |
 | --- | --- |
-| [warpSPHCore](https://github.com/wi-re/warpSPHCore) | `16e463ebd23e40fa1a4c68d7eebfd93f750afce4` |
+| [warpSPHCore](https://github.com/wi-re/warpSPHCore) | `710d0a3b72296733f191e8e377f3d692d2d47519` |
 | [warpSPHIntegrators](https://github.com/wi-re/warpSPHIntegrators) | `151a5d95f9a23a2cd9f7591de46eee7de5193bf1` |
 | [warpSPHPlotting](https://github.com/wi-re/warpSPHPlotting) | `d491b4fa91e56db6cded35e5eaaa4e0cfd4cd3d9` |
-| [curvatureBoundaries](https://github.com/wi-re/curvatureBoundaries) for optional element walls | `b46fd4772c6cc05c92e288db79f01152ddef73b6` |
+| [warpSPHBoundaries](https://github.com/wi-re/warpSPHBoundaries) for optional element walls (0.2.1) | `37f54306ee8db6e9ae5dfc37f92c864f6bbbaa96` |
 
 ```bash
 python -m pip install -e "./warpSPHCore[warp]" -e ./warpSPHIntegrators \
     -e ./warpSPHPlotting -e "./warpSPH[warp]"
+# Include this optional package for analytic walls and the reflected wedge below.
+python -m pip install -e ./warpSPHBoundaries
 ```
 
 For development, use `./warpSPH[warp,dev]` for the frontend argument in the same
 command. See the [contributor setup](CONTRIBUTING.md#setting-up), [native installation
 and qualification](docs/native_installation.md), or [container build
 instructions](containers/README.md) for the corresponding workflows.
+
+### Try a shock hitting a wedge
+
+From the warpSPH checkout, compare the same initial gas and triangular
+obstacle with sampled particles and reflected analytic walls. These short
+CUDA runs check setup and stepping. Follow the [paired demo](docs/crk-analytic-wall-model.md#run-a-sampled-and-analytic-pair)
+to run through impact and record both videos.
+
+```bash
+for wall in sampled reflected; do
+    python -m warpSPHRun sodCylinder --scheme CRKSPH --obstacleShape polygon \
+        --wallRepresentation "$wall" --supportMode KernelMeanSymmetric \
+        --device cuda:0 --precision float32 --nSteps 2 --no-plot --no-video
+done
+```
 
 ### Verify an installation
 
@@ -103,7 +145,7 @@ python -m pip check
 ```
 
 For element-wall setup, install the optional pinned wheel from local source
-with `python -m pip install "$stack/curvatureBoundaries"` and rerun
+with `python -m pip install "$stack/warpSPHBoundaries"` and rerun
 `python -m pip check`. Element support depends on the selected scheme and roster.
 
 Check the catalogue and the default and overridden precision in the copied
