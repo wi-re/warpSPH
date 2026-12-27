@@ -5,8 +5,8 @@ validation. Parameter metadata supplies types, documentation, units, constraints
 groups and dependencies for future clients. It lives with the solver and cases;
 the browser and warpSPHCases do not maintain another copy of solver defaults.
 
-The strict contract covers all 16 cases in the compressible family, plus
-`tgv-wc` and `randomFlow`. See the [case catalogue](configuration/README.md) for
+The strict contract covers all 16 cases in the compressible family, the
+14 magnetic benchmark families, `tgv-wc` and `randomFlow`. See the [case catalogue](configuration/README.md) for
 case references, physical variants and supported solver combinations. TGV and
 random flow include deltaSPH, sun2017DeltaSPH and artificialCompressible (ACSPH).
 Other families retain their Python/flat-CaseSpec interfaces pending migration;
@@ -47,6 +47,24 @@ An explicit `--precision` overrides it. JSON and YAML use the same strict types:
 booleans are not integers, strings are not automatically converted to numbers,
 non-finite numbers and unknown fields are rejected. With PyYAML, write scientific
 notation as `1.0e-3`, not `1e-3` (which YAML 1.1 reads as a string).
+
+## Magnetic benchmarks
+
+Choose the [magnetic case and preset](mhd_scaffolding.md#running-a-magnetic-case)
+together. A preset sets the geometry, resolution, kernel and release clock.
+For example, this document selects the 2D Orszag–Tang benchmark.
+
+```yaml
+schemaVersion: 1
+case: spmhdOrszagTang
+variant: ot32
+solver:
+  scheme: SPMHD
+```
+
+The CLI selects FP64 by default for magnetic cases. Use the Warp backend
+with CUDA. Select a different preset to change resolution. Use
+`simulation.nSteps` or `simulation.tLimit` to stop early.
 
 ## Shared CRKSPH settings
 

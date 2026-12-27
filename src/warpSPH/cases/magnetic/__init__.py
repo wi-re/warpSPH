@@ -1,1 +1,1 @@
-"""Magnetohydrodynamic cases for the experimental SPMHD scheme."""
+"""Magnetohydrodynamic cases for the SPMHD scheme."""

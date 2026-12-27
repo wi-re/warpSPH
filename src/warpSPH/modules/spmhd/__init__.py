@@ -1,1 +1,1 @@
-"""Warp particle operators for the experimental SPMHD scheme."""
+"""Warp particle operators for the SPMHD scheme."""

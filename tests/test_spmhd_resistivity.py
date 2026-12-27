@@ -7,7 +7,7 @@ import pytest
 import torch
 from warpSPHIntegrators import get_scheme
 
-from test_rates import _assert, _config, _pair, _pairGeometry, device
+from test_spmhd_rates import _assert, _config, _pair, _pairGeometry, device
 from test_spmhd_leapfrog import makeFixture, systemFor
 from warpSPH.modules.spmhd.rates import launchRates
 from warpSPH.systems.spmhd import SPMHDUpdate

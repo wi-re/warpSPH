@@ -11,7 +11,7 @@ The families are subpackages (the same grouping as the pages of the
 ========================  ==============================================================
 :mod:`.compressible`      shock tubes, blasts, vortices, instabilities (no walls)
 :mod:`.compressibleWalls` compressible gas with solid walls
-:mod:`.magnetic`          experimental magnetohydrodynamic cases
+:mod:`.magnetic`          magnetohydrodynamic benchmarks on CUDA
 :mod:`.freeSurface`       dam break, sloshing, droplet, impact, column collapse
 :mod:`.periodic`          periodic-box flows (Taylor-Green, Kolmogorov, random flow, ...)
 :mod:`.wallBounded`       lid-driven cavity, obstacle flows, driven square
@@ -70,7 +70,7 @@ CASE_MODULES = (
     'compressibleWalls.shockCylinder',
     'compressibleWalls.bowShock',
     'compressibleWalls.forwardStep',
-    # experimental magnetohydrodynamics
+    # magnetohydrodynamic benchmarks
     'magnetic.spmhd',
     # free surface
     'freeSurface.impact',

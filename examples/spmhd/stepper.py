@@ -1,7 +1,7 @@
 """Compatibility imports for the SPMHD reference and profiling tools."""
 from functools import partial
 
-from warpSPH.schemes.experimental.spmhd import advance
+from warpSPH.schemes.magnetic.spmhd import advance
 from warpSPH.utils.cudaGraph import GraphedResidentStep
 
 

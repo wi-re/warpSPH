@@ -1,4 +1,4 @@
-"""Allocate the experimental SPMHD system and prepare the initial derivative."""
+"""Allocate the SPMHD system and prepare the initial derivative."""
 
 from dataclasses import dataclass
 
@@ -11,7 +11,7 @@ from ..modules.eos.idealGas import idealGasEOS, idealGasPressure
 from ..modules.spmhd.boundaries import launchFixed
 from ..modules.spmhd.density import SPMHDDensity
 from ..sample.spmhd import sampleSPMHD
-from ..schemes.experimental.spmhd import evaluateSPMHD, prepareSPMHD
+from ..schemes.magnetic.spmhd import evaluateSPMHD, prepareSPMHD
 from ..modules.timestep.spmhd import DECISION_FIELDS, SPMHDTimestep
 from ..systems.spmhd import SPMHDSystem, SPMHDUpdate
 from ..utils.cudaGraph import forkedStream
@@ -29,7 +29,7 @@ def _validate(state, config):
     if n == 0:
         raise ValueError('SPMHD requires a nonempty particle state')
     if not state.positions.is_cuda:
-        raise ValueError('The experimental SPMHD solver requires CUDA particle storage')
+        raise ValueError('The SPMHD solver requires CUDA particle storage')
     device, dtype = state.positions.device, get_torch_precision()
     for name, width in (('positions', config.dim), ('velocities', 3), ('field', 3)):
         value = getattr(state, name)

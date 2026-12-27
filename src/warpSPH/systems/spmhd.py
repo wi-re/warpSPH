@@ -1,4 +1,4 @@
-"""Persistent state and derivative storage for the experimental Warp SPMHD solver."""
+"""Persistent state and derivative storage for the Warp SPMHD solver."""
 
 from dataclasses import dataclass, fields, replace
 from typing import TYPE_CHECKING

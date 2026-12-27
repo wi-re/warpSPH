@@ -7,8 +7,8 @@ import pytest
 import torch
 import warp as wp
 
-from decks import configuration, settings
-from test_rates import _assert, _config, _magnetic, _pair, _pairGeometry, _rates
+from warpSPH.configurations.spmhdPresets import configuration, settings
+from test_spmhd_rates import _assert, _config, _magnetic, _pair, _pairGeometry, _rates
 from warpSPH.sample.spmhd import _samplePeriodic
 
 

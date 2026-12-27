@@ -1,4 +1,4 @@
-"""Isolated device-kernel tests of the experimental SPMHD leapfrog and clock."""
+"""Isolated device-kernel tests of the SPMHD leapfrog and clock."""
 
 from dataclasses import fields, replace
 

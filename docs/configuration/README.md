@@ -2,6 +2,9 @@
 
 Generated case references use the default solver unless the link names a solver.
 The runtime catalogue also reports unmigrated cases explicitly.
+The [magnetic benchmark catalogue](../mhd_scaffolding.md#running-a-magnetic-case)
+lists the 14 CUDA case families. Each accepts `SPMHD` with a named preset as
+its [configuration variant](../CONFIGURATION.md#magnetic-benchmarks).
 
 | Case | Supported solvers | Physical / initialization variants |
 |---|---|---|

@@ -298,7 +298,7 @@ def _waveEquation() -> SchemeBundle:
 def _spmhd() -> SchemeBundle:
     from ..configurations.spmhd import SPMHDConfig, spmhdConfigToDict, dictToSPMHDConfig
     from ..systems.spmhd import SPMHDSystem, SPMHDState, SPMHDUpdate
-    from .experimental.spmhd import advance, spmhdStep
+    from .magnetic.spmhd import advance, spmhdStep
     return SchemeBundle(SPMHDSystem, SPMHDState, SPMHDConfig, SPMHDUpdate,
                         spmhdStep, spmhdConfigToDict, dictToSPMHDConfig,
                         integrationMethod=IntegrationSchemeType.leapFrog, residentStep=advance)

@@ -11,7 +11,7 @@ built on [NVIDIA Warp](https://github.com/NVIDIA/warp) and PyTorch. The solver f
 | family | schemes | typical cases |
 |---|---|---|
 | compressible | `Monaghan`, `CompSPH`, `CRKSPH` | shock tubes, blast waves, instabilities |
-| magnetic (experimental) | `SPMHD` | [shock tubes, Orszag–Tang, current sheets and periodic waves](docs/mhd_scaffolding.md#running-a-magnetic-case) |
+| magnetic benchmarks (Warp CUDA) | `SPMHD` | [shock tubes, Orszag–Tang, current sheets and periodic waves](docs/mhd_scaffolding.md#running-a-magnetic-case) |
 | weakly compressible | `deltaSPH` | free surfaces, dam breaks, channel flow |
 | incompressible | `dfsph`, `dfsphPredictor`, `dfsphShift`, `iisph` | Taylor-Green, decaying turbulence |
 

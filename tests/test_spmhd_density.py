@@ -151,7 +151,7 @@ def test_density_does_not_publish_an_unaccepted_support(initialH, maxSupport, ma
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='native conditional CUDA graph')
-def test_density_cuda_graph_replay_uses_current_support():
+def test_density_cuda_graph_replay_uses_current_support(capture_without_device_gc):
     wp.init()
     q = (torch.arange(8, dtype=get_torch_precision(), device='cuda') + .5) / 8 - .5
     s, out = _state(torch.cartesian_prod(q, q), .15)

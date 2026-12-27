@@ -10,7 +10,7 @@ import warp as wp
 from warpSPHCore import adjacencyData, get_torch_precision
 from warpSPHCore.type_config import index_t, offset_t
 from warpSPH.configurations.spmhd import SPMHDConfig
-from test_rates import _pairDomain
+from test_spmhd_rates import _pairDomain
 from warpSPH.modules.spmhd.neighbors import makeKernelTable
 from warpSPH.modules.spmhd.rates import launchPhantomViscosityTarget, launchRates
 from warpSPH.systems.spmhd import SPMHDUpdate

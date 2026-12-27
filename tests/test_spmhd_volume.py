@@ -17,7 +17,7 @@ from warpSPH.modules.spmhd.neighbors import (
 from warpSPH.modules.spmhd.rates import launchPhantomViscosityTarget, launchRates
 from warpSPH.systems.spmhd import SPMHDUpdate
 
-from test_density import _rebuild, _rows, _state
+from test_spmhd_density import _rebuild, _rows, _state
 
 
 def _config(extents=(1., 1., 1.), tolerance=1.e-6):

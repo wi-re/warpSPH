@@ -1,4 +1,4 @@
-"""Stage equations for the experimental SPMHD decks."""
+"""Stage equations for the SPMHD decks."""
 
 from dataclasses import fields, replace
 

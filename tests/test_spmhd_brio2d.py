@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import torch
 
-from test_density import _config, _rebuild, _rows, _state
+from test_spmhd_density import _config, _rebuild, _rows, _state
 from warpSPH.modules.spmhd.neighbors import SPMHDNeighbors
 from warpSPH.sample.spmhd import latticeShape
 from warpSPHCore import get_torch_precision
@@ -28,7 +28,7 @@ def test_fixed_x_periodic_y_neighborhood():
 
 
 def test_fixed_periodic_image_keeps_input_viscosity():
-    from test_rates import _config as rateConfig, _pair
+    from test_spmhd_rates import _config as rateConfig, _pair
     from warpSPH.modules.spmhd.rates import launchRates
     from warpSPH.systems.spmhd import SPMHDUpdate
 

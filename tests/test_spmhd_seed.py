@@ -7,8 +7,8 @@ import pytest
 import torch
 import warp as wp
 
-from decks import VOLUME, configuration, settings
-from test_rates import _pairDomain
+from warpSPH.configurations.spmhdPresets import VOLUME, configuration, settings
+from test_spmhd_rates import _pairDomain
 from warpSPH.modules.spmhd.neighbors import makeKernelTable
 from warpSPH.modules.spmhd.rates import launchRates
 from warpSPH.modules.timestep.spmhd import DECISION_FIELDS, SPMHDTimestep

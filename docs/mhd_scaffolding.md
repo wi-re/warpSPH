@@ -1,14 +1,14 @@
-# MHD scaffolding and implementation contracts
+# Magnetic benchmarks and implementation contracts
 
-The [SPMHD investigation](../SPMHD_PLAN.md) owns the experimental particle
+The [SPMHD investigation](../SPMHD_PLAN.md) records the particle
 formulation and its validation gates. The [driven turbulence plan](../DRIVEN_TURBULENCE_PLAN.md)
 owns magnetic extensions to meshless fluxes and forcing. Both can use the
 [independent continuum references](../scripts/_mhdReference.py).
 
 ## Running a magnetic case
 
-The experimental `SPMHD` scheme is available through the normal runner in
-this worktree. Use the Warp backend on a CUDA device with graph conditionals
+The normal runner supports `SPMHD` for the named NDSPMHD v2.1 and Phantom
+v1.0 benchmarks. Use the Warp backend on a CUDA device with graph conditionals
 (CUDA 12.4+). The CLI defaults to FP64 for magnetic cases. For Python, call
 `warpSPHBootstrap.bootstrap(precision='float64')` before importing warpSPH.
 A preset supplies the particle spacing, geometry, kernel, release switches,
@@ -82,9 +82,42 @@ on the device and retains one host row per step. Ordinary cases omit
 this recorder. The specialized one-step replay tools are diagnostics
 for restoring independent reference states.
 
+## Support and reference limits
+
+The supported entry point is a registered case with a preset from its own
+family. Start from the prescribed particle order and use the release
+leapfrog and adaptive clock. Eager and graph execution share the stage
+equations. The optional plotting-library startup optimization is independent
+of the solver. CPU and native-backend evolution, restart, particle reordering
+and arbitrary 3D initial conditions are outside this scope.
+
+The [verification record](../SPMHD_PLAN.md#cuda-benchmark-integration-27-december-2026)
+distinguishes short graph and eager checks for all presets from full FP64
+trajectory comparisons. In the 35-run comparison, `eq1-ordered-f6`, `jadvect`
+and `ohmic16-off` missed the raw force timestep tolerance. That bound never
+selected an interval in these runs. The planar Brio–Wu preset `mshk1-2d`
+also missed state and rate tolerances. Use it as a diagnostic case.
+Changing the Courant factor or cleaning controls changes the reference
+problem unless the comparison uses the same settings.
+
+### Running the regression tests
+
+From the repository root, use the normal test suite for the operator, clock,
+graph and runner contracts. Run each precision in a fresh process.
+
+```bash
+python -m pytest -q tests/test_spmhd_*.py
+warpSPHCore_PRECISION=float64 python -m pytest -q tests/test_spmhd_*.py
+```
+
+The [external comparison tools](../examples/spmhd/) and their validation
+tests remain separate. They cover reference input preparation, output
+readers and physical diagnostics. Run their tests explicitly with
+`warpSPHCore_PRECISION=float64 python -m pytest -q examples/spmhd`.
+
 ## Warp CUDA particle solver
 
-The [registered experimental scheme](../src/warpSPH/schemes/experimental/spmhd.py)
+The [registered magnetic scheme](../src/warpSPH/schemes/magnetic/spmhd.py)
 assembles the numerical operators for all three dimensions. Warp kernels
 specialize on the Core scalar type. Release comparisons require FP64.
 
@@ -105,7 +138,7 @@ specialize on the Core scalar type. Release comparisons require FP64.
   system, solves the primitive density, converts B when the deck evolves
   B/ρ and evaluates startup derivatives. Both density status words
   survive the second solve.
-- The [stage equations](../src/warpSPH/schemes/experimental/spmhd.py)
+- The [stage equations](../src/warpSPH/schemes/magnetic/spmhd.py)
   call [solveStageSupport](../src/warpSPH/modules/adaptiveSupport/stage.py)
   and return the update, adjacency and stage state. The stage callback
   never advances time or overwrites the retained input derivative.
@@ -131,7 +164,7 @@ specialize on the Core scalar type. Release comparisons require FP64.
   ideal-gas pressure and sound speed, per-side pressure weighting and
   the raw pair velocity with the hydro operators. The magnetic stress,
   induction, cleaning and release dissipation coefficients belong here.
-- The [registered step](../src/warpSPH/schemes/experimental/spmhd.py) invokes the
+- The [registered step](../src/warpSPH/schemes/magnetic/spmhd.py) invokes the
   synchronized `leapFrog` driver from `warpSPHIntegrators`. Shared
   position and tagged component updates perform the drift and
   trapezoidal correction. The system's `preprocess` hook predicts
@@ -240,7 +273,7 @@ Warp solver. The validator preserves this discrepancy separately.
 Startup evaluates derivatives twice before raising the viscosity coefficient
 to the local target. The [viscosity predictor](../src/warpSPH/modules/spmhd/viscosity.py)
 uses immediate growth and implicit decay with the predicted sound speed.
-The [shared leapfrog](../src/warpSPH/schemes/experimental/spmhd.py) starts with a positive
+The [shared leapfrog](../src/warpSPH/schemes/magnetic/spmhd.py) starts with a positive
 interval here. The [position adapter](../src/warpSPH/systems/spmhd.py)
 uses the release's [half velocity kick](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/step_leapfrog.F90#L167-L191)
 before the [position drift](https://github.com/danieljprice/phantom/blob/v1.0-20180313/src/main/step_leapfrog.F90#L484-L492).
@@ -493,7 +526,7 @@ Include scalar `gamma=2` and `mu=1` alongside the primitive arrays and time.
   absolute normal velocity jump. This differs from the example in
   [Price (2012), Eq. 138](https://arxiv.org/pdf/1012.1885#page=35).
 * The [state](../src/warpSPH/systems/spmhd.py) distinguishes accepted
-  values from retained predictor rates. The [leapfrog step](../src/warpSPH/schemes/experimental/spmhd.py)
+  values from retained predictor rates. The [leapfrog step](../src/warpSPH/schemes/magnetic/spmhd.py)
   predicts a full step, evaluates one fresh set of rates and corrects
   velocity, field, u, h and viscosity by the trapezoidal rule. Density
   stays at the predictor sum. The [clock](../src/warpSPH/modules/timestep/spmhd.py)
@@ -531,7 +564,7 @@ Each buffer has three fixed particles at nominal resolution. Their
 positions follow the closest interior row while their velocities remain
 prescribed. [Density iteration](../src/warpSPH/modules/adaptiveSupport/residentMonaghan.py)
 copies the parent density, h and Ω. For `ihvar=3` the Tóth corrector keeps
-the iterated h. The [registered step](../src/warpSPH/schemes/experimental/spmhd.py)
+the iterated h. The [registered step](../src/warpSPH/schemes/magnetic/spmhd.py)
 also copies boundary primitives and rates at scheduled writes. Changing
 the dump interval can therefore change the integration.
 
@@ -814,7 +847,7 @@ Fᵢ, Fⱼ evaluated with each side's h, v2.1 `ratesND_mhd.f90` lines
 The existing gather converts the induction rate to the evolved B/ρ
 variable. Summing both particles' thermal and magnetic rates at fixed
 density leaves η mᵢmⱼ (Fᵢ − Fⱼ)(|Bᵢ|² − |Bⱼ|²)/(ρᵢρⱼ r).
-The [pair tests](../examples/spmhd/test_ohmic_gpu.py) cover cancellation
+The [pair tests](../tests/test_spmhd_ohmic.py) cover cancellation
 and unequal-gradient residuals. This release-specific choice differs
 from using two conjugate curl operators as in [Phantom](https://doi.org/10.1017/pasa.2018.25).
 There is no corresponding Spheral operator in the surveyed checkout.
@@ -1070,7 +1103,7 @@ The [pair dissipation](../src/warpSPH/modules/spmhd/pair_rates.py) uses
 the arithmetic mean of switched coefficients with the same induction,
 thermal work and signal speed as the fixed branch. The resistive speed
 is the mean directional fast speed plus the magnitude of the projected
-relative velocity. [Pair tests](../examples/spmhd/test_resistivity.py)
+relative velocity. [Pair tests](../tests/test_spmhd_resistivity.py)
 check the cancellation of magnetic work against heat at fixed density.
 Whole-trajectory thermal and entropy changes include all operators.
 

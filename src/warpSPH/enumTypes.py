@@ -187,7 +187,7 @@ def isIncompressibleScheme(scheme) -> bool:
 
 
 class MagneticSPHScheme(Enum):
-    """Experimental smoothed particle magnetohydrodynamics."""
+    """Smoothed particle magnetohydrodynamics on CUDA."""
     SPMHD = 0
 
 

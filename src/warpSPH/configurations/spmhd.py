@@ -1,4 +1,4 @@
-"""Controls for the experimental SPMHD scheme.
+"""Controls for the SPMHD scheme.
 
 Integer choices follow the input switches in NDSPMHD v2.1. Benchmark
 sampling and release presets are separate from the numerical controls.

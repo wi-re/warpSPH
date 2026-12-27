@@ -85,3 +85,15 @@ def test_family_rejects_preset_from_another_family():
     case = importCase('spmhdOrszagTang')
     with pytest.raises(ValueError, match=r'params.preset'):
         RunConfiguration(case.name, params={'preset': 'seed16'}).resolve(case)
+
+
+@pytest.mark.parametrize('override', [
+    {'resumeFrom': 'checkpoint.h5'},
+    {'resumeStepOffset': 3},
+    {'particleOrder': 'morton'},
+])
+def test_fresh_particle_order_is_required_before_sampling(override):
+    case = importCase('spmhdOrszagTang')
+    document = RunConfiguration(case.name, variant='ot16', simulation={'device': 'cpu', **override})
+    with pytest.raises(ValueError, match='fresh run in the deck particle order'):
+        document.prepare(case)
