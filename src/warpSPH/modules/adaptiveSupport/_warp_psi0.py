@@ -6,6 +6,8 @@
 quantities the Owen lookup table (``owenLUT.py``) was built against.
 """
 
+from dataclasses import replace
+
 from warpSPHCore.type_config import index_t, offset_t
 
 import warp as wp
@@ -55,6 +57,7 @@ def computePsi0_Func_i_raw(
     useVolume: bool, Vi: scalar_t, referenceVolumes: wp.array(dtype = scalar_t), # type: ignore
     # Whether to use CRK kernel correction for the computation, and the corresponding correction terms if needed.
     useCRK: bool, Ai: scalar_t, Bi: vector(length=Any, dtype=scalar_t), gradAi: vector(length=Any, dtype=scalar_t), gradBi: matrix(shape=(Any, Any), dtype=scalar_t), # type: ignore
+    calculateValue: wp.bool,
     
 ):
     # Initialize the output value
@@ -74,33 +77,15 @@ def computePsi0_Func_i_raw(
         
         xj, hj, mj, rhoj, kj = getParticle(referenceState, j)
 
-        apparentVolume = mj / rhoj if not useVolume else referenceVolumes[j]
-        # Omega Functionality begins here        
+        if calculateValue:
+            hReferenceFactor_W = scalar_t(1.0)**(-scalar_t(dim))
+            hActualFactor_W = hi**(-scalar_t(dim))
+            hScaling_W = hReferenceFactor_W / hActualFactor_W
+            psi0 += hScaling_W * sphKernel(xi, xj, hi, hj, kernelProperties, domainState)
 
-        # dim = particles.positions.shape[1]    
-        # kernelValues = neighborhood[1]
-        
-        # h = particles.supports[i]
-        h = hi
-        hReferenceFactor_W = scalar_t(1.0)**(-scalar_t(dim))
-        hActualFactor_W = h**(-scalar_t(dim))
-        hScaling_W = hReferenceFactor_W / hActualFactor_W
-        
         hReferenceFactor_WH = scalar_t(1.0)**(-scalar_t(dim + 1))
-        hActualFactor_WH = h**(-scalar_t(dim + 1))
+        hActualFactor_WH = hi**(-scalar_t(dim + 1))
         hScaling_WH = hReferenceFactor_WH / hActualFactor_WH
-        
-        # print(particles.positions.shape, i.shape, j.shape)
-        # print(get_i(particles.positions, i).shape, get_j(particles.positions, j).shape)
-        # print(domain)
-        
-        # xij = kernelValues.x_ij
-        
-        kTerm = hScaling_W * sphKernel(
-            xi, xj, 
-            hi, hj, 
-            kernelProperties, domainState,                   
-        )
         gradW = sphKernelGradient(
             xi, xj,
             hi, hj,
@@ -110,7 +95,6 @@ def computePsi0_Func_i_raw(
 
         kTerm_H = hScaling_WH * gradW_norm
 
-        psi0 += kTerm
         psi0h += kTerm_H
     return psi0, psi0h
 
@@ -159,7 +143,7 @@ def computePsi0_Func_i(
         i, dim, xi, hi, mi, rhoi, referenceState, domainState, kernelProperties,
         beginIndex, numIndices, offsetArray, ki, referenceKinds,
         useGradientRenormalization, Li, useGradHTerms, omega_i, referenceOmegas,
-        useVolume, Vi, referenceVolumes, useCRK, Ai, Bi, gradAi, gradBi)
+        useVolume, Vi, referenceVolumes, useCRK, Ai, Bi, gradAi, gradBi, True)
     return psi0**(scalar_t(1.0)/scalar_t(dim)), psi0h**(scalar_t(1.0)/scalar_t(dim))
 
 
@@ -186,7 +170,7 @@ def computePsi0_Func_Adjacency(
     # per cell, summed, was 1.6-1.9x too big on a grid traversal) -- the function boundary is what keeps both right.
     psi0, psi0h = computePsi0_Func_Adjacency_raw(
         i, dim, lane, lanes, queryState, referenceState, correctionData, domainState,
-        useAdjacency, adjacencyState, gridState, numOffsets, kernelProperties)
+        useAdjacency, adjacencyState, gridState, numOffsets, kernelProperties, True)
     return psi0**(scalar_t(1.0)/scalar_t(dim)), psi0h**(scalar_t(1.0)/scalar_t(dim))
 
 
@@ -205,7 +189,8 @@ def computePsi0_Func_Adjacency_raw(
     gridState: gridData,
     numOffsets: wp.int32,
 
-    kernelProperties: kernelState, 
+    kernelProperties: kernelState,
+    calculateValue: wp.bool,
 ):
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
@@ -253,7 +238,7 @@ def computePsi0_Func_Adjacency_raw(
             useVolume, Vi , correctionData.referenceVolumes,
             useCRK, Ai, Bi, gradA_i, gradB_i,
 
-            # Omega function parameters
+            calculateValue,
         )
         out_psi0 += psi0_
         out_psi0h += psi0h_
@@ -322,7 +307,7 @@ def computePsi0_KernelTiled(
         i, domainState.dim, lane, wp.block_dim(),
         queryState, referenceState, correctionData, domainState,
         useAdjacency, adjacencyState, gridState, numOffsets,
-        kernelProperties,
+        kernelProperties, True,
     )
     s_psi0 = laneSum(psi0)
     s_psi0h = laneSum(psi0h)
@@ -346,3 +331,39 @@ _PSI0 = OperatorSpec(
 )
 
 
+
+
+@wp.kernel
+def computePsiH_Kernel(
+    queryState: Any, referenceState: Any, domainState: domainData,
+    useAdjacency: wp.bool, adjacencyState: adjacencyData, gridState: gridData,
+    correctionData: Any, kernelProperties: kernelState,
+    output: wp.array(dtype=scalar_t),
+):
+    i = wp.tid()
+    if i >= queryState.positions.shape[0]:
+        return
+    _, moment = computePsi0_Func_Adjacency_raw(
+        i, domainState.dim, 0, 1, queryState, referenceState, correctionData, domainState,
+        useAdjacency, adjacencyState, gridState, 1, kernelProperties, False)
+    output[i] = moment**(scalar_t(1.0)/scalar_t(domainState.dim))
+
+
+@wp.kernel
+def computePsiH_KernelTiled(
+    queryState: Any, referenceState: Any, domainState: domainData,
+    useAdjacency: wp.bool, adjacencyState: adjacencyData, gridState: gridData,
+    correctionData: Any, kernelProperties: kernelState,
+    output: wp.array(dtype=scalar_t),
+):
+    i, lane = wp.tid()
+    _, moment = computePsi0_Func_Adjacency_raw(
+        i, domainState.dim, lane, wp.block_dim(), queryState, referenceState,
+        correctionData, domainState, useAdjacency, adjacencyState, gridState, 1, kernelProperties, False)
+    total = laneSum(moment)
+    if lane == 0:
+        output[i] = total**(scalar_t(1.0)/scalar_t(domainState.dim))
+
+
+_PSI_H = replace(_PSI0, kernel=computePsiH_Kernel, tiledKernel=computePsiH_KernelTiled,
+                 outputs=(_PSI0.outputs[1],))

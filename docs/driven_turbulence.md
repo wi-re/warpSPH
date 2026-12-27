@@ -40,6 +40,20 @@ Use `examples/configuration/drivenTurbulenceCRKSPH.yaml` for CRKSPH; change
 CFL through `simulation.cflFactor`. Their GPU and long statistical qualification
 remain open; they do not inherit the MFM long-run results.
 
+For a cross-case CRKSPH comparison, use the [shared CRKSPH settings](CONFIGURATION.md#shared-crksph-settings)
+with `solver.commonDefaults: true`. The forcing amplitude, mode band, seed,
+thermal model and gas properties remain physical inputs. The source-aware
+timestep still limits the shared acoustic CFL step.
+
+For a reference comparison, record the work partition, viscosity coefficients,
+kernel length convention and timestep callback alongside the resolved run.
+A custom callback can change the initial and subsequent CFL limits without
+changing the serialized solver fields. Preserve it for restarts. Keep the
+forcing knots and physical initial conditions identical within each pair.
+Compare kinetic energy, momentum in the forced modes, signed heat exchange
+and the spread of pressure and internal energy. Equal total energy alone
+cannot distinguish two distributions of compatible pair work.
+
 ## Physical model
 
 The gas retains a finite ratio of specific heats greater than one and the
@@ -190,6 +204,52 @@ RHS admissibility, exact runtime sources and source hashes. Their timings includ
 extra observations/synchronization; peak Torch memory is not the complete device
 residency needed for the HPC feasibility gate. A pilot is not a stationary or
 resolution-converged dataset.
+
+## What drives the largest modes in a 2D periodic box?
+
+Use the [box-mode analysis](../scripts/analyze_drivenBoxModes.py) on a retained
+run from `scripts/qualify_drivenTurbulence.py`. The qualification driver checks
+that the frontend and bootstrap come from the checkout whose sources it records.
+This matters when an editable install points to another worktree. For a
+forcing-band comparison, keep the solver, initial state, resolution, thermal
+model, forcing amplitude and clock fixed. Use `--k-min 1 --k-max 2` for the
+baseline and `--k-min 2 --k-max 4` to exclude direct acceleration at the box
+wavelength. Keep several seeds. Changing the mode count changes how random
+draws map to wavevectors, even with the same seed.
+
+Each run needs `input.json`, the full `forcing.pt` history and chronological
+`samples/*.npz` fields. The following CPU commands assume the two input
+directories contain samples covering the same interval. Use fresh output
+directories for each grid, cadence or time window.
+
+```bash
+python scripts/analyze_drivenBoxModes.py reports/band12 reports/band24 \
+  --output reports/box-budget --grid 32 --radius 0.0625 --window 4 10
+python scripts/analyze_turbulenceBudget.py reports/band12 reports/band24 \
+  --output reports/scale-budget --grids 32 --radii 0.0625 --scales 0.125 --window 4 10
+```
+
+The first command measures half the summed squared velocity coefficients
+at (±1, 0) and (0, ±1). It deposits mass, momentum, momentum flux, pressure
+and force on a periodic grid. The observation stress is the deposited
+momentum flux minus the flux of the observed mean velocity. Each contribution
+is projected onto the box velocity after converting the momentum equation to
+a velocity equation with mass continuity. Positive terms increase box-mode
+energy. The force term can be nonzero even without a box acceleration
+coefficient because depositing force density and dividing by density mixes modes.
+
+The per-run `box-rates.npz` records observed energies and signed rates.
+`summary.json` lists the energy change, time-integrated forcing, pressure,
+advection, observation stress and remaining imbalance. It uses the actual
+sample times, with linear interpolation at window edges. Compare `--stride 1`
+with `--stride 2` and `--stride 8`. Refine the observation grid at fixed
+physical radius before varying the radius separately.
+
+The second command measures a density-weighted kinetic-energy budget after
+Gaussian filtering. Negative total transfer feeds the retained scales. Compare
+it against resolved forcing, pressure dilatation and the observation-corrected
+residual at each filter width. The two budgets measure different quantities.
+A growing box mode alone cannot establish a cascade or stationarity.
 
 ## Statistical qualification protocol
 

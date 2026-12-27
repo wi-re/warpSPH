@@ -18,7 +18,7 @@ from warpSPHCore.profiling import record_function
 __all__ = ['computePsi0Warp']
 
 if BACKEND == "warp":
-    from ._warp_psi0 import _PSI0
+    from ._warp_psi0 import _PSI0, _PSI_H
 else:
     from .native.nt_support import declaration
     _PSI0 = declaration(1)
@@ -28,6 +28,13 @@ def __getattr__(name):
         raise AttributeError(name)
     from . import _warp_psi0
     return getattr(_warp_psi0, name)
+
+
+def _computePsiHWarp(queryParticles, operationProperties, domain, adjacency):
+    # The eager Owen solve only consumes the gradient moment of its flat CSR.
+    context = SPHContext(query=queryParticles, properties=operationProperties,
+                         domain=domain, adjacency=adjacency)
+    return launchOperator(_PSI_H, context)
 
 
 def computePsi0Warp(

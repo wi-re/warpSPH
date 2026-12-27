@@ -2,9 +2,14 @@
 from dataclasses import replace
 import importlib,os
 import pytest,torch
+from warpSPHCore._backend import BACKEND
+from warpSPH.native import backend
 from warpSPH.runner import RunConfiguration
 from warpSPH.cases.compressible.drivenTurbulence import drivenTurbulenceCase as case
 from warpSPH.configurations.crkSPH import CRKSPHConfig,crkSPHConfigToDict,dictToCRKSPHConfig
+
+
+warpOnly = pytest.mark.skipif(BACKEND != 'warp' or backend() != 'warp', reason='Warp-specific work buffers')
 
 
 def configured(mode=None,dim=2,integrator='rungeKutta2'):
@@ -90,13 +95,23 @@ def test_checkpoint_can_change_only_pair_storage(tmp_path):
     assert_matching(reference,resumed.run())
 
 
-def test_default_uses_shared_path(monkeypatch):
+@warpOnly
+@pytest.mark.parametrize('lanes', [None, 1, 32])
+def test_default_uses_shared_path(monkeypatch, lanes):
+    laneModule = importlib.import_module('warpSPHCore.autograd.lanes')
+    monkeypatch.setattr(laneModule, '_envLanes', None)
+    monkeypatch.setattr(laneModule, '_override', lanes)
     work=importlib.import_module('warpSPH.modules.crk.work');original=work.accumulateCRKWork;called=[]
     def counted(*args,**kwargs):
-        called.append(1);return original(*args,**kwargs)
+        seed = kwargs.get('seededWork')
+        called.append(seed is not None)
+        original(*args,**kwargs)
+        if seed is not None:
+            assert args[0].pairWork.work.data_ptr() == seed.data_ptr()
     monkeypatch.setattr(work,'accumulateCRKWork',counted)
     result=configured().run(replace(case,buildSystem=patterned))
-    assert not result.diverged and len(called)==4
+    seed = lanes is None or not result.state.state.positions.is_cuda
+    assert not result.diverged and called == [False, seed, False, seed]
 
 
 @pytest.mark.parametrize('policy',[{'crkPairStorage':'expanded'},{'compatibleEnergy':False},
@@ -133,3 +148,51 @@ def test_differentiable_external_force_retains_reference_work(monkeypatch):
     cfg=configured();cfg.simulation.update(device='cpu',nSteps=1)
     r=cfg.run()
     assert not r.diverged and r.state.state.velocities.requires_grad
+
+
+@warpOnly
+def test_seeded_pair_work_matches_fresh_sweep_with_ghosts_and_padding():
+    from types import SimpleNamespace
+    from warpSPHCore import get_torch_precision, launchOperator, scalar_t
+    from warpSPH.modules.crk._warp_accel import _CRK_ACCEL, _WORK_SEED_FORCE
+    from warpSPH.modules.crk._warp_work import _SPEC, partitionSeededWork
+    from warpSPH.modules.eos.materials import uniformMaterialTable
+    from test_nativeCRKOperators import fixture
+
+    ctx, extras = fixture(2, get_torch_precision(), equal=True)
+    ctx.query.kinds[1] = 2
+    adjacency = ctx.adjacency
+    padding = adjacency.paddedJ.new_full((7,), -1)
+    adjacency = replace(adjacency, paddedJ=torch.cat((adjacency.paddedJ, padding)))
+    ctx = replace(ctx, adjacency=adjacency)
+    extras['retainPairs'] = False
+    acceleration, _, _, heating = launchOperator(_CRK_ACCEL, ctx, **extras)
+    seededAcceleration, work, scratch, seededHeating = launchOperator(_WORK_SEED_FORCE, ctx, **extras)
+    torch.testing.assert_close(seededAcceleration, acceleration, rtol=0, atol=0)
+    torch.testing.assert_close(seededHeating, heating, rtol=0, atol=0)
+    assert scratch.numel() == acceleration.shape[1]
+    assert work.shape == (adjacency.paddedJ.numel(), acceleration.shape[1])
+
+    gamma, weight = 5 / 3, .7
+    dt = acceleration.new_tensor([.002])
+    # The final acceleration used for partition can also contain forcing.
+    half = extras['queryVelocities'] + (.5 * dt) * (acceleration + acceleration.flip(0))
+    work[adjacency.numEdges:].fill_(-99)
+    reference = torch.empty_like(work)
+    launchOperator(
+        _SPEC, ctx, **dict(extras, calculateDudt=False), half=half, finalHalf=half,
+        dt=dt, gamma=scalar_t(gamma), weight=scalar_t(weight), add=False, reduce=False,
+        work=reference, materialTable=uniformMaterialTable(half.device),
+        queryMaterials=ctx.query.kinds, referenceMaterials=ctx.query.kinds, rowStart=0,
+    )
+    state = SimpleNamespace(masses=ctx.query.masses, densities=ctx.query.densities,
+                            pressures=extras['queryPressures'])
+    partitionSeededWork(state, adjacency, half, dt, gamma, weight, work)
+    # The stored pair sum introduces a rounding boundary on CUDA. Bound
+    # relative error per component with no absolute allowance at zero.
+    live = slice(0, adjacency.numEdges)
+    assert torch.isfinite(work[live]).all() and torch.isfinite(reference[live]).all()
+    assert work[live][adjacency.paddedJ[live] == 1].abs().max() > 0
+    rtol = 2 * torch.finfo(work.dtype).eps if work.is_cuda else 0
+    torch.testing.assert_close(work[live], reference[live], rtol=rtol, atol=0)
+    assert (work[adjacency.numEdges:] == -99).all()

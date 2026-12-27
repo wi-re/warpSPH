@@ -1,8 +1,8 @@
 """Direct X6 work from shared CRK pair physics, after stage acceleration is known.
 
-No ap/av/f arrays: force-only first sweep, then recompute each pair, partition
-using the native stage-half-velocity estimator and write/accumulate W in place.
-Read-only/tangent and specialized wall/control paths keep expanded operators.
+Partition a fresh stage's pair acceleration using its stage-half velocity.
+The first eligible flat Warp stage seeds the work buffer in the force sweep.
+Other stages recompute and accumulate or directly reduce without extra pair arrays.
 """
 from __future__ import annotations
 from dataclasses import replace
@@ -13,7 +13,7 @@ from ..compSPH.chunkedWork import workBuffer,workInputs
 from .accel import _CRK_ACCEL
 from ..eos.materials import materialRuntime,uniformMaterialTable
 if BACKEND == 'warp':
-    from ._warp_work import _SPEC, _CHUNK_WORK_SPEC
+    from ._warp_work import _SPEC, _CHUNK_WORK_SPEC, partitionSeededWork
 else:
     scalar_t = float
     from .native.nt_accel import work_declaration
@@ -24,7 +24,7 @@ else:
     ExtraSpec('queryMaterials',ExtraKind.TENSOR,RowRole.QUERY),ExtraSpec('referenceMaterials',ExtraKind.TENSOR,RowRole.REFERENCE),ExtraSpec('rowStart',ExtraKind.SCALAR,RowRole.ROW_START)))
     _CHUNK_WORK_SPEC = replace(_SPEC, defaultNeighborLanes=32)
 
-def accumulateCRKWork(system,state,update,config,scheme,adjacency,stage,index,dt):
+def accumulateCRKWork(system,state,update,config,scheme,adjacency,stage,index,dt, *, seededWork=None):
     pw=system.pairWork
     weight=pw.weights[index]
     if weight==0:return
@@ -34,6 +34,12 @@ def accumulateCRKWork(system,state,update,config,scheme,adjacency,stage,index,dt
             pw.consistent,pw.work=False,None
             return
         if not pw.consistent:return
+    if seededWork is not None:
+        half = state.velocities + .5 * dt * update.dvdt
+        timestep = torch.as_tensor(dt, device=half.device, dtype=half.dtype).reshape(1)
+        partitionSeededWork(state, adjacency, half, timestep, scheme.gamma, weight, seededWork)
+        pw.adjacency, pw.work = adjacency, seededWork
+        return
     from ...native import backend as select_backend
     native = select_backend() == 'native'
     new=pw.work is None

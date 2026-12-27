@@ -6,9 +6,9 @@ and leave no per-stage pair arrays behind."""
 import pytest
 import torch
 
+from _compatible_replay import forcePairWorkReplay
+
 import warpSPH.modules.compSPH.pairWork as pairWork
-import warpSPH.schemes.compressible.compSPH as compSPHScheme
-import warpSPH.schemes.compressible.crkSPH as crkSPHScheme
 from warpSPH.cases import importAll
 from warpSPH.runner import run
 from warpSPH.runner.case import getCase
@@ -17,35 +17,9 @@ importAll()
 
 
 def _run(scheme, steps=30, forceRerun=False, monkeypatch=None):
-    reruns = [0]
-    if forceRerun:
-        original = pairWork.accumulateStage
-
-        def spoiled(pw, stageIndex, adjacency, state, energyScheme):
-            original(pw, stageIndex, adjacency, state, energyScheme)
-            if stageIndex == 1 and pw.halfVelocity is None:
-                pw.consistent, pw.work = False, None      # as if the pair list had changed after stage 0
-                reruns[0] += 1
-        monkeypatch.setattr(compSPHScheme, 'accumulateStage', spoiled)
-        monkeypatch.setattr(crkSPHScheme, 'accumulateStage', spoiled)
-        import warpSPH.modules.crk.work as crkWork
-        shared=crkWork.accumulateCRKWork
-        def spoiledShared(system,state,update,config,scheme,adjacency,stage,index,dt):
-            shared(system,state,update,config,scheme,adjacency,stage,index,dt)
-            if index==1 and system.pairWork.halfVelocity is None:
-                system.pairWork.consistent,system.pairWork.work=False,None
-                reruns[0]+=1
-        monkeypatch.setattr(crkWork,'accumulateCRKWork',spoiledShared)
-        import warpSPH.modules.compSPH.work as compWork
-        compShared=compWork.accumulateCompWork
-        def spoiledComp(system,state,update,config,scheme,adjacency,gradH,index,dt):
-            compShared(system,state,update,config,scheme,adjacency,gradH,index,dt)
-            if index==1 and system.pairWork.halfVelocity is None:
-                system.pairWork.consistent,system.pairWork.work=False,None
-                reruns[0]+=1
-        monkeypatch.setattr(compWork,'accumulateCompWork',spoiledComp)
+    replayCount = forcePairWorkReplay(monkeypatch) if forceRerun else None
     result = run(getCase('sod2d'), quiet=True, progress=False, nSteps=steps, scheme=scheme)
-    return result, reruns[0]
+    return result, replayCount() if forceRerun else 0
 
 
 @pytest.mark.parametrize('scheme', ['CompSPH', 'CRKSPH'])

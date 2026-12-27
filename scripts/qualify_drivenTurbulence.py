@@ -9,7 +9,24 @@ from pathlib import Path
 from dataclasses import replace
 import argparse, hashlib, json, math, shutil, sys, time, traceback
 repo = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(repo / 'src'), str(repo / 'scripts')]
+source_dir = repo / 'src'
+
+# The frontend's editable finder takes precedence over sys.path, including for submodules.
+# Preserve the independent editable finders that provide runtime dependencies.
+sys.meta_path[:] = [finder for finder in sys.meta_path
+                    if type(finder).__module__ != '_warpSPH_editable']
+sys.path[:0] = [str(source_dir), str(repo / 'scripts')]
+
+
+def require_frontend_checkout():
+    for name, module in tuple(sys.modules.items()):
+        if name not in ('warpSPH', 'warpSPHBootstrap') and not name.startswith('warpSPH.'):
+            continue
+        origin = getattr(module, '__file__', None)
+        if origin is not None and not Path(origin).resolve().is_relative_to(source_dir):
+            raise RuntimeError(f'{name} loaded from {origin}; expected source under {source_dir}')
+
+
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--scheme', choices=['MFM','MFV','CRKSPH','CompSPH','Monaghan','GSPH','InutsukaGSPH'], default='MFM')
 p.add_argument('--max-dt', type=float, default=.01)
@@ -39,8 +56,8 @@ if args.slice_grid < 4:
 if not 1 <= args.k_min <= args.k_max <= 16:
     p.error('need 1 <= --k-min <= --k-max <= 16')
 root = args.root.resolve()
-root.mkdir(parents=True, exist_ok=False)
 from warpSPHBootstrap import bootstrap
+require_frontend_checkout()
 bootstrap(precision='float32')
 import numpy as np
 import torch
@@ -49,6 +66,11 @@ from warpSPH.utils.turbulenceBudget import AcceptedSampleClock
 from warpSPH.cases.compressible.drivenTurbulence import drivenTurbulenceCase as case
 from run_compressibleMatrix import capture_sources, source_inventory, source_paths, git_info
 from compressible_matrix import write_json, clean, run_endpoint
+require_frontend_checkout()
+roots = source_paths()
+if roots.get('warpSPH') != repo:
+    raise RuntimeError(f'Cannot archive the loaded frontend from {roots.get("warpSPH")}; expected {repo}')
+root.mkdir(parents=True, exist_ok=False)
 configuration = dict(
     schemaVersion=1, case='drivenTurbulence',
     simulation=dict(
@@ -80,7 +102,6 @@ write_json(root / 'recording.json', dict(dim=args.dim, sampleInterval=args.sampl
     sliceGrid=args.slice_grid if args.dim == 3 else None, plotInterval=args.plot_interval))
 write_json(root / 'input.json', configuration)
 shutil.copy2(__file__, root / 'driver.py')
-roots = source_paths()
 before = capture_sources(root, roots)
 write_json(root / 'provenance.json', dict(repositories={k: git_info(v) for k, v in roots.items()}, sourceSHA256=hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest(), device=torch.cuda.get_device_name(torch.device(args.device)) if args.device.startswith('cuda') else args.device, torch=torch.__version__, driverSHA256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()))
 # Independent ten-step compilation warmup, followed by a fresh fluid and OU process.

@@ -118,6 +118,8 @@ def buildDefaultDiffusionParamsCRKSPH():
 
 @dataclass
 class CRKSPHConfig(CompressibleSPHConfig):
+    # Opt-in runner contract. Existing configurations retain case-specific choices.
+    commonDefaults: bool = field(default=False, kw_only=True)
     energyScheme: EnergyScheme = field(default=EnergyScheme.CRK, metadata={'description': 'Energy scheme for the simulation'})
 
     diffusionParams: DiffusionParameters = field(default_factory=buildDefaultDiffusionParamsCRKSPH)
@@ -129,7 +131,7 @@ class CRKSPHConfig(CompressibleSPHConfig):
     compatibleEnergy: bool = field(default=True, metadata={'description': 'Whether to use a compatible energy discretization (e.g. evolve total energy and compute internal energy from it) or not (e.g. evolve internal energy directly)'})
     crkDensityPolicy: str = field(default='legacy', metadata={'description': 'Opt-in CRK material density rule: legacy, sameMaterial (Spheral raw-kernel sum), or massReplacement (paper corrected-kernel mass rule). Volumes/moments retain all neighbours.'})
     crkEvolution: str = field(default='summation', metadata={'description': 'Default summation: density/volume every RHS. Experimental spheral: m/rho reset, same-material density, bounded continuity volume. Experimental paper: Eq76 reset once/step, continuity density, geometric Eq75 volume every RHS. Stage modes require midpoint.'})
-    crkPairStorage: str = field(default='recompute', metadata={'description': 'Recompute shared pair physics directly into X6 work by default on native eager single-gas steps; expanded selects reference storage and unsupported contexts fall back automatically.'})
+    crkPairStorage: str = field(default='recompute', metadata={'description': 'Use a shared compatible-work buffer by default. Eligible eager Warp stages reuse fresh pair accelerations in place. Other stages recompute pair physics or fall back to expanded storage. Select expanded for separate pair arrays.'})
     crkViscosityGradient: str = field(default='current', metadata={'description': 'Experimental AV timing control: current stage (default) or cached previous RHS gradient; cached requires spheral midpoint evolution.'})
     crkEnergyPartition: str = field(default='native', metadata={'description': 'Midpoint work partition: native entropy estimator, entropy with final compatible-work sign, or Spheral node dudt weights.'})
     crkEnergyPredictor: str = field(default='raw', metadata={'description': 'Experimental midpoint internal energy predictor: raw dudt (native) or compatible pair work.'})
@@ -174,6 +176,9 @@ from typing import Dict, Any
 
 def crkSPHConfigToDict(config: CRKSPHConfig) -> Dict[str, Any]:
     baseDict = compressibleConfigToDict(config)
+    # Existing driven checkpoints compare the serialized solver verbatim.
+    if config.commonDefaults:
+        baseDict['commonDefaults'] = True
     baseDict.update({
         'energyScheme': config.energyScheme.name,
         'compatibleEnergy': config.compatibleEnergy,
@@ -202,6 +207,7 @@ def crkSPHConfigToDict(config: CRKSPHConfig) -> Dict[str, Any]:
 def dictToCRKSPHConfig(configDict: Dict[str, Any]) -> CRKSPHConfig:
     compressibleConfig = dictToCompressibleConfig(configDict)
     crkSPHConfig = CRKSPHConfig(**compressibleConfig.__dict__)
+    crkSPHConfig.commonDefaults = configDict.get('commonDefaults', False)
     crkSPHConfig.energyScheme = EnergyScheme[configDict['energyScheme']] if isinstance(configDict['energyScheme'], str) else configDict['energyScheme']
     crkSPHConfig.compatibleEnergy = configDict['compatibleEnergy']
     crkSPHConfig.crkDensityPolicy = configDict.get('crkDensityPolicy', 'legacy')

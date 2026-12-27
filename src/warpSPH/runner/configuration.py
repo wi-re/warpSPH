@@ -53,12 +53,16 @@ def resolveSimulationChoices(case, spec, explicit=(), *, legacy=False):
     scheme = spec.scheme or case.scheme
     schemeName = getattr(scheme, 'name', scheme)
     exactDelta = str(schemeName).casefold() == 'artificialcompressible'
-    if not exactDelta and case.resolveSimulation is None:
+    commonCRK = schemeName == 'CRKSPH' and spec.schemeOverrides.get('commonDefaults') is True
+    if not exactDelta and not commonCRK and case.resolveSimulation is None:
         return spec
 
     original = spec
     explicit = set(explicit)
     choices = ('kernel', 'integrationScheme', 'cflFactor', 'dt', 'adaptiveDt')
+    if commonCRK:
+        from .commonCRK import SIMULATION
+        choices = tuple(SIMULATION)
     if legacy:
         if spec.configuration is not None:
             variant = case.variants.get(spec.configuration.get('variant'), {})
@@ -80,6 +84,11 @@ def resolveSimulationChoices(case, spec, explicit=(), *, legacy=False):
     if case.resolveSimulation is not None:
         spec = case.resolveSimulation(spec, explicit)
 
+    if commonCRK:
+        for name, expected in SIMULATION.items():
+            if name in explicit and not _sameValue(getattr(spec, name), expected):
+                raise ValueError(f'simulation.{name} conflicts with CRKSPH commonDefaults (expected {expected!r})')
+        spec = spec.merged(**SIMULATION)
     if legacy and spec is not original:
         changed = [name for name in choices
                    if name not in explicit and getattr(spec, name) != getattr(original, name)]
@@ -316,6 +325,7 @@ def solverParameters(scheme):
     if scheme == 'CompSPH':
         out['compPairStorage'] = P('string', 'Pair work storage: native recomputation or expanded reference.', 'performance', choices=('expanded','recompute'))
     if scheme == 'CRKSPH':
+        out['commonDefaults'] = P('boolean', 'Use the shared CRKSPH discretization and adaptive CFL across cases. Reject conflicting numerical settings.', 'geometry')
         out['crkPairStorage'] = P('string', 'Pair-data storage implementation; default recompute preserves native partition/fresh stages on single-gas eager steps. Walls, materials, experimental policies, AD and graph mode use expanded automatically.', 'compute', choices=('expanded','recompute'))
         out['crkDensityPolicy'] = P('string', 'CRK density sum; material policies are opt-in and retain all-material volume/moment/force support.',
             'fluid', choices=('legacy', 'sameMaterial', 'massReplacement'))

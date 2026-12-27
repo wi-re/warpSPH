@@ -1,0 +1,21 @@
+schemaVersion: 1
+case: drivenTurbulence
+simulation:
+  precision: float64
+  nx: 32
+  tLimit: 0.2
+  plot: true
+  video: true
+  plotBackend: vispy
+  show: false
+  progress: true
+  exportRoot: outputs/common-crksph
+  velocityAlarmPlotInterval: 1
+  stallProgress: 0.001
+params:
+  kMin: 2
+  kMax: 4
+  seed: 5678
+solver:
+  scheme: CRKSPH
+  commonDefaults: true

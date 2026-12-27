@@ -1,7 +1,8 @@
 """Owen (1998)-style adaptive smoothing length: table-lookup mapping the local kernel-sum "psi" statistic to a target neighbor count.
 
-Each iteration rebuilds the Verlet neighbor list, evaluates the psi_0/psi_0_H
-statistics (``computePsi0Warp``), looks up the corresponding neighbor count
+Each iteration evaluates the kernel-gradient moment psi_0_H on the current
+neighborhood. The eager lattice path can omit the unused kernel-value sum.
+The solver looks up the corresponding neighbor count
 ``n_h`` from a per-``(kernel, dim)`` lookup table (``owenLUT.computeOwen``,
 cached in module-level ``PsiLUTs``), and blends toward the new support with a
 ratio-dependent relaxation factor ``a`` in ``computeNewSupport`` (``a =
@@ -22,9 +23,10 @@ import numpy as np
 import torch
 from types import SimpleNamespace
 from warpSPHCore import *
+from warpSPHCore._backend import BACKEND
 from typing import Optional, Union
 
-from .wp_psi0 import computePsi0Warp
+from .wp_psi0 import _computePsiHWarp, computePsi0Warp
 from .owenLUT import computeOwen, interpolateLUT
 
 from torch.profiler import profile, ProfilerActivity
@@ -79,6 +81,16 @@ def updateSupportFromPsi(table, psi, target, supports, minimum, maximum, verbose
 from .listValidation import listFits as _listFits
 
 
+def _usesGradientOnly(particles, adjacency, backendName):
+    if BACKEND != 'warp' or backendName != 'warp' or not isinstance(adjacency, AdjacencyList):
+        return False
+    if particles.positions.is_cuda and torch.cuda.is_current_stream_capturing():
+        return False
+    return not torch._C._are_functorch_transforms_active() and not any(
+        value.requires_grad or torch.autograd.forward_ad.unpack_dual(value).tangent is not None
+        for value in vars(particles).values() if isinstance(value, torch.Tensor))
+
+
 def evaluateOptimalSupportOwen(
         particles: CompressibleState,
         config: SimulationConfig,
@@ -116,7 +128,8 @@ def evaluateOptimalSupportOwen(
         # a table for `config.kernel` rather than one built from None.
         table = getattr(compConfig, 'owenTable', 'lattice')
         from ...native import backend
-        key = (kernel, config.domain.dim, table, backend())
+        backendName = backend()
+        key = (kernel, config.domain.dim, table, backendName)
         PsiLUT_fn = PsiLUTs.get(key)
         if PsiLUT_fn is None:
             if table == 'hermiteShell':
@@ -171,22 +184,19 @@ def evaluateOptimalSupportOwen(
                 adjacency_ = adjacency
 
             
-            # psi_0, psi_0_H = computePsi_0(particles, kernel_, neighbors.get('noghost'), supportScheme, config)
-            psiFunction = computePsi0Warp
-            psiOptions = {}
-            if getattr(compConfig, 'owenMaterialWeights', False) or table == 'hermiteShell':
+            properties = OperationProperties(kernel=config.kernel, supportMode=SupportScheme.Gather)
+            weighted = getattr(compConfig, 'owenMaterialWeights', False)
+            if weighted or table == 'hermiteShell':
                 from .wp_materialPsi import computeMaterialPsi0Warp
-                psiFunction = computeMaterialPsi0Warp
-                psiOptions = dict(weighted=getattr(compConfig,'owenMaterialWeights',False),table=PsiLUT_fn if table=='hermiteShell' else None)
-            psi_0, psi_0_H = psiFunction(
-                particles,
-                operationProperties=OperationProperties(
-                    kernel = config.kernel,
-                    supportMode = SupportScheme.Gather
-                ),
-                domain = config.domain,
-                adjacency = adjacency_, **psiOptions
-            )
+                _, psi_0_H = computeMaterialPsi0Warp(
+                    particles, properties, config.domain, adjacency=adjacency_, weighted=weighted,
+                    table=PsiLUT_fn if table == 'hermiteShell' else None)
+            elif (validateOnce and not onGrid and not computeDensity and not verbose and listBuilder is None
+                    and table == 'lattice' and getattr(compConfig, 'materials', None) is None
+                    and _usesGradientOnly(particles, adjacency_, backendName)):
+                psi_0_H = _computePsiHWarp(particles, properties, config.domain, adjacency_)
+            else:
+                _, psi_0_H = computePsi0Warp(particles, properties, config.domain, adjacency=adjacency_)
             if verbose:
                 print(f'Psi: {psi_0_H.min()} | {psi_0_H.max()} | {psi_0_H.mean()}')
                 

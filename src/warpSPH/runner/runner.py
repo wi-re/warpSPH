@@ -403,6 +403,10 @@ def prepareContext(case: Case, spec: CaseSpec) -> RunContext:
     from .configuration import applySchemeOverrides, resolveSimulationChoices
     spec = resolveSimulationChoices(case, spec, legacy=True)
     ctx = buildContext(case, spec)
+    commonCRK = ctx.scheme == CompressibleSPHScheme.CRKSPH and spec.schemeOverrides.get('commonDefaults') is True
+    if commonCRK:
+        from .commonCRK import configureSupport
+        configureSupport(ctx.schemeConfig)
     ctx.config._persistentParticleIDs = spec.particleOrder == 'morton'
     if case.configureScheme is not None:
         case.configureScheme(ctx)
@@ -428,6 +432,11 @@ def prepareContext(case: Case, spec: CaseSpec) -> RunContext:
     if hasattr(ctx.schemeConfig, 'validate'):
         ctx.schemeConfig.validate(ctx.config)
     ctx.bundle = ctx.bundle.configured(ctx.schemeConfig)
+    if commonCRK:
+        from .commonCRK import checkCommonCRK
+        checkCommonCRK(ctx)
+        if case.timestep is None:
+            ctx.case = replace(case, timestep=defaultTimestep)
     return ctx
 
 
@@ -497,7 +506,7 @@ def _run(case: Case, spec: CaseSpec, startedAt: float, onVelocityAlarm=None) -> 
     ctx = prepareContext(case, spec)
     primary = None
     try:
-        return _runContext(ctx, case, spec, startedAt, onVelocityAlarm)
+        return _runContext(ctx, ctx.case, ctx.spec, startedAt, onVelocityAlarm)
     except BaseException as error:
         primary = error
         # Failure exits used to bypass renderer/PNG cleanup, leaving a live EGL
@@ -619,6 +628,7 @@ def _requireDynamicBodies(ctx, system):
 
 
 def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
+    commonCRK = ctx.scheme == CompressibleSPHScheme.CRKSPH and spec.schemeOverrides.get('commonDefaults') is True
     if isinstance(ctx.scheme, IncompressibleSPHScheme):
         from ..modules.timestep.projection import limitProjectionCase
         case = limitProjectionCase(case)
@@ -669,6 +679,13 @@ def _runContext(ctx, case, spec, startedAt, onVelocityAlarm=None):
         case = replace(case, timestep=defaultTimestep)
     if case.initialConditions is not None:
         case.initialConditions(ctx, system)
+    if commonCRK:
+        # Samplers can change solver settings or leave a notebook-specific dt.
+        # Recheck before the first step and retain any physical source limits.
+        from .commonCRK import checkCommonCRK
+        checkCommonCRK(ctx)
+        ctx.config.dt = None
+        ctx.config.dt = case.timestep(ctx, system)
     _requireElementBodies(ctx, system)
     _requireDynamicBodies(ctx, system)
     if isinstance(ctx.scheme, IncompressibleSPHScheme):

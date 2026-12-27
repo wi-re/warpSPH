@@ -23,7 +23,7 @@ from ...configurations.crkSPH import CRKViscosity
 __all__ = ['computeCrkSPHAccelWarp']
 
 if BACKEND == "warp":
-    from ._warp_accel import _CRK_ACCEL, _CHUNK_FORCE
+    from ._warp_accel import _CRK_ACCEL, _CHUNK_FORCE, _WORK_SEED_FORCE
 else:
     from .native.nt_accel import force_declaration
     _CRK_ACCEL = force_declaration((
@@ -77,7 +77,7 @@ def computeCrkSPHAccelWarp(
     crkState: Optional[CRKState] = None,
     gradHState: Optional[Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor], GradHState]] = None,
     renormalizationState: Optional[Union[torch.Tensor,RenormalizationState]] = None,
-    *, returnDudt: bool = False, retainPairs: bool = True, backend=None,
+    *, returnDudt: bool = False, retainPairs: bool = True, seedPairWork: bool = False, backend=None,
 ):
     if isinstance(adjacency, ChunkedAdjacency) and retainPairs:
         raise NotImplementedError('Chunked force dispatch requires retainPairs=False; expanded pair arrays are not supported.')
@@ -154,7 +154,15 @@ def computeCrkSPHAccelWarp(
             )
             from ...native import backend as select_backend
             selected = _CHUNK_FORCE if isinstance(adjacency, ChunkedAdjacency) else _CRK_ACCEL
-            if select_backend(backend) == 'native':
+            native = select_backend(backend) == 'native'
+            if seedPairWork and (retainPairs or native or BACKEND != 'warp'
+                                 or not isinstance(adjacency, AdjacencyList)
+                                 or adjacency.paddedJ.numel() <= 1
+                                 or operationProperties.operationMode != OperationDirection.AllToAll):
+                raise ValueError("Pair-work seeding requires an all-to-all flat Warp force sweep without expanded outputs.")
+            if seedPairWork:
+                selected = _WORK_SEED_FORCE
+            elif native:
                 from .native.nt_accel import force_spec
                 selected = force_spec(selected)
             result = launchOperator(

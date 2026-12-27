@@ -86,6 +86,21 @@ def test_solver_overrides_win_after_case_configuration_without_sampling():
         RunConfiguration('sod', solver={'viscositySwitchParams': {'alpha_min': 3, 'alpha_max': 2}}).prepare(case)
 
 
+def test_two_gas_contact_example_prepares_material_aware_equal_spacing():
+    path = Path(__file__).resolve().parents[1] / 'examples/configuration/twoGasContactCRKSPH.yaml'
+    config = RunConfiguration.load(path)
+    ctx = replace(config, simulation={**config.simulation, 'device': 'cpu'}).prepare()
+
+    assert ctx.schemeConfig.crkDensityPolicy == 'sameMaterial'
+    assert ctx.schemeConfig.crkEvolution == 'summation'
+    assert len(ctx.schemeConfig.materials) == 2
+    assert ctx.spec.precision == 'float64'
+    assert ctx.param('equalMass') is False
+    assert ctx.param('initialDensity') == 'prescribed'
+    assert (ctx.param('rho0'), ctx.param('rhoRight')) == (1.0, 0.25)
+    assert ctx.param('pressureLeft') == ctx.param('pressureRight') == 1.0
+
+
 @pytest.mark.parametrize('scheme', sodCase.supportedSchemes)
 def test_sod_solver_specific_contracts_can_prepare(scheme):
     ctx = RunConfiguration('sod', solver={'scheme': scheme}).prepare(sodCase)

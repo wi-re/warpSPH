@@ -1,0 +1,35 @@
+schemaVersion: 1
+case: twoGasSod
+variant: stationary
+simulation:
+  nx: 128
+  precision: float64
+  tLimit: 0.02
+  kernel: B7
+  n_h: 4.0
+  supportMode: KernelMeanSymmetric
+  integrationScheme: rungeKutta2
+  adaptiveDt: true
+  cflFactor: 0.15
+  plot: true
+  video: true
+  plotBackend: vispy
+  show: false
+  progress: true
+  exportRoot: outputs/two-gas-contact-crksph
+  stallProgress: 0.001
+  velocityAlarmPlotInterval: 1
+params:
+  rho0: 1.0
+  rhoRight: 0.25
+  pressureLeft: 1.0
+  pressureRight: 1.0
+  equalMass: false
+  initialDensity: prescribed
+  adaptiveSupportScheme: Owen
+  adaptiveSupportCorrections: false
+  viscositySwitch: NoneSwitch
+solver:
+  scheme: CRKSPH
+  crkDensityPolicy: sameMaterial
+  crkEvolution: summation
