@@ -206,7 +206,7 @@ def computeCrkSPHAccel_Func_i(
 
     gradV_i: matrix(shape=(Any, Any), dtype=scalar_t), referenceVelocityTensor: wp.array(dtype = matrix(shape=(Any, Any), dtype=scalar_t)),# type: ignore
 
-    calculateDudt: wp.bool, retainPairs: wp.bool,
+    calculateDudt: wp.bool, retainPairs: wp.bool, seedPairWork: wp.bool,
     # Dummy value to allow allocation
     pressureAccel_ij: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
     viscosityAccel_ij: wp.array(dtype = vector(length=Any, dtype=scalar_t)), # type: ignore
@@ -220,9 +220,10 @@ def computeCrkSPHAccel_Func_i(
     for neighborIndex in range(numIndices):
         jj = beginIndex + offset_t(neighborIndex)
         j  = wp.int32(offsetArray[jj])
-        if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
-            if not checkDirectionality_j(referenceKinds[j], kernelProperties.operationMode):
-                continue
+        active = (kernelProperties.operationMode == wp.static(OperationDirection.TrueAllToToAll.value)
+                  or checkDirectionality_j(referenceKinds[j], kernelProperties.operationMode))
+        if not active and not seedPairWork:
+            continue
         ##########################################################
         #   The core particle-particle interaction starts here   #
         ##########################################################
@@ -232,12 +233,18 @@ def computeCrkSPHAccel_Func_i(
             useGradientRenormalization, Li, Vi, Ai, Bi, gradAi, gradBi,
             vel_i, referenceVelocities, individual_cs, cs_i, referenceCs,
             viscositySwitch, alpha_i, referenceAlphas, explicitPressure, P_i, referencePressures,
-            viscosityParams, crkViscosityParams, gradV_i, referenceVelocityTensor, calculateDudt)
-        if retainPairs:
+            viscosityParams, crkViscosityParams, gradV_i, referenceVelocityTensor, calculateDudt and active)
+        pair = pressureTerm_ij + viscosityTerm_ij
+        if seedPairWork:
+            # The compatible-work CSR sweep includes every candidate, even
+            # reference kinds excluded from the momentum and heating sums.
+            pressureAccel_ij[jj] = pair
+        elif retainPairs:
             viscosityAccel_ij[jj] = viscosityTerm_ij
             pressureAccel_ij[jj] = pressureTerm_ij
-        out += pressureTerm_ij + viscosityTerm_ij
-        heating += thermal
+        if active:
+            out += pair
+            heating += thermal
     return out, heating
 
 
@@ -273,6 +280,9 @@ def computeCrkSPHAccel_Func_Adjacency(
     viscosityAccel_ij: wp.array(dtype = vector(length=Any, dtype=scalar_t)) # type: ignore
 ):
     xi, hi, mi, rhoi, ki = getParticle(queryState, i)
+    # Force-only launches normally use one unread slot for each pair output.
+    # A full first slot without an expanded AV output is the work buffer.
+    seedPairWork = not retainPairs and pressureAccel_ij.shape[0] > 1
     if kernelProperties.operationMode != wp.static(OperationDirection.TrueAllToToAll.value):
         if not checkDirectionality_i(ki, kernelProperties.operationMode):
             return zero_like_warp(accel[i]), scalar_t(0.0)
@@ -333,7 +343,7 @@ def computeCrkSPHAccel_Func_Adjacency(
             crkViscosityParams,
             gradV_i, referenceVelocityTensor,
 
-            calculateDudt, retainPairs, pressureAccel_ij, viscosityAccel_ij
+            calculateDudt, retainPairs, seedPairWork, pressureAccel_ij, viscosityAccel_ij
         )
         out += partial
         heating += thermal
@@ -450,6 +460,10 @@ def _crkAccelPairShape(ctx, extras):
     return ctx.adjacency.paddedJ.shape[0] if extras['retainPairs'] else 1   # per-edge outputs have the PADDED capacity (a fixed shape for a graph); the kernels fill the first numEdges
 
 
+def _crkWorkSeedShape(ctx, extras):
+    return ctx.adjacency.paddedJ.shape[0]
+
+
 def _crkAccelDtype(ctx, extras):
     return castTorchToWarpAsBuiltins(ctx.query.positions).dtype
 
@@ -492,4 +506,6 @@ _CHUNK_FORCE = replace(_CRK_ACCEL, rowChunked=True, outputs=(
     _CRK_ACCEL.outputs[0], OutputSpec(dtype=_crkAccelDtype, shape=1, chunkScratch=True),
     OutputSpec(dtype=_crkAccelDtype, shape=1, chunkScratch=True), _CRK_ACCEL.outputs[3]))
 
-
+_WORK_SEED_FORCE = replace(_CRK_ACCEL, outputs=(
+    _CRK_ACCEL.outputs[0], OutputSpec(dtype=_crkAccelDtype, shape=_crkWorkSeedShape),
+    _CRK_ACCEL.outputs[2], _CRK_ACCEL.outputs[3]))

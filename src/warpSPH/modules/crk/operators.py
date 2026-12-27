@@ -49,10 +49,10 @@ def _common(state, config, schemeConfig, adjacency, stage: CRKStage, gradH: Opti
     )
 
 
-def computeCRKAccel(state, config, schemeConfig, adjacency, stage: CRKStage, gradH: Optional[GradHState] = None, *, retainPairs=True):
-    """Pressure + CRK pseudo-viscosity acceleration; returns `(dvdt, ap_ij, av_ij)` (the pair terms the energy balance partitions)."""
+def computeCRKAccel(state, config, schemeConfig, adjacency, stage: CRKStage, gradH: Optional[GradHState] = None, *, retainPairs=True, seedPairWork=False):
+    """Return `(dvdt, ap_ij, av_ij)`, or reuse the second slot for summed pair work input."""
     acceleration, pressure, viscosity, stage.dudt = computeCrkSPHAccelWarp(
-        **_common(state, config, schemeConfig, adjacency, stage, gradH), returnDudt=True, retainPairs=retainPairs)
+        **_common(state, config, schemeConfig, adjacency, stage, gradH), returnDudt=True, retainPairs=retainPairs, seedPairWork=seedPairWork)
     return acceleration, pressure, viscosity
 
 

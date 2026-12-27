@@ -7,6 +7,8 @@ from types import SimpleNamespace
 import h5py
 import pytest
 import torch
+
+from _compatible_replay import forcePairWorkReplay
 from warpSPH.runner import RunConfiguration
 from warpSPH.cases.compressible.drivenTurbulence import drivenTurbulenceCase as case
 from warpSPH.modules.eos import refreshEOS
@@ -142,36 +144,10 @@ def test_compatible_work_uses_the_total_half_kick_and_keeps_heat_separate():
 
 @pytest.mark.parametrize('scheme', ['CRKSPH','CompSPH'])
 def test_compatible_replay_commits_sources_once(scheme, monkeypatch):
-    import warpSPH.modules.compSPH.pairWork as pairWork
-    import warpSPH.schemes.compressible.crkSPH as crk
-    import warpSPH.schemes.compressible.compSPH as comp
     normal = configuration(scheme, 20, accelerationRMS=6.).run()
-    original = pairWork.accumulateStage
-    count = [0]
-    def spoiled(pw, stageIndex, adjacency, state, energyScheme):
-        original(pw, stageIndex, adjacency, state, energyScheme)
-        if stageIndex == 1 and pw.halfVelocity is None:
-            pw.consistent, pw.work = False, None
-            count[0] += 1
-    monkeypatch.setattr(crk, 'accumulateStage', spoiled)
-    monkeypatch.setattr(comp, 'accumulateStage', spoiled)
-    # Native recomputation bypasses accumulateStage and writes W directly.
-    # Spoil that path too, otherwise the default route never exercises replay.
-    import warpSPH.modules.crk.work as crkWork
-    import warpSPH.modules.compSPH.work as compWork
-    def spoilShared(module, name):
-        accumulate = getattr(module, name)
-        def wrapped(system, state, update, config, schemeConfig, adjacency, correction, stageIndex, dt):
-            accumulate(system, state, update, config, schemeConfig, adjacency, correction, stageIndex, dt)
-            pw = system.pairWork
-            if stageIndex == 1 and pw.halfVelocity is None:
-                pw.consistent, pw.work = False, None
-                count[0] += 1
-        monkeypatch.setattr(module, name, wrapped)
-    spoilShared(crkWork, 'accumulateCRKWork')
-    spoilShared(compWork, 'accumulateCompWork')
+    replayCount = forcePairWorkReplay(monkeypatch)
     replay = configuration(scheme, 20, accelerationRMS=6.).run()
-    assert count[0] == 20 and not replay.diverged
+    assert replayCount() == 20 and not replay.diverged
     double = normal.state.state.masses.dtype == torch.float64
     tolerance, absolute = (5e-12,2e-14) if double else (3e-5,2e-8)
     for name in ['velocities','internalEnergies','sourceEnergyBudget']:

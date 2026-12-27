@@ -1,20 +1,63 @@
-"""Direct X6 work from shared CRK pair physics, after stage acceleration is known.
-
-No ap/av/f arrays: force-only first sweep, then recompute each pair, partition
-using the native stage-half-velocity estimator and write/accumulate W in place.
-Read-only/tangent and specialized wall/control paths keep expanded operators.
-"""
+"""Warp compatible work from fresh stage pair accelerations."""
 from dataclasses import replace
-import torch
 import warp as wp
 from typing import Any
 from warp.types import vector,matrix
 from warpSPHCore import *
-from ..compSPH.chunkedWork import workBuffer,workInputs
+from warpSPHCore.autograd.stream import torchWarpStream
 from .accel import computeCrkSPHPair,_CRK_ACCEL
 from .partition import crkEntropyFraction
 from ..dissipation import DiffusionParameters
-from ..eos.materials import MaterialTable,materialRuntime,uniformMaterialTable
+from ..eos.materials import MaterialTable
+
+
+@wp.kernel(enable_backward=False)
+def _partitionSeededWork(
+    counts: wp.array(dtype=wp.int32),
+    offsets: wp.array(dtype=offset_t),
+    neighbors: wp.array(dtype=index_t),
+    masses: wp.array(dtype=scalar_t),
+    densities: wp.array(dtype=scalar_t),
+    pressures: wp.array(dtype=scalar_t),
+    half: wp.array(dtype=vector(length=Any, dtype=scalar_t)),
+    dt: wp.array(dtype=scalar_t),
+    gamma: scalar_t,
+    weight: scalar_t,
+    lanes: wp.int32,
+    work: wp.array(dtype=vector(length=Any, dtype=scalar_t)),
+):
+    tid = wp.tid()
+    i = tid // lanes
+    begin = offsets[i]
+    for k in range(tid % lanes, counts[i], lanes):
+        edge = begin + offset_t(k)
+        j = wp.int32(neighbors[edge])
+        pair = work[edge]
+        estimated = masses[i] * wp.dot(half[j] - half[i], pair) * dt[0]
+        fraction = crkEntropyFraction(pressures[i], densities[i], gamma, pressures[j], densities[j], gamma, estimated)
+        work[edge] = weight * (fraction * pair)
+
+
+def partitionSeededWork(state, adjacency, half, dt, gamma, weight, work):
+    """Overwrite pair acceleration with its weighted share of compatible work."""
+    if adjacency.numRows == 0:
+        return
+    lanes = 32 if work.is_cuda else 1
+    with torchWarpStream(work.device):
+        wp.launch(
+            _partitionSeededWork, dim=adjacency.numRows * lanes, block_dim=128, device=str(work.device),
+            inputs=[
+                wp.from_torch(adjacency.numNeighbors, dtype=wp.int32),
+                wp.from_torch(adjacency.edgeOffsets, dtype=offset_t),
+                wp.from_torch(adjacency.paddedJ, dtype=index_t),
+                wp.from_torch(state.masses, dtype=scalar_t),
+                wp.from_torch(state.densities, dtype=scalar_t),
+                wp.from_torch(state.pressures, dtype=scalar_t),
+                castTorchToWarpAsBuiltins(half), wp.from_torch(dt, dtype=scalar_t),
+                scalar_t(gamma), scalar_t(weight), lanes,
+            ],
+            outputs=[castTorchToWarpAsBuiltins(work)],
+        )
 
 
 @wp.func

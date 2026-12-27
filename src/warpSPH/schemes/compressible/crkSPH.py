@@ -169,13 +169,18 @@ def crkSPH_step(
     stage = CRKStage(volumes = apparentVolume, crkState = crkState, velocityGradient = qGradient,
                      viscosityParams = crkViscosityParams)
 
-    from ...modules.crk.storage import useRecomputedWork, derivativeInputs
+    from ...modules.crk.storage import useRecomputedWork, derivativeInputs, canSeedPairWork
     directWork = useRecomputedWork(currentSystem, currentState, schemeConfig, wall, stage, stageIndex)
+    seedPairWork = directWork and canSeedPairWork(
+        currentSystem.pairWork, currentState, config, schemeConfig, adjacency, stage, stageIndex, dt)
     with record_function("[warpSPH] - [crkSPH - 12] pressure / viscosity acceleration"):
-        dvdt, currentState.ap_ij, currentState.av_ij = computeCRKAccel(
-            currentState, config, schemeConfig, adjacency, stage, gradHState, retainPairs=not directWork)
-        if directWork:
-            currentState.ap_ij = currentState.av_ij = None
+        dvdt, pressurePairs, viscosityPairs = computeCRKAccel(
+            currentState, config, schemeConfig, adjacency, stage, gradHState,
+            retainPairs=not directWork, seedPairWork=seedPairWork)
+        currentState.ap_ij = None if directWork else pressurePairs
+        currentState.av_ij = None if directWork else viscosityPairs
+        seededWork = pressurePairs if seedPairWork else None
+        del pressurePairs, viscosityPairs
 
     with record_function("[warpSPH] - [crkSPH - 13] dudt"):
         dudt = computeCRKdudt(currentState, config, schemeConfig, adjacency, stage, gradHState)
@@ -221,6 +226,7 @@ def crkSPH_step(
         if directWork and derivativeInputs(update.dvdt, dt):
             # A differentiable external force can appear after the early state
             # check. Rebuild reference pair outputs and preserve its AD path.
+            seededWork = None
             _, currentState.ap_ij, currentState.av_ij = computeCRKAccel(
                 currentState, config, schemeConfig, adjacency, stage, gradHState, retainPairs=True)
             directWork = False
@@ -242,7 +248,8 @@ def crkSPH_step(
             from ...modules.crk.energyControl import enabled as controlledEnergy, retain
             if directWork:
                 from ...modules.crk.work import accumulateCRKWork
-                accumulateCRKWork(currentSystem, currentState, update, config, schemeConfig, adjacency, stage, stageIndex, dt)
+                accumulateCRKWork(currentSystem, currentState, update, config, schemeConfig,
+                                  adjacency, stage, stageIndex, dt, seededWork=seededWork)
             elif controlledEnergy(schemeConfig):
                 retain(currentSystem,currentState,update,adjacency,stageIndex,schemeConfig)
             else:

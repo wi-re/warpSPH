@@ -10,7 +10,8 @@ import torch
 from warpSPH.runner import RunConfiguration
 from warpSPH.cases.compressible.drivenTurbulence import drivenTurbulenceCase as case
 from warpSPH.enumTypes import AdaptiveSupportScheme
-from warpSPHCore import setNeighborLanes, SupportScheme
+from warpSPHCore import SupportScheme
+from warpSPHCore._backend import BACKEND
 from warpSPHCore.radiusSearch import buildChunkedVerletList, ChunkedAdjacency, ChunkedPairField, RowChunkPolicy
 
 
@@ -28,12 +29,16 @@ def _run(monkeypatch, scheme, dim, tableau, support, chunked, change=False, lane
         cursor = len(launches)
         seenWork = False
         for tag, *_ in stageLaunches:
-            if tag == 'W':
+            if tag in ('W', 'S'):
                 seenWork = True
             else:
                 assert not seenWork, 'force kernels must all finish before the stage work sweep'
         expectedForces = len(a[2].chunks) if chunked else 1
         assert sum(tag == 'F' for tag, *_ in stageLaunches) == expectedForces
+        seeded = kw.get('seededWork')
+        if seeded is not None:
+            assert not chunked and pw.work.data_ptr() == seeded.data_ptr()
+            assert [tag for tag, *_ in stageLaunches] == ['F', 'S']
         if isinstance(pw.work, ChunkedPairField):
             assert state.ap_ij is state.av_ij is state.f_ij is None
             buffers = tuple(t[:c.metadata.liveEdges].clone() for c, t in zip(pw.adjacency, pw.work.buffers))
@@ -46,22 +51,31 @@ def _run(monkeypatch, scheme, dim, tableau, support, chunked, change=False, lane
                             delta=None if pw.deltaU is None else pw.deltaU.clone(),
                             dvdt=update.dvdt.clone(), dudt=update.dudt.clone()))
     with monkeypatch.context() as patch:
-        launcher = importlib.import_module('warpSPHCore.autograd.launcher')
-        forceModule = importlib.import_module('warpSPH.modules.' + ('crk' if scheme == 'CRKSPH' else 'compSPH') + '.accel')
-        forceSpec = forceModule._CRK_ACCEL if scheme == 'CRKSPH' else forceModule._COMPSPH_ACCEL
-        launch = launcher._launchMaybeTiled
-        def allocationAudit(kernel, n, inputs, device, lanes, **kwargs):
-            if kernel in (forceSpec.kernel, forceSpec.tiledKernel):
-                outputs = inputs[-4:]
-                assert outputs[1].shape == outputs[2].shape == (1,)
-                if chunked:
-                    assert n <= 5
-                sizes = [a._tensor.untyped_storage().nbytes() for a in outputs]
-                launches.append(('F', n, sum(sizes)))
-            elif kernel in (workModule._SPEC.kernel, workModule._SPEC.tiledKernel):
-                launches.append(('W', n, inputs[-1]._tensor.untyped_storage().nbytes()))
-            return launch(kernel, n, inputs, device, lanes, **kwargs)
-        patch.setattr(launcher, '_launchMaybeTiled', allocationAudit)
+        if BACKEND == 'warp':
+            launcher = importlib.import_module('warpSPHCore.autograd.launcher')
+            forceModule = importlib.import_module('warpSPH.modules.' + ('crk' if scheme == 'CRKSPH' else 'compSPH') + '.accel')
+            forceSpec = forceModule._CRK_ACCEL if scheme == 'CRKSPH' else forceModule._COMPSPH_ACCEL
+            launch = launcher._launchMaybeTiled
+            def allocationAudit(kernel, n, inputs, device, lanes, **kwargs):
+                if kernel in (forceSpec.kernel, forceSpec.tiledKernel):
+                    outputs = inputs[-4:]
+                    assert outputs[2].shape == (1,)
+                    if chunked or scheme != 'CRKSPH':
+                        assert outputs[1].shape == (1,)
+                    if chunked:
+                        assert n <= 5
+                    sizes = [a._tensor.untyped_storage().nbytes() for a in outputs]
+                    launches.append(('F', n, sum(sizes)))
+                elif kernel in (workModule._SPEC.kernel, workModule._SPEC.tiledKernel):
+                    launches.append(('W', n, inputs[-1]._tensor.untyped_storage().nbytes()))
+                return launch(kernel, n, inputs, device, lanes, **kwargs)
+            patch.setattr(launcher, '_launchMaybeTiled', allocationAudit)
+            if scheme == 'CRKSPH' and hasattr(workModule, 'partitionSeededWork'):
+                partition = workModule.partitionSeededWork
+                def partitionAudit(state, adjacency, half, dt, gamma, weight, work):
+                    launches.append(('S', adjacency.numRows, work.untyped_storage().nbytes()))
+                    return partition(state, adjacency, half, dt, gamma, weight, work)
+                patch.setattr(workModule, 'partitionSeededWork', partitionAudit)
         # C++ operators bypass the Warp launcher. Audit the same per-owned-row
         # force/work ordering and bounded scratch at their actual launch boundary.
         from warpSPHCore.native._row_dispatch import Kernel
@@ -130,8 +144,12 @@ def _run(monkeypatch, scheme, dim, tableau, support, chunked, change=False, lane
             if chunked:
                 def forbidden(*a, **kw):
                     raise AssertionError('chunked compatible step requested a monolithic neighbor list')
-                module = importlib.import_module('warpSPHCore.radiusSearch.verlet.build')
-                patch.setattr(module, 'radiusSearchCompactHashMap_', forbidden)
+                if BACKEND == 'native':
+                    module = importlib.import_module('warpSPHCore.radiusSearch.native.nt_verlet')
+                    patch.setattr(module, 'radiusSearch', forbidden)
+                else:
+                    module = importlib.import_module('warpSPHCore.radiusSearch.verlet.build')
+                    patch.setattr(module, 'radiusSearchCompactHashMap_', forbidden)
                 policy = RowChunkPolicy(edgeBudget=1024, maxRows=5,
                     bytesPerEdge=4 + dim*s.positions.element_size(), maxElementsPerEdge=dim)
                 system.adjacency = buildChunkedVerletList(s, ctx.config.domain, policy=policy,
@@ -139,15 +157,18 @@ def _run(monkeypatch, scheme, dim, tableau, support, chunked, change=False, lane
             return system
         cfg = RunConfiguration('drivenTurbulence', simulation=dict(
             device=os.environ.get('WARPSPH_TEST_DEVICE', 'cpu'), dim=dim, nx=8 if dim == 2 else 6,
-            nSteps=2, maxDt=.0002, plot=False, video=False, store=False, storeMode='trajectory',
+            neighborBackend=BACKEND, nSteps=2, maxDt=.0002, plot=False, video=False, store=False, storeMode='trajectory',
             quiet=True, show=False, progress=True, stallProgress=1e-3, velocityAlarmPlotInterval=1,
             integrationScheme=tableau), params=dict(accelerationRMS=.1),
             solver=dict(scheme=scheme, **({'crkPairStorage':'recompute'} if scheme == 'CRKSPH' else {'compPairStorage':'recompute'})))
-        setNeighborLanes(lanes)
+        if BACKEND == 'warp':
+            from warpSPHCore import setNeighborLanes
+            setNeighborLanes(lanes)
         try:
             result = cfg.run(replace(case, buildSystem=build))
         finally:
-            setNeighborLanes(None)
+            if BACKEND == 'warp':
+                setNeighborLanes(None)
     retained = result.state.pairWork.work
     workBytes = (retained.memoryUsage()['capacityBytes'] if isinstance(retained, ChunkedPairField)
                  else retained.untyped_storage().nbytes() if retained is not None else 0)
@@ -182,8 +203,15 @@ def _compare(flat, chunks, history, otherHistory):
             for chunk, w in zip(adj, b['work']):
                 m = chunk.metadata
                 torch.testing.assert_close(w, a['work'][m.edgeStart:m.edgeStart+m.liveEdges], rtol=0, atol=0)
-                torch.testing.assert_close(chunk.adjacency.paddedJ[:m.liveEdges],
-                    a['adjacency'].paddedJ[m.edgeStart:m.edgeStart+m.liveEdges], rtol=0, atol=0)
+                # Native flat search can use 64-bit indices while chunks use
+                # the configured index width. Compare every live ID in order.
+                ids = chunk.adjacency.paddedJ[:m.liveEdges]
+                expected = a['adjacency'].paddedJ[m.edgeStart:m.edgeStart+m.liveEdges]
+                if BACKEND == 'native':
+                    assert ids.dtype in (torch.int32, torch.int64)
+                    assert expected.dtype in (torch.int32, torch.int64)
+                    ids, expected = ids.long(), expected.long()
+                torch.testing.assert_close(ids, expected, rtol=0, atol=0)
 
     for name, value in vars(flat.state.state).items():
         if isinstance(value, torch.Tensor):
@@ -225,6 +253,7 @@ def test_chunk_work_on_nondefault_stream_with_32_neighbor_lanes(monkeypatch, sch
 
 @pytest.mark.parametrize('dim,tableau,change', [(2, 'rungeKutta2', False),
     (3, 'rungeKutta2', False), (2, 'rungeKutta4', True)])
+@pytest.mark.skipif(BACKEND != 'warp', reason='Warp-specific kernel selection')
 def test_crk_cooperative_work_matches_scalar_and_replay(monkeypatch, dim, tableau, change):
     if not torch.cuda.is_available() or not os.environ.get('WARPSPH_TEST_DEVICE', 'cpu').startswith('cuda'):
         pytest.skip('CUDA required')
@@ -250,6 +279,7 @@ def test_crk_cooperative_work_matches_scalar_and_replay(monkeypatch, dim, tablea
             assert float((a[name]-b[name]).abs().max()/scale) < tol*4
 
 
+@pytest.mark.skipif(BACKEND != 'warp', reason='Warp-specific kernel selection')
 def test_crk_default_kernel_selection_and_energy_budget(monkeypatch):
     if not torch.cuda.is_available() or not os.environ.get('WARPSPH_TEST_DEVICE', 'cpu').startswith('cuda'):
         pytest.skip('CUDA required')
@@ -273,7 +303,7 @@ def test_crk_default_kernel_selection_and_energy_budget(monkeypatch):
 
     monkeypatch.setattr(launcher, '_launchMaybeTiled', audit)
     flat, _ = _run(monkeypatch, 'CRKSPH', 2, 'rungeKutta2', 'NoScheme', False, lanes=None)
-    assert set(seen) == {volume._CRK_VOLUME_SPEC.kernel, work._SPEC.kernel}
+    assert set(seen) == {volume._CRK_VOLUME_SPEC.kernel}
     seen.clear()
     chunks, _ = _run(monkeypatch, 'CRKSPH', 2, 'rungeKutta2', 'NoScheme', True, lanes=None)
     assert set(seen) == {volume._CRK_VOLUME_SPEC.tiledKernel, work._SPEC.tiledKernel}

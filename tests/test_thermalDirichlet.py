@@ -5,6 +5,8 @@ import sys
 import h5py
 import pytest
 import torch
+
+from _compatible_replay import forcePairWorkReplay
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from probe_thermalBoundaries import boundary_toy
 from test_pesphOperators import setup, DOUBLE, TOL
@@ -76,33 +78,11 @@ def test_no_thermal_boundary_is_a_bitwise_noop():
 
 @pytest.mark.parametrize('scheme',['CRKSPH','CompSPH'])
 def test_compatible_replay_does_not_count_projection_twice(scheme,monkeypatch,tmp_path):
-    import warpSPH.modules.compSPH.pairWork as pw
-    import warpSPH.schemes.compressible.crkSPH as crk
-    import warpSPH.schemes.compressible.compSPH as comp
     baseline=boundary_toy(scheme,None,16,.002,.004,'rungeKutta2','uniform',tmp_path)
-    original=pw.accumulateStage;count=[0]
-    def spoiled(pair,stageIndex,adjacency,state,energyScheme):
-        original(pair,stageIndex,adjacency,state,energyScheme)
-        if stageIndex==1 and pair.halfVelocity is None:
-            pair.consistent,pair.work=False,None;count[0]+=1
-    monkeypatch.setattr(crk,'accumulateStage',spoiled);monkeypatch.setattr(comp,'accumulateStage',spoiled)
-    import warpSPH.modules.crk.work as crkWork
-    shared=crkWork.accumulateCRKWork
-    def spoiledShared(system,state,update,config,schemeConfig,adjacency,stage,index,dt):
-        shared(system,state,update,config,schemeConfig,adjacency,stage,index,dt)
-        if index==1 and system.pairWork.halfVelocity is None:
-            system.pairWork.consistent,system.pairWork.work=False,None;count[0]+=1
-    monkeypatch.setattr(crkWork,'accumulateCRKWork',spoiledShared)
-    import warpSPH.modules.compSPH.work as compWork
-    compShared=compWork.accumulateCompWork
-    def spoiledComp(system,state,update,config,schemeConfig,adjacency,gradH,index,dt):
-        compShared(system,state,update,config,schemeConfig,adjacency,gradH,index,dt)
-        if index==1 and system.pairWork.halfVelocity is None:
-            system.pairWork.consistent,system.pairWork.work=False,None;count[0]+=1
-    monkeypatch.setattr(compWork,'accumulateCompWork',spoiledComp)
+    replayCount = forcePairWorkReplay(monkeypatch)
     other=tmp_path/'replay';other.mkdir()
     replay=boundary_toy(scheme,None,16,.002,.004,'rungeKutta2','uniform',other)
-    assert count[0]==2
+    assert replayCount() == 2
     assert replay['boundaryProjectionBudget']==baseline['boundaryProjectionBudget']
     assert replay['acceptedURelativeError']==baseline['acceptedURelativeError']
 
