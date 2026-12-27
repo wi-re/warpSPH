@@ -11,6 +11,78 @@ substantially reduces this drift. The [moving piston](#translating-interval-pist
 also checks the signed work on the gas. The [2D trial](#reflected-walls-in-two-dimensions)
 checks a moving disc and a fixed box. Keep sampled walls as the default.
 
+## Run a sampled and analytic pair
+
+Use a Warp environment with the matching warpSPH, warpSPHCore and
+warpSPHBoundaries checkouts. From the warpSPH checkout, run the same
+registered case twice. Set `boundary` to the
+curvatureBoundaries checkout. This example records the triangular wedge.
+
+```bash
+mkdir -p "${boundary:?Set boundary to the curvatureBoundaries checkout}/results"
+out=$(mktemp -d "$boundary/results/warpsph-walls.XXXXXX")
+echo "$out"
+for wall in sampled reflected; do
+    mkdir -p "$out/$wall"
+    python scripts/probe_crkWallControl.py sodCylinder --obstacleShape polygon \
+        --scheme CRKSPH --supportMode KernelMeanSymmetric --wallRepresentation "$wall" \
+        --device cuda:0 --precision float32 --execution eager --plot --video \
+        --plotBackend vispy --no-asyncPlot --no-show --progress --plotInterval 12 \
+        --velocityAlarmPlotInterval 1 --stallProgress 0.001 --stallDtSteps 200 \
+        --store --storeMode trajectory --exportInterval 0.003 --exportRoot "$out/$wall" \
+        --saveResolvedConfig "$out/$wall/resolved.json" || break
+done
+```
+
+The probe uses the registered runner and adds diagnostics. Look under
+each export root for the video and trajectory. For ordinary interactive
+use, `python -m warpSPHRun` accepts the same case and wall options.
+The following choices replace `sodCylinder --obstacleShape polygon` in
+the loop. Each row uses the same gas solver on both walls. These cases
+currently use the ordinary CLI. The separate `--checkConfig` validator
+requires a parameter migration they have not completed.
+
+| Case and options | What to watch |
+|---|---|
+| `closedBox` | Spurious motion in gas initially at rest |
+| `piston --pistonSpeed 1 --tLimit 0.12` or `piston --pistonSpeed -0.5 --tLimit 0.12` | Compression and withdrawal, including the sign of mechanical work |
+| `shockReflection --tLimit 0.42` | Reflected shock position and pressure plateau |
+| `cylinderCompression` | A 1D gas column compressed to half length, with exact pressure and work |
+| `sodCylinder` | Shock splitting around a fixed disc |
+| `sodCylinder --obstacleShape polygon` | Shock splitting at a wedge tip and motion near the corners |
+| `bowShock --nx 120 --L 1.2 --height 0.6 --startX 0.32 --radius 0.16 --mach 0.6 --tLimit 1.08` | Gas squeezed between a moving disc and the end wall |
+| `sedovWalls` | A 2D blast hitting the box sides and corners |
+
+To try a pentagon, pass `sodCylinder --config pentagon.json` with this
+file. Vertices are counter-clockwise offsets from the obstacle centre
+in units of its radius. Keep the convex obstacle isolated from the box.
+
+```json
+{"params":{"obstacleShape":"polygon","obstacleVertices":[[-1,0],[-0.25,-0.9],[0.9,-0.66],[1,0.6],[-0.3,0.96]]}}
+```
+
+### Follow the integration
+
+1. [The case builders](../src/warpSPH/cases/compressibleWalls/common.py)
+   create wall particles for `sampled`. The reflected path attaches
+   interval endpoints in 1D. In 2D [sodCylinder](../src/warpSPH/cases/compressibleWalls/sodCylinder.py)
+   attaches an oriented box and obstacle. [bowShock](../src/warpSPH/cases/compressibleWalls/bowShock.py)
+   also sets the disc velocity.
+2. [Stage preparation](../src/warpSPH/modules/compressibleStage.py)
+   uses the [sampled wall closure](../src/warpSPH/modules/compressibleWall/wall.py)
+   or the [element geometry and search](../src/warpSPH/modules/compressibleWall/crkIncident.py).
+   Core finds real gas neighbours. The boundary library supplies the
+   analytic geometry and reflected positions. Reflected donors fill
+   missing support without adding evolved particles.
+3. [The CRKSPH step](../src/warpSPH/schemes/compressible/crkSPH.py)
+   uses the completed sums and applies [wall pressure, reaction and work](../src/warpSPH/modules/compressibleWall/crkTraction.py).
+   The 2D experimental traction uses the same fitted gas area everywhere.
+
+These are demonstrations. Gas centres can enter the obstacle, especially
+at a sharp corner. The default Mach-three bow shock is a more severe
+test than the squeeze above. The sampled-only forward step, shock
+cylinder and Woodward–Colella examples do not expose the same switch.
+
 ## Other compressible SPH consumers
 
 The opt-in setting on the experimental branch is
