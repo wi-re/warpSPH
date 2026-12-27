@@ -208,6 +208,30 @@ def test_sampling_cli_rejects_invalid_interval_before_runtime_or_output(tmp_path
     assert not root.exists() and 'Warp ' not in child.stdout
 
 
+def test_qualification_rejects_preloaded_foreign_bootstrap(tmp_path):
+    import os
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    script = Path(__file__).resolve().parents[1]/'scripts/qualify_drivenTurbulence.py'
+    root = tmp_path/'must-not-exist'
+    # A cached module wins even when the checkout precedes all other import paths.
+    preloaded = """
+import runpy, sys, types
+module = types.ModuleType('warpSPHBootstrap')
+module.__file__ = sys.argv[1] + '.other-checkout'
+module.bootstrap = lambda **kw: sys.exit('wrong bootstrap was called')
+sys.modules[module.__name__] = module
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+    child = subprocess.run([sys.executable, '-c', preloaded, str(script), '--root', str(root)],
+                           env=dict(os.environ, CUDA_VISIBLE_DEVICES=''), text=True, capture_output=True)
+    assert child.returncode != 0 and 'warpSPHBootstrap loaded from' in child.stderr
+    assert not root.exists() and 'wrong bootstrap was called' not in child.stderr
+
+
 def test_observation_stress_work_closes_independent_momentum_flux():
     # A spatially varying symmetric kinetic covariance; expected work derived
     # from -div(tau), independently of measure's gradient-contraction formula.
