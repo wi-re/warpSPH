@@ -47,7 +47,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 | [ACSPH_REFACTOR_PLAN.md](ACSPH_REFACTOR_PLAN.md) | Native primal integrated; analytic/AD work next | practical | Preserve arithmetic, convergence, histories and restart while integrating analytic walls. Captured-solve speed is not full-case throughput. | 2026-11-11 | 2026-12-03 |
 | [SCHEME_CLEANUP_PLAN.md](SCHEME_CLEANUP_PLAN.md) | Four projection entries retained; boundary work deferred | practical | [Exposed projection classification](SCHEME_CLEANUP_PLAN.md#open-research-on-exposed-projection-flows) is open research. IISPH TGV instability and pressure-boundary, load and moving-wall limits remain. | 2026-12-18 | 2026-12-03 |
 | [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) | Open | practical | Issue inventory owns remaining numerical defects and deferred investigations. Do not infer current status from the former duplicated plan-index worklogs. | 2026-10-27 | 2026-12-03 |
-| [COMPRESSIBLE_WALLS_PLAN.md](COMPRESSIBLE_WALLS_PLAN.md) | Experimental 1D and 2D compressible walls | ambitious | [Seven paired CRK demos](docs/crk-analytic-wall-model.md#run-a-sampled-and-analytic-pair). Obstacle crossings and CUDA FP32 torque open. Gas-only error in Track E. | 2026-12-27 | 2026-12-27 |
+| [COMPRESSIBLE_WALLS_PLAN.md](COMPRESSIBLE_WALLS_PLAN.md) | Opt-in 1D and 2D compressible walls | ambitious | [Seven paired CRK demos](docs/crk-analytic-wall-model.md#run-a-sampled-and-analytic-pair). Obstacle crossings and CUDA FP32 torque open. Gas-only error in Track E. | 2026-12-27 | 2026-12-27 |
 | [PST_ALE_PLAN.md](PST_ALE_PLAN.md) | Parked by user | ambitious | Michel PST stage A qualified. ALE/Riemann/Parshikov/Vila stages remain on hold pending ACSPH validation. | 2026-09-06 | 2026-11-11 |
 | [COMPRESSIBLE_SPH_PLAN.md](COMPRESSIBLE_SPH_PLAN.md) | Current matrix and historical bake-off protocols distinguished | ambitious | Periodic Sod separates meshless face imbalance from the energy deficit. Shock/shear accuracy, Godunov and PESPH remain open. | 2026-12-26 | 2026-12-26 |
 | [PESPH_PLAN.md](PESPH_PLAN.md) | Integrated; guarded numerical scope | ambitious | E/A support, energy and selected timestepper checks retained. Cold positivity/CFL, thermal transport, cost and automatic AD/split lifecycle limits remain. | 2026-10-23 | 2026-12-03 |
@@ -65,6 +65,10 @@ retain active limitations. The example migration/backpropagation plans remain
 with their examples.
 
 ## Current user decisions
+
+- On 27 December 2026 the user requested publishing the integrated compressible
+  walls through dev and main in warpSPH, warpSPHCore and curvatureBoundaries,
+  with patch version increments and front-page feature summaries.
 
 - On 27 December 2026, the user approved completing the [SPMHD integration checks](SPMHD_PLAN.md#cuda-benchmark-integration-27-december-2026) and merging the CUDA benchmark feature into local dev.
 

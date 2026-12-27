@@ -1,6 +1,6 @@
 # Compressible walls — current plan
 
-Updated 26 December 2026. Index: [PLANS.md](PLANS.md).
+Updated 27 December 2026. Index: [PLANS.md](PLANS.md).
 
 ## Existing support and limitation
 
@@ -18,6 +18,12 @@ support policy. Earlier plan statements that no compressible scheme reads wall
 rows described the pre-implementation survey and are obsolete.
 
 ## Analytic wall extensions
+
+**Integration, 27 December.** The user requested merging through dev into
+main across the three repositories. Keep reflected walls opt-in and sampled
+defaults unchanged. The [paired cases](docs/crk-analytic-wall-model.md#run-a-sampled-and-analytic-pair)
+show the supported geometries. Containment, narrow gaps, FP32 side torque
+and exact wedge restart agreement remain open.
 
 **Matched volume trial, 26 December.** The approved 2D reflected CRKSPH
 trial uses the existing apparent area for force, reaction and work.
