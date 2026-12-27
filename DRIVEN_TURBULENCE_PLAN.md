@@ -20,6 +20,62 @@ stationary/reference-data precision and resolution convergence remain open.
 Exact-isothermal dynamics, larger/3D feasibility and HPC production qualification
 also remain open. Later stages below retain their own gates.
 
+## CRKSPH comparison and integration (22–26 December 2026)
+
+The user requested identical physical initial conditions, Spheral as the
+working reference and accuracy judged against the physics. Compare statistics,
+absolute errors, perturbations and further refinement. Pointwise phase drift
+in chaotic flows and agreement between large failures carry little weight.
+Keep fresh Butcher stages. The [common profile](docs/CONFIGURATION.md#shared-crksph-settings)
+is an opt-in candidate for new runs. The user allows matching Spheral's
+case parameters for reference comparisons. Keep those tests separate from
+any proposal to change the default method.
+
+- **Developing flow.** Across three seeds, forcing modes 2–4 generated
+  transverse box-scale motion without directly forcing that band of box modes.
+  The [box-mode budget](docs/driven_turbulence.md#what-drives-the-largest-modes-in-a-2d-periodic-box)
+  identified advection as the main source. The approved refinement sequence
+  through 512² improved large-scale agreement but did not establish converged
+  dissipation or stationarity. Density and volume choices affect early entropy
+  estimates. The Spheral noise controls support comparing aggregate quantities.
+- **Physical controls.** Equal spacing and a spacing jump are distinct contact
+  problems. Require each solver to use the same initial state within each pair.
+  Same-material density preserved the equal-spacing equilibrium. A spacing
+  jump still produced large pressure errors. The raw Noh predictor can violate
+  stage positivity. The compatible predictor passed the warm controls. In the
+  matched Mach 0.1 Gresho study the 256² to 512² endpoint tangential error
+  improved from 6.20% to 4.81% while mean pressure RMS rose from 6.76% to
+  11.76% of the analytic span. General physical qualification remains open.
+- **Performance.** The user scoped optimization to the Owen gradient moment
+  and compatible work after comparing FP32 and FP64. Keep the existing
+  pair law and fresh stages. Reusing the eligible first work buffer brought
+  evolved 512² medians from 243 to 196 ms/step in FP64 and 27.9 to 24.0 in
+  FP32. Preserve reference routes for AD, replay and unsupported contexts.
+- **Matched driving.** Two 128² pairs through t = 4 had mean kinetic biases
+  of +1.33% and +1.59% and driven momentum biases below 0.17%. Both codes
+  gained roughly 23–27% kinetic energy on doubling from 64². The comparison
+  passes the large-scale reference screen. Resolution convergence is open.
+- **Thermal work.** On 16 shared FP64 snapshots from both solvers, matching
+  only the compatible fractions reduced the local specific heating-rate RMS
+  gap from 0.516–0.975 to below 8.81 × 10⁻⁸. The signed bath agreed exactly.
+  On all eight Spheral snapshots the native warpSPH work damped residual
+  thermal variance and Spheral work reinforced it before cooling. This is
+  an instantaneous mechanism. The next physical check is an otherwise
+  identical evolving partition comparison, including entropy and positivity.
+  No partition or numerical default was promoted.
+
+**Integration.** The user requested an audit before merging. Keep the
+analysis, profile and independent optimization changes separable. The
+user requested syncing dev with main before integrating this work. Local
+dev fast-forwarded to main at `745cef1c`, also the turbulence base.
+The reference-dataset checkout retained its edits on
+`codex/reference-dataset-wip-20261226` at `5be73d8d`. On 27 December the
+user approved merging the reviewed changes into local dev. The shared
+CRK configuration remains opt-in. Retain the evidence before retiring
+the worktree. Local receipts are in `reports/driven-physics-20261226/` under
+`campaign.md`, `driven/refinement128/frozen-thermal/README.md` and
+`driven/refinement128/frozen-thermal/review/`.
+
 ## Scope and dependencies
 
 The first study is a periodic, fully compressible driven flow in two spatial
