@@ -490,8 +490,11 @@ class RunConfiguration:
                 raise ValueError(f'params.{name}: not used by {scheme}')
             if name in params and not parameterApplies(descriptor, spec):
                 raise ValueError(f'params.{name}: inactive for the selected solver/settings')
-        if scheme in ('MFM', 'MFV') and not spec.periodic and not (case.name == 'noh' and spec.params['outerBoundary'] == 'open'):
-            raise ValueError('simulation.periodic: MFM/MFV currently require a periodic domain')
+        if scheme in ('MFM', 'MFV') and not spec.periodic:
+            open_inflow = case.name == 'noh' and spec.params['outerBoundary'] == 'open'
+            reflected = spec.params.get('wallRepresentation') == 'reflected'
+            if not (open_inflow or reflected):
+                raise ValueError('simulation.periodic: MFM/MFV require a periodic domain, open inflow or supported reflected walls')
         if spec.minDt is not None and spec.maxDt is not None and spec.minDt > spec.maxDt:
             raise ValueError('simulation.minDt: must not exceed simulation.maxDt')
         spec = resolveSimulationChoices(case, spec, simulation)

@@ -64,10 +64,12 @@ CASE_MODULES = (
     # compressible with solid walls
     'compressibleWalls.closedBox',
     'compressibleWalls.piston',
+    'compressibleWalls.cylinderCompression',
     'compressibleWalls.shockReflection',
     'compressibleWalls.woodwardColellaWalls',
     'compressibleWalls.sedovWalls',
     'compressibleWalls.shockCylinder',
+    'compressibleWalls.sodCylinder',
     'compressibleWalls.bowShock',
     'compressibleWalls.forwardStep',
     # magnetohydrodynamic benchmarks

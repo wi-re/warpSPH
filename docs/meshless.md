@@ -5,6 +5,91 @@ number-volume partition returned by `MeshlessWarp`. The active integrator is
 `ConservedLagrangian`: MFM defaults to SSPRK and MFV to Hancock. The usual SPH
 primitive-field boundary hooks do not update this conserved state.
 
+## Reflected analytic walls
+
+Use the linked Warp builds of Core, warpSPH and curvatureBoundaries.
+Select `--scheme MFM` or `--scheme MFV` with `--wallRepresentation reflected`.
+The registered examples include `closedBox`, `piston`, `shockReflection`,
+`cylinderCompression`, `sodCylinder` and `bowShock`. Use single-gas B7,
+nonperiodic geometry, free slip, constant translating bodies, `closure=none`
+and the standard time scheme for each method. The sampled cases keep their
+existing defaults. The reflected cases use no sampled wall particles.
+For a fixed wedge select `sodCylinder --obstacleShape polygon`. Use the
+[finite-edge share](crk-analytic-wall-model.md#polygon-obstacles) for $J$
+in the geometry and slope sums below. Pressure uses the actual edges.
+
+### Geometry and reconstruction
+
+The gas discretization uses the matrix gradient and conservative pair
+construction of [Hopkins (2015), equations 12–19](https://arxiv.org/pdf/1409.7395#page=6).
+The reflected continuation and physical traction below are experimental.
+There is no Spheral meshless wall reference in the paired implementation.
+
+For each stage, use the [existing slip charts](crk-analytic-wall-model.md#reflected-walls-in-two-dimensions).
+For image displacement $d=x_{j'}-x_i$ and positive image measure $J$,
+let $w=J W(d,h_i)$. Add $w$, $w d d^T$ and the positive-weight count
+to Core's raw number sum, second moment and count, respectively.
+`MeshlessWarp.build` calls `complete_moments` once before it computes
+$V_i=1/\omega_i$ and the conditioned inverse $E_i^{-1}$. The initialization
+preserves each original gas cell's mass and total energy. Consequently a
+truncated or off-phase initial lattice can have a pressure offset at startup.
+Use $\rho_i=m_i/V_i$ everywhere, including after MFV mass exchange.
+
+For gas order 2 the scalar gradient increment is
+$E_i^{-1}\sum_{j'} w(f_j-f_i)d$ for pressure and density.
+The velocity increment is
+$\sum_{j'}w(v_{j'}-v_i)d^T E_i^{-1}$ with
+$v_{j'}=v_j-2n[(v_j-U_b)\cdot n]$ at a plane.
+The right-angle chart composes reflections. The disc chart uses its own
+normal and area measure. The normal equations then use the same weights
+on both sides. Apply Core's deficient-row policy and the ordinary gas
+limiter. For order 1 omit slopes. Images enter no advective gas flux.
+The 2D search includes signed image reach while the physical kernel still
+uses $h_i$. A change in position, support or prescribed pose invalidates
+reuse of the endpoint geometry.
+
+### Conserved wall source
+
+At a free-slip impermeable face, $(v_* - U_b)\cdot n=0$. In the lab
+frame, moving-face mass and advective momentum fluxes vanish and the
+pressure power is $p_* U_b\cdot n$. With $F_{ib}$ the gas force, add
+
+$$
+ \dot Q_i^{\,b}=(0,F_{ib},F_{ib}\cdot U_b),\qquad R_b=-\sum_i F_{ib}.
+$$
+
+The interval projection uses the real gas faces' unit-pressure force
+$-\sum_j A_{ij}$ and normalizes shares to a unit endpoint area. The planar
+law uses $F_{ib}=-2V_i p^*_{ib}G_{ib}$, with $G_{ib}$ the integrated kernel
+gradient pointing into the solid. Both use the
+[shared incident pressure](crk-analytic-wall-model.md#other-compressible-sph-consumers).
+The wall trace uses stage primitives even with order-2 gas reconstruction.
+Hancock predicts the gas faces only. These choices give no second-order
+accuracy guarantee at the wall.
+
+MFM takes two SSPRK evaluations at the start and end poses with weights
+$(1/2,1/2)$. MFV uses the single Hancock rate, including the usual limited
+mass exchange on real gas faces. For constant $U_b$, the accepted work
+is $-\Delta t\sum_b U_b\cdot\sum_s b_s R_b^s$. Measure it against the
+change in total conserved energy. The accepted pressure channel stores
+the weighted body reaction. Per-element loads belong to their individual
+stages. A stationary face supplies impulse and zero energy.
+
+A specular partner doubles the normal approach speed $a>0$. The usual
+$2C h_i/v_{\rm sig}$ gives $C h_i/(c_i+a)$ for this pair. Take the smaller
+of that and the gas timestep before the existing Courant length rescaling.
+The prescribed poses advance on the conserved integrator's stage clock.
+
+### Validation scope
+
+Use `scripts/probe_crkWallControl.py` with trajectory storage. The interval
+probe exports `weightedReaction` for these methods. MFV planar recordings
+carry `gasMass` on every saved frame. Compare the initial closed box, signed
+piston work, axial isentropic flow, stationary cylinder shock and moving disc
+using the paired curvatureBoundaries application reports. A conserved mass
+budget tests the flux. Measure signed centre clearance independently.
+Outer wall and disc penetrations remain open, including on flat faces.
+
 ## Pressure equilibrium (`hydrostatic`)
 
 This case is a periodic dense square or ellipse at uniform pressure, without

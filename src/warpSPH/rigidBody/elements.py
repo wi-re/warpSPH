@@ -20,7 +20,7 @@ if BACKEND == 'warp':
     import warp as wp
 
 __all__ = ['hasElementBodies', 'usesElementWalls', 'placeElementBodies', 'buildBoundaryAdjacency',
-           'boundaryGraphKey']
+           'boundaryGraphKey', 'placeElementGroups']
 
 
 def hasElementBodies(state) -> bool:
@@ -41,7 +41,7 @@ def _needsRebuild(values):
     return any(int(value) & STALE for value in values)
 
 
-def _groups(state, prior):
+def placeElementGroups(state, prior):
     """The prior's element groups placed at the state's poses, or new groups."""
     if BACKEND != 'warp':
         raise NotImplementedError('Element boundary bodies require the Warp runtime')
@@ -67,7 +67,7 @@ def placeElementBodies(state):
     Setup checks the placed elements before any search. Passed as the first
     search's prior, its groups are reused and every list is built there.
     """
-    groups = _groups(state, None)
+    groups = placeElementGroups(state, None)
     from warpSPHBoundaries.fluxbridge import BoundaryAdjacency
 
     status = torch.zeros(0, dtype=torch.int32, device=state.positions.device)
@@ -76,7 +76,7 @@ def placeElementBodies(state):
 
 def buildBoundaryAdjacency(state, domain: DomainDescription, priorAdjacency=None, *,
                            verletScale: float = 1.0, capacity=DEFAULT_CAPACITY,
-                           orderingKey: int | None = None):
+                           orderingKey: int | None = None, searchSupports=None):
     """Build or reuse the particle-to-element lists of the state's element bodies.
 
     `priorAdjacency` is the boundary adjacency carried from the previous stage.
@@ -85,11 +85,16 @@ def buildBoundaryAdjacency(state, domain: DomainDescription, priorAdjacency=None
     check. During CUDA-graph capture it keeps the lists and submits the flags
     as a `StepDecision`, so a stale list reruns the step eagerly.
     """
-    groups = _groups(state, priorAdjacency)
+    groups = placeElementGroups(state, priorAdjacency)
     from warpSPHBoundaries.fluxbridge import STALE, BoundaryAdjacency, build_adjacency
 
     kinds = tuple(groups)
-    positions, supports = state.positions, state.supports
+    positions = state.positions
+    # A geometry-dependent margin must use the same placed groups as
+    # the validity check, including during graph replay.
+    if callable(searchSupports):
+        searchSupports = searchSupports(groups)
+    supports = state.supports if searchSupports is None else searchSupports
     before = {} if priorAdjacency is None else priorAdjacency.lists
 
     def validity():

@@ -36,6 +36,7 @@ def evaluateOptimalSupport(
         info: Optional[dict] = None,
         listBuilder = None,
         numberDensitySums = None,
+        owenContinuation = None,
 ):
     """`validateOnce` / `rebuildSlack`: the Owen solver validates the neighbour list once per solve instead of once
     per iteration (see `evaluateOptimalSupportOwen`); the Newton solvers also validate once, with an eager retry when needed. `grid` / `gridRadius` / `info` (Owen
@@ -59,7 +60,7 @@ def evaluateOptimalSupport(
                 validateOnce = validateOnce,
                 rebuildSlack = rebuildSlack,
                 computeDensity = computeDensity, listBuilder=listBuilder,
-                grid = grid, gridRadius = gridRadius, info = info,
+                grid = grid, gridRadius = gridRadius, info = info, owenContinuation=owenContinuation,
             )
         elif compParams.adaptiveSupportScheme == AdaptiveSupportScheme.Monaghan:
             result = evaluateOptimalSupportMonaghan(

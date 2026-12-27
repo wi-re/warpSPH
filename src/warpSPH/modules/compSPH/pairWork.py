@@ -30,7 +30,7 @@ from .workReduction import reducePairWork
 from warpSPHCore.profiling import record_function
 from warpSPHCore.radiusSearch import ChunkedPairField
 
-__all__ = ['PairWork', 'RerunRequest', 'beginPairWork', 'listFitsParticles', 'startFromLatest', 'startStage', 'stageRebuildSlack', 'weightedStages', 'accumulateStage', 'energyIncrement']
+__all__ = ['PairWork', 'RerunRequest', 'beginPairWork', 'listFitsParticles', 'startFromLatest', 'startStage', 'stageRebuildSlack', 'weightedStages', 'accumulateStage', 'accumulateWallWork', 'energyIncrement']
 
 
 @dataclass
@@ -66,6 +66,9 @@ class PairWork:
     consistent: bool = True
     #: second pass: the running per-particle increment
     deltaU: Optional[torch.Tensor] = None
+    #: RK-weighted wall acceleration and specific external power, indexed by gas row.
+    wallAcceleration: Optional[torch.Tensor] = None
+    wallPower: Optional[torch.Tensor] = None
     #: the pair list the previous stage of this step ended on: the next stage starts from it (every stage system
     #: is copied from the step's initial state, which still has the list of the previous step)
     latest: Any = None
@@ -74,6 +77,10 @@ class PairWork:
     #: first pass with deferred checks: the 0-d device flags 'the list is too short for this stage', read at step end
     flags: Optional[List[torch.Tensor]] = None
     rebuildList: bool = False
+    #: Largest candidate reach required by a signed reflected Owen stage.
+    supportGridReach: Optional[torch.Tensor] = None
+    #: Preserve the physical cap flags from accepted steps when a signed grid attempt is repeated.
+    supportGridPendingStart: int = 0
 
 
 def beginPairWork(stageWeights, rerun: Optional[RerunRequest] = None) -> PairWork:
@@ -155,6 +162,29 @@ def accumulateStage(pairWork: PairWork, stageIndex: Optional[int], adjacency, st
             pairWork.consistent, pairWork.work = False, None
 
 
+def accumulateWallWork(pairWork: PairWork, stageIndex: int,
+                       acceleration: torch.Tensor, power: torch.Tensor) -> None:
+    """Accumulate the row wall acceleration and specific power for this attempt."""
+    if pairWork.weights is None or stageIndex is None:
+        raise RuntimeError("Compatible wall work requires the integrator's stage weights and index.")
+    weight = pairWork.weights[stageIndex]
+    if weight == 0:
+        return
+    if pairWork.wallAcceleration is None:
+        pairWork.wallAcceleration = weight * acceleration
+        pairWork.wallPower = weight * power
+    else:
+        pairWork.wallAcceleration.add_(acceleration, alpha=weight)
+        pairWork.wallPower.add_(power, alpha=weight)
+
+
+def _withWallWork(pairWork: PairWork, halfVelocity: torch.Tensor, rate: torch.Tensor) -> torch.Tensor:
+    if pairWork.wallAcceleration is None:
+        return rate
+    # Remove the wall impulse's kinetic work from the imposed external work.
+    return rate - (halfVelocity * pairWork.wallAcceleration).sum(dim=-1) + pairWork.wallPower
+
+
 def energyIncrement(pairWork: PairWork, initialState, updates: List[Any], weights, dt) -> Tuple[Optional[torch.Tensor], Optional[torch.Tensor]]:
     """``(deltaU, None)`` per unit time, or ``(None, halfStepVelocity)`` when the step has to be repeated."""
     if pairWork.weights is not None and tuple(float(w) for w in weights) != pairWork.weights:
@@ -162,11 +192,13 @@ def energyIncrement(pairWork: PairWork, initialState, updates: List[Any], weight
     with record_function("[warpSPH] - [compSPH pairWork] close step"):
         if pairWork.halfVelocity is not None:
             # second pass: every stage has added its share already
-            return (pairWork.deltaU if pairWork.deltaU is not None else torch.zeros_like(initialState.internalEnergies)), None
+            rate = pairWork.deltaU if pairWork.deltaU is not None else torch.zeros_like(initialState.internalEnergies)
+            return _withWallWork(pairWork, pairWork.halfVelocity, rate), None
         fullAcceleration = torch.zeros_like(initialState.velocities)
         for k, update in zip(weights, updates):
             fullAcceleration += k * update.dvdt
         halfStepVelocity = initialState.velocities + 0.5 * fullAcceleration * dt
         if not pairWork.consistent or pairWork.work is None:
             return None, RerunRequest(halfVelocity=halfStepVelocity, conservative=True)
-        return reducePairWork(pairWork.adjacency, halfStepVelocity, pairWork.work), None
+        rate = reducePairWork(pairWork.adjacency, halfStepVelocity, pairWork.work)
+        return _withWallWork(pairWork, halfStepVelocity, rate), None

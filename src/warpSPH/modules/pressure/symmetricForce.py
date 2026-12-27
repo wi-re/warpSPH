@@ -22,6 +22,8 @@ def pressureForce_warp(
     supportScheme: SupportScheme = SupportScheme.Scatter,
     adjacency: Optional[AdjacencyList] = None,
     gradH: Optional[GradHState] = None,
+    *,
+    queryPressures: Optional[torch.Tensor] = None,
 ):
     with record_function("warpSPH - pressureForceSymmetric"):
         return -warpOperation(
@@ -32,7 +34,7 @@ def pressureForce_warp(
                 gradientMode = GradientScheme.Symmetric,
                 supportMode = supportScheme,
             ),
-            queryValues = state.pressures,
+            queryValues = state.pressures if queryPressures is None else queryPressures,
             domain = config.domain,
             adjacency=adjacency,
             gradHState = gradH

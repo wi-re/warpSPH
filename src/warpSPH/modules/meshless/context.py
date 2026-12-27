@@ -55,6 +55,8 @@ class StepContext:
     geom: Any                   # the start-of-step geometry
     materials: Any = None
     reservoir: Any = None
+    wallContinuation: Any = None
+    bodyVelocity: Optional[torch.Tensor] = None
 
     def build(self, positions, lam0):
         """A fresh geometry at `positions` (this step's supports), warm-started from `lam0`."""
@@ -73,7 +75,8 @@ class StepContext:
             order=self.schemeConfig.order, beta_min=self.schemeConfig.betaMin, beta_max=self.schemeConfig.betaMax,
             cond_crit=self.schemeConfig.condCrit, psi1=self.schemeConfig.psi1, psi2=self.schemeConfig.psi2,
             timeCentredFrame=self.schemeConfig.timeCentredFrame, retry=self.schemeConfig.retry,
-            massFluxLimit=massFluxLimit, faceGuard=self.schemeConfig.faceGuard, materials=self.materials)
+            massFluxLimit=massFluxLimit, faceGuard=self.schemeConfig.faceGuard, materials=self.materials,
+            wallContinuation=self.wallContinuation, bodyVelocity=self.bodyVelocity)
 
 
 # ------------------------------------------------------------------------------------------------------------- geometry / rates

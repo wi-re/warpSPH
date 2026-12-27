@@ -12,6 +12,7 @@ import math
 import numpy as np
 import torch
 
+from ..evaluation.boundaryLayout import BODY_FIELDS
 from ..evaluation.continuation import history_view, stage_view, uid_order, reusable_prior, reuse_stamp, EndpointDerivative
 from ..evaluation.layout import EDGE_FIELDS, PARTICLE_FIELDS, GLOBAL_FIELDS, UPDATE_FIELDS, GLOBAL_UPDATE_FIELDS, ParticleLayout, permute_state, validate_update_schema
 from .hdf5 import dumpState, loadState
@@ -73,7 +74,7 @@ def _number(value,name,*,nonzero=False):
 def _state(group,state):
     # All pair work is keyed to an omitted spatial cache.
     order=torch.argsort(state.UIDs,stable=True)
-    dumpState(permute_state(state,order),group)
+    dumpState(permute_state(state,order),group,exclude_fields=BODY_FIELDS)
 
 
 def _update(group,update):

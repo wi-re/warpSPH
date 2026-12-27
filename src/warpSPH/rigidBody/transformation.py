@@ -22,7 +22,10 @@ if BACKEND == 'warp':
 
 
 def getTransformationMatrix(pose):
-    """The `(3, 3)` transform of one `(3,)` row of a state's `bodyPoses`."""
+    """Homogeneous transform of a 1D translation or a planar pose."""
+    if pose.shape == (1,):
+        return torch.stack((torch.stack((pose.new_ones(()), pose[0])),
+                            torch.stack((pose.new_zeros(()), pose.new_ones(())))))
     # Construct from live scalars: torch.tensor(list_of_tensors) silently
     # copies values and severs pose derivatives (and synchronizes CUDA).
     cosine, sine = torch.cos(pose[2]), torch.sin(pose[2])

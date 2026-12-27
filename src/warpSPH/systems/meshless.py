@@ -7,6 +7,8 @@ copied semantics so stage clones do not duplicate values about to be recomputed.
 """
 
 from .identity import ParticleIdentityState
+from ..rigidBody.elements import hasElementBodies
+from ..rigidBody.update import updateBodyPoses
 from warpSPHIntegrators.state import BaseIntegrationSystem, BaseState, ComponentUpdateSpec, PositionUpdateSpec, constant, copied, get_reference_state, integrated, reference_state, tagged
 from warpSPHIntegrators.state.fields import update_component, update_position
 from dataclasses import dataclass
@@ -47,6 +49,12 @@ class MeshlessState(ParticleIdentityState):
     # Accepted driven-state projection: thermal and kinetic energy exchange.
     boundaryProjectionBudget: Optional[torch.Tensor] = constant(default=None)
 
+    rigidBodies: tuple = constant(default=(), tags=('rigid_bodies',))
+    sampledWallRows: object = constant(default=None)
+    bodyPoses: Optional[torch.Tensor] = integrated('dBodyPoses', default=None, tags=('body_pose',))
+    bodyVelocities: Optional[torch.Tensor] = integrated('dBodyVelocities', default=None, tags=('body_velocity',))
+    bodyAccelerations: Optional[torch.Tensor] = constant(default=None, tags=('body_acceleration',))
+
 @dataclass
 class MeshlessSystemUpdate:
     dxdt: torch.Tensor = tagged(tags=('position_derivative',))
@@ -64,6 +72,9 @@ class MeshlessSystem(BaseIntegrationSystem):
     drivenParticles: object = None
     inflowReservoir: object = None
     sourceTerms: object = None
+    boundaryAdjacency: object = None
+    stageLoads: object = None
+    meshlessWallContinuation: object = None
 
     def initialize(self, dt, *args, conservedIntegration=False, **kwargs):
         if conservedIntegration:
@@ -75,9 +86,17 @@ class MeshlessSystem(BaseIntegrationSystem):
 
     def preprocess(self, initialState, dt, *args, conservedIntegration=False, stageIndex=0, **kwargs):
         if conservedIntegration:
+            if stageIndex != 0 and hasElementBodies(self.state):
+                # The conserved driver advances x and Q directly. Its stage
+                # clock also gives the drift of the prescribed rigid poses.
+                self.driftBodies(initialState)
             from ..modules.meshless.stages import prepareStage
             prepareStage(self, dt, kwargs['config'], kwargs['schemeConfig'], stageIndex)
         return self
+
+    def driftBodies(self, initialState):
+        updateBodyPoses(self, None, PositionUpdateSpec(
+            derivative_dt=0.0, current_velocity_dt=self.t - initialState.t))
 
     def conserved_velocity(self, Q):
         return Q[:, 1:-1] / Q[:, 0:1]
@@ -101,7 +120,11 @@ class MeshlessSystem(BaseIntegrationSystem):
                     setattr(newState, name, value.clone())
         from ..modules.meshless.geometry import inheritGeometry
         inheritGeometry(state, newState)
-        return MeshlessSystem(state=newState, adjacency=self.adjacency, t=self.t, domain=self.domain, meshlessStages=self.meshlessStages, drivenParticles=self.drivenParticles, inflowReservoir=self.inflowReservoir, sourceTerms=self.sourceTerms)
+        return MeshlessSystem(
+            state=newState, adjacency=self.adjacency, t=self.t, domain=self.domain,
+            meshlessStages=self.meshlessStages, drivenParticles=self.drivenParticles,
+            inflowReservoir=self.inflowReservoir, sourceTerms=self.sourceTerms,
+            boundaryAdjacency=self.boundaryAdjacency)
 
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
         # Legacy exact-delta callers apply the already time-centred net drift
@@ -145,14 +168,32 @@ class MeshlessSystem(BaseIntegrationSystem):
             self.state.lam = lastState.lam.clone() if lastState.lam is not None else None
             config = kwargs.get('config', args[0] if args else None)
             scheme = kwargs.get('schemeConfig', args[1] if len(args) > 1 else None)
-            from ..modules.meshless.geometry import buildGeometry, stashGeometry
+            from ..modules.meshless.geometry import buildGeometry, buildStageGeometry, stashGeometry
             from ..modules.meshless.primitives import refreshPrimitives, particleGamma
             if self.drivenParticles is not None:
                 self.drivenParticles.position(self.state, self.t)
-            geometry = (self.inflowReservoir.build(self.state, config, scheme, self.t)
-                        if self.inflowReservoir is not None else
-                        buildGeometry(self.state.positions, self.state.supports, self.state.lam,
-                                      config, scheme, self.domain, owner=self.state))
+            elementWalls = hasElementBodies(self.state)
+            if elementWalls:
+                self.boundaryAdjacency, lastLoads = returnValues[-1][2:4]
+                if len(weights) == 1:
+                    self.stageLoads = lastLoads
+                else:
+                    from ..rigidBody.loads import BodyLoadChannel, newStageLoads
+                    channel = BodyLoadChannel.pressure
+                    loads = newStageLoads(self.state)
+                    for weight, stage in zip(weights, returnValues, strict=True):
+                        if weight:
+                            stageLoads = stage[3]
+                            loads.bodies[:, channel].add_(stageLoads.bodies[:, channel], alpha=weight)
+                            loads.measured[:, channel] |= stageLoads.measured[:, channel]
+                    self.stageLoads = loads
+                self.driftBodies(initialState)
+                geometry, _ = buildStageGeometry(self, config, scheme)
+            elif self.inflowReservoir is not None:
+                geometry = self.inflowReservoir.build(self.state, config, scheme, self.t)
+            else:
+                geometry = buildGeometry(self.state.positions, self.state.supports, self.state.lam,
+                                         config, scheme, self.domain, owner=self.state)
             from warpSPHCore.radiusSearch import ChunkedAdjacency
             if isinstance(geometry.adjacency, ChunkedAdjacency):
                 self.adjacency = geometry.adjacency
@@ -165,7 +206,7 @@ class MeshlessSystem(BaseIntegrationSystem):
                 self.state.boundaryProjectionBudget = (torch.zeros_like(exchange) if previous is None else previous)+exchange
             refreshPrimitives(self.state, geometry, particleGamma(self.state, scheme), scheme.nngb, config.dim,
                               updateSupports=False)
-            if self.inflowReservoir is None:
+            if not elementWalls and self.inflowReservoir is None:
                 stashGeometry(self.state.positions, self.state.supports, self.domain,
                               config.kernel, scheme, geometry, owner=self.state)
             return super().finalize(initialState, dt, returnValues, updateValues, weights, *args, **kwargs)

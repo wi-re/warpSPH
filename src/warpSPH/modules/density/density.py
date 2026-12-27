@@ -29,12 +29,14 @@ from ...enumTypes import *
 __all__ = ['computeDensities']
 
 
-def computeDensities(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], supportMode: Optional[SupportScheme] = None, wall: Optional[Any] = None) -> torch.Tensor:
+def computeDensities(currentState: Any, config: SimulationConfig, schemeConfig: Any, adjacency: Optional[Union[AdjacencyList, CompactHashMap]], supportMode: Optional[SupportScheme] = None, wall: Optional[Any] = None, *, continuation=None) -> torch.Tensor:
     """Sum particle masses and an optional wall contribution, then apply corrections.
 
     ``wall`` is a tensor holding a wall contribution in density units, or
-    ``None``/``False`` for none.
+    ``None``/``False`` for none. A reflected gas continuation adds the
+    image masses at the same supports as the particle sum.
     """
+    supportMode = SupportScheme.Gather if supportMode is None else supportMode
     with record_function("[warpSPH] - computeDensities"):
         densities = warpOperation(
             currentState,
@@ -44,7 +46,7 @@ def computeDensities(currentState: Any, config: SimulationConfig, schemeConfig: 
                 # default: gather -- cullen switch E.1 in the CRK paper uses
                 # gather for density estimation; pass supportMode explicitly
                 # for a different historical mode
-                supportMode = supportMode if supportMode is not None else SupportScheme.Gather,
+                supportMode = supportMode,
                 # Lattice-normalisation correction (LATTICE_DENSITY_PLAN.md).
                 # Off unless the config asks for it. The summation density is
                 # the operator the offset is defined on, so this is where it is
@@ -55,6 +57,10 @@ def computeDensities(currentState: Any, config: SimulationConfig, schemeConfig: 
             domain = config.domain,
             adjacency = adjacency,
         )
+        if continuation is not None:
+            from ..crk.reflected import completeReflectedGather
+            completeReflectedGather(currentState, config.domain, config.kernel, continuation, densities,
+                                    mass_weighted=True, supportMode=supportMode)
         if isinstance(wall, torch.Tensor):
             densities = densities + wall
         # The D&A (2012) eq. 18/19 self-term correction: a per-particle

@@ -12,6 +12,8 @@ an earlier `return`.
 """
 
 from .identity import ParticleIdentityState
+from ..rigidBody.elements import usesElementWalls, placeElementGroups
+from ..rigidBody.update import updateBodyPoses, updateBodyVelocities
 from warpSPHIntegrators.state import BaseIntegrationSystem, BaseState, ComponentUpdateSpec, PositionUpdateSpec, constant, get_reference_state, integrated, reference_state, tagged
 from warpSPHIntegrators.state.fields import update_component, update_position
 from dataclasses import dataclass
@@ -66,6 +68,13 @@ class CompressibleState(ParticleIdentityState):
     # Accepted prescribed-state projection: thermal and kinetic energy exchange.
     boundaryProjectionBudget: Optional[torch.Tensor] = constant(default=None)
 
+    rigidBodies: tuple = constant(default=(), tags=('rigid_bodies',))
+    sampledWallRows: object = constant(default=None)
+    bodyPoses: Optional[torch.Tensor] = integrated('dBodyPoses', default=None, tags=('body_pose',))
+    bodyVelocities: Optional[torch.Tensor] = integrated('dBodyVelocities', default=None, tags=('body_velocity',))
+    bodyAccelerations: Optional[torch.Tensor] = constant(default=None, tags=('body_acceleration',))
+
+
 @dataclass
 class CompressibleSystemUpdate:
     dxdt: torch.Tensor = tagged(tags=('position_derivative',))
@@ -80,22 +89,38 @@ class CompressibleSystemUpdate:
     sourceEnergyRates: Optional[torch.Tensor] = None
 
 @dataclass
+class CompressibleWallUpdate(CompressibleSystemUpdate):
+    dBodyPoses: torch.Tensor | None = tagged(tags=('body_pose_derivative',), default=None)
+    dBodyVelocities: torch.Tensor | None = tagged(tags=('body_velocity_derivative',), default=None)
+
+
+@dataclass
 class CompressibleSystem(BaseIntegrationSystem):
     state: CompressibleState = reference_state(tags=('physics_state',))
     adjacency: Optional[AdjacencyList] = None
     domain: Optional[DomainDescription] = None
     t: float = 0.0
     sourceTerms: object = None
+    boundaryAdjacency: object = None
+    stageLoads: object = None
+
     def initializeNewState(self, *args, verbose=False, **kwargs):
         state = get_reference_state(self)
         if verbose:   # self.t may be a device tensor: format it only when printing
             print(f'Initializing new state [t={self.t}]')
-        return CompressibleSystem(state=state.initializeNewState(), adjacency=self.adjacency, t=self.t, domain=self.domain, sourceTerms=self.sourceTerms)
+        return CompressibleSystem(state=state.initializeNewState(), adjacency=self.adjacency, t=self.t, domain=self.domain, sourceTerms=self.sourceTerms,
+                                  boundaryAdjacency=self.boundaryAdjacency)
     
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
-        return update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
+        update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
+        if usesElementWalls(self.state):
+            updateBodyPoses(self, update, spec)
+        return self
     def apply_velocity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
-        return update_component(self, update, spec, 'velocity', 'velocity_derivative')
+        update_component(self, update, spec, 'velocity', 'velocity_derivative')
+        if usesElementWalls(self.state):
+            updateBodyVelocities(self, update, spec)
+        return self
     def apply_quantity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
         updatedsystem = update_component(self, update, spec, 'internalEnergy', 'internalEnergy_derivative')
         updatedsystem = update_component(updatedsystem, update, spec, 'energy', 'totalEnergy_derivative')
@@ -115,6 +140,14 @@ class CompressibleSystem(BaseIntegrationSystem):
         # Copy the last substeps values into the current state to ensure the final state is correct
         lastState = returnValues[-1][1]  # Assuming the state is the second return value from the derivative function
         # General attributes
+        if usesElementWalls(self.state):
+            self.boundaryAdjacency, self.stageLoads = returnValues[-1][2:4]
+            if self.domain.dim == 2:
+                from ..modules.compressibleWall.crkIncident import validateCRKReflection
+                from types import SimpleNamespace
+                placeElementGroups(self.state, self.boundaryAdjacency)
+                validateCRKReflection(SimpleNamespace(positions=self.state.positions, supports=lastState.supports),
+                                      self.domain, self.boundaryAdjacency)
         self.state.supports.copy_(lastState.supports)
         self.state.densities.copy_(lastState.densities)
         # wall rows carry a density-dependent mass set by modules/compressibleWall each

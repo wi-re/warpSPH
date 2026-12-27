@@ -26,12 +26,15 @@ __all__ = ['solveStageSupport']
 
 def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = False, rebuildSlack: float = 0.0,
                       computeDensity: bool = False, listBuilder=None, numberDensitySums=None,
-                      resident=None, densityRates=None) -> None:
+                      resident=None, densityRates=None,
+                      owenContinuation=None, validateOnce: bool = True) -> None:
     """Solve for the stage's supports; sets `state.supports` / `state.densities` (and, in list mode, `system.adjacency`).
     `computeDensity=True` also returns the closing summation density (for a step that builds on it, e.g. Inutsuka's Gaussian h).
     `numberDensitySums` optionally supplies the constraint's own (n, dn/dh)
     on a list, so its solve and subsequent thermodynamic closure use the same
     discrete kernel. Other support schemes keep their existing operators.
+    A caller can request per-iteration list validation when its constraint
+    depends on candidate coverage besides the physical support.
     """
     if resident is not None:
         if onGrid or listBuilder is not None or numberDensitySums is not None or rebuildSlack:
@@ -41,16 +44,28 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
         system.adjacency = resident.refresh(state, densityRates)
         return
     if onGrid:
-        from ..compSPH.supportGrid import ensureSupportGrid, noteOutgrown, refreshSupportGrid       # (the grid belongs to the CompSPH step; not needed in list mode)
-        holder = ensureSupportGrid(system.supportGrid, state, config)
+        from ..compSPH.supportGrid import ensureSupportGrid, noteOutgrown, refreshSupportGrid, supportGridScale       # (the grid belongs to the CompSPH step; not needed in list mode)
+        scale = supportGridScale(state)
+        holder = ensureSupportGrid(system.supportGrid, state, config, scale=scale)
+        if owenContinuation is not None and config.domain.dim == 2:
+            from .optimalSupportOwen import imageSearchState
+            # The single Owen iteration gathers at the incoming physical H.
+            # Its reflected donors can lie beyond the fixed grid's stencil.
+            reach = imageSearchState(state, config.domain, owenContinuation).supports.amax()
+            work = system.pairWork
+            if work.supportGridReach is None:
+                work.supportGridPendingStart = len(holder.pending or ())
+            work.supportGridReach = (reach if work.supportGridReach is None
+                                     else work.supportGridReach.maximum(reach))
         info = {}
         rho, h, *_ = evaluateOptimalSupport(
             state, config, schemeConfig, SupportScheme.Gather, None, computeDensity=computeDensity,
-            grid=refreshSupportGrid(holder, state), gridRadius=holder.radius, info=info)
+            grid=refreshSupportGrid(holder, state), gridRadius=holder.radius / scale, info=info,
+            owenContinuation=owenContinuation)
         noteOutgrown(holder, info)
         state.supports, state.densities = h, rho
         return
-    if listBuilder is not None:
+    if listBuilder is not None and validateOnce:
         # Select/validate the pinned candidate after startStage's latest-list
         # handoff, before any speculative support iteration uses it.
         system.adjacency = listBuilder(state, domain=config.domain, verletScale=config.verletScale,
@@ -58,6 +73,6 @@ def solveStageSupport(system, state, config, schemeConfig, *, onGrid: bool = Fal
             verbose=False, **neighborSearchOptions(config))
     rho, h, system.adjacency, *_ = evaluateOptimalSupport(
         state, config, schemeConfig, SupportScheme.Gather, system.adjacency,
-        validateOnce=True, rebuildSlack=rebuildSlack, computeDensity=computeDensity, listBuilder=listBuilder,
-        numberDensitySums=numberDensitySums)
+        validateOnce=validateOnce, rebuildSlack=rebuildSlack, computeDensity=computeDensity, listBuilder=listBuilder,
+        numberDensitySums=numberDensitySums, owenContinuation=owenContinuation)
     state.supports, state.densities = h, rho

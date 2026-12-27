@@ -31,6 +31,7 @@ def computeCompSPHAccel(
     adjacency,
     gradH: Optional[GradHState] = None,
     *, returnDudt: bool = False, retainPairs: bool = True,
+    queryVelocities: Optional[torch.Tensor] = None, queryPressures: Optional[torch.Tensor] = None,
 ) -> Tuple[torch.Tensor, ...]:
     """Pressure + artificial-viscosity acceleration (current mean-gradient policy).
 
@@ -50,10 +51,10 @@ def computeCompSPHAccel(
         conductivityParams = schemeConfig.diffusionParams,
 
         queryEnergies = state.internalEnergies,
-        queryVelocities = state.velocities,
+        queryVelocities = state.velocities if queryVelocities is None else queryVelocities,
         queryCs = state.soundspeeds,
         queryAlphas = state.alphas,
-        queryPressures = state.pressures,
+        queryPressures = state.pressures if queryPressures is None else queryPressures,
 
         adjacency = adjacency,
         gradHState = gradH,

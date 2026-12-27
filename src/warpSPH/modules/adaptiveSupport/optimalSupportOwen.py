@@ -91,6 +91,19 @@ def _usesGradientOnly(particles, adjacency, backendName):
         for value in vars(particles).values() if isinstance(value, torch.Tensor))
 
 
+def imageSearchState(state, domain, continuation):
+    """Give Core a search-only radius covering signed reflected donors."""
+    if continuation is None or domain.dim != 2:
+        return state
+    from warpSPHBoundaries import fluxbridge as fb
+    reach = state.supports.clone()
+    continuation.evaluate(
+        state, domain, dict.fromkeys(continuation.adjacencies, fb.reflection_search_support),
+        (continuation.depth,), (reach,),
+    )
+    return SimpleNamespace(positions=state.positions, supports=reach)
+
+
 def evaluateOptimalSupportOwen(
         particles: CompressibleState,
         config: SimulationConfig,
@@ -106,6 +119,7 @@ def evaluateOptimalSupportOwen(
         gridRadius: Optional[float] = None,
         info: Optional[dict] = None,
         listBuilder = None,
+        owenContinuation = None,
         ):
     """`validateOnce=False` (default): the neighbour list is validated, and rebuilt if needed, at the start of
     every iteration. `validateOnce=True`: the iterations run on the incoming list without a check (the particles do
@@ -173,7 +187,7 @@ def evaluateOptimalSupportOwen(
                 adjacency_ = grid
             elif not validateOnce or not _listFits(adjacency, particles):
                 adjacency = buildList(
-                    particles,
+                    imageSearchState(particles, config.domain, owenContinuation),
                     domain=config.domain,
                     verletScale=verletScale,
                     supportMode=SupportScheme.SuperSymmetric,
@@ -188,15 +202,23 @@ def evaluateOptimalSupportOwen(
             weighted = getattr(compConfig, 'owenMaterialWeights', False)
             if weighted or table == 'hermiteShell':
                 from .wp_materialPsi import computeMaterialPsi0Warp
-                _, psi_0_H = computeMaterialPsi0Warp(
+                psi_0, psi_0_H = computeMaterialPsi0Warp(
                     particles, properties, config.domain, adjacency=adjacency_, weighted=weighted,
                     table=PsiLUT_fn if table == 'hermiteShell' else None)
-            elif (validateOnce and not onGrid and not computeDensity and not verbose and listBuilder is None
+            elif (owenContinuation is None and validateOnce and not onGrid and not computeDensity and not verbose and listBuilder is None
                     and table == 'lattice' and getattr(compConfig, 'materials', None) is None
                     and _usesGradientOnly(particles, adjacency_, backendName)):
                 psi_0_H = _computePsiHWarp(particles, properties, config.domain, adjacency_)
             else:
-                _, psi_0_H = computePsi0Warp(particles, properties, config.domain, adjacency=adjacency_)
+                psi_0, psi_0_H = computePsi0Warp(particles, properties, config.domain, adjacency=adjacency_)
+            if owenContinuation is not None:
+                if owenContinuation.reflected:
+                    from ..crk.reflected import completeReflectedOwen
+                    completeReflectedOwen(particles, config.domain, config.kernel, adjacency_,
+                                          owenContinuation, psi_0, psi_0_H)
+                else:
+                    from ..crk.analytic import completeOwen
+                    completeOwen(particles, config.domain, owenContinuation, psi_0, psi_0_H)
             if verbose:
                 print(f'Psi: {psi_0_H.min()} | {psi_0_H.max()} | {psi_0_H.mean()}')
                 
@@ -238,7 +260,8 @@ def evaluateOptimalSupportOwen(
             if validateOnce and not onGrid and i == nIter and attempt == 0:
                 # one validation for the whole solve: the particles with the largest support any iteration used
                 checked = buildList(
-                    SimpleNamespace(positions=particles.positions, supports=peakSupports),
+                    imageSearchState(SimpleNamespace(positions=particles.positions, supports=peakSupports),
+                                     config.domain, owenContinuation),
                     domain=config.domain,
                     verletScale=verletScale,
                     supportMode=SupportScheme.SuperSymmetric,

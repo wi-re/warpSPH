@@ -20,11 +20,12 @@ from ...modules.eos import refreshEOS
 from ...modules.momentum import computeMomentumConsistent
 from ...modules.reconstruction import requireRawPairVelocity
 from ...modules.shockCapturing import computeViscositySwitchTerms, updateViscositySwitch
+from ...rigidBody.update import bodyRates
 from ...configurations.compSPHConfig import CompSPHConfig
 from ...configurations.crkSPH import resolveCRKLimiter
 from ...configurations.simulationConfig import SimulationConfig
 from ...systems.compSPH import CompSPHSystem
-from ...systems.compressibleMonaghan import CompressibleSystemUpdate
+from ...systems.compressibleMonaghan import CompressibleSystemUpdate, CompressibleWallUpdate
 
 import warnings
 
@@ -33,6 +34,7 @@ from warpSPHCore.profiling import record_function
 import torch
 
 __all__ = ['crkSPH_step']
+
 
 # CRKSPH is formulated with the kernel-mean pair kernel
 # W_ij = [W_i(x_ij, h_i) + W_j(x_ij, h_j)] / 2 (Frontiere et al. 2017, Eq. 8);
@@ -100,15 +102,16 @@ def crkSPH_step(
 
     prepared = prepareCompressibleStage(currentSystem, config, schemeConfig, stageIndex, label='crkSPH')
     wall, adjacency = prepared.wall, prepared.adjacency
+    continuation = prepared.continuation
 
     with record_function("[warpSPH] - [crkSPH - 03] support clamp"):
         # only reduces h, so the list stays valid; wall cases only (modules/compressibleWall/supportClamp.py)
-        currentState.supports = clampSupportsToVolume(currentState, config, adjacency, wall)
+        currentState.supports = clampSupportsToVolume(currentState, config, adjacency, wall, continuation=continuation)
 
     with record_function("[warpSPH] - [crkSPH - 04] CRK factors"):
         apparentVolume, currentState.densities, crkState = crkFactors(currentState, config.domain, config.kernel, adjacency=adjacency,
             densityPolicy=schemeConfig.crkDensityPolicy, volumes=currentState.crkVolumes,
-            computeDensity=schemeConfig.crkEvolution == 'summation')
+            computeDensity=schemeConfig.crkEvolution == 'summation', continuation=continuation)
 
     if wall is not None:
         with record_function("[warpSPH] - [crkSPH - 05] wall closure"):
@@ -152,6 +155,10 @@ def crkSPH_step(
             queryVolumes = apparentVolume,
             crkState= crkState,
         ).mT
+        if continuation is not None:
+            from ...modules.crk.analytic import completeVelocityGradient
+            completeVelocityGradient(velocityGradient, currentState, config.domain, config.kernel,
+                                     apparentVolume, crkState, continuation)
 
     with record_function("[warpSPH] - [crkSPH - 10] drho/dt"):
         drhodt = -torch.einsum('...ii->...', velocityGradient) * currentState.densities
@@ -185,6 +192,15 @@ def crkSPH_step(
     with record_function("[warpSPH] - [crkSPH - 13] dudt"):
         dudt = computeCRKdudt(currentState, config, schemeConfig, adjacency, stage, gradHState)
 
+    if continuation is not None:
+        from ...modules.compressibleWall.crkTraction import crkUnitForce, evaluateWallTraction
+        unitForce = crkUnitForce(currentState, config, schemeConfig, adjacency, stage) if config.domain.dim == 1 else None
+        wallAcceleration, wallHeating, wallPower, boundary, loads = evaluateWallTraction(
+            currentSystem, config, schemeConfig, continuation, unitForce,
+            volumes=stage.volumes if config.domain.dim == 2 else None)
+        dvdt = dvdt + wallAcceleration
+        dudt = dudt + wallHeating
+
     with record_function("[warpSPH] - [crkSPH - 14] viscosity-switch update"):
         # Advance the switch's stored alpha0 (mirrors the Monaghan / compSPH wiring). AV_PLAN S2 had this call deleted; but
         # `computeCullenTerms` only decays the stored alpha0 by ONE step, so without writing it back it stays at its initial 1 and
@@ -208,7 +224,8 @@ def crkSPH_step(
         dvdt += forcing / currentState.masses.view(-1,1)
 
     with record_function("[warpSPH] - [crkSPH - 18] update"):
-        update = CompressibleSystemUpdate(
+        updateType = CompressibleWallUpdate if continuation is not None else CompressibleSystemUpdate
+        update = updateType(
             dxdt = currentState.velocities.clone(),
             dvdt = dvdt,
             dudt = dudt,
@@ -216,6 +233,8 @@ def crkSPH_step(
             dEdt = dEdt,
             passive = torch.zeros(currentState.densities.shape, device=currentState.densities.device, dtype=torch.bool)
         )
+        if continuation is not None:
+            update.dBodyPoses, update.dBodyVelocities = bodyRates(currentState)
         if currentState.crkVolumes is not None:
             update.dVdt = -currentState.masses / currentState.densities.square() * drhodt
         enforceUpdates(update, currentSystem, dt, t, config, schemeConfig)
@@ -257,4 +276,9 @@ def crkSPH_step(
             # the pair arrays now live in the running sum: do not keep one set per stage on the returned state
             currentState.ap_ij = currentState.av_ij = currentState.f_ij = None
 
+    if continuation is not None:
+        from ...modules.compSPH.pairWork import accumulateWallWork
+        if currentSystem.pairWork is not None:
+            accumulateWallWork(currentSystem.pairWork, stageIndex, wallAcceleration, wallPower)
+        return update, adjacency, currentState, boundary, loads
     return update, adjacency, currentState

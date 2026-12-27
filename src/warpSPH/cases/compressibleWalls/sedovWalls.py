@@ -2,7 +2,8 @@
 
 COMPRESSIBLE_WALLS_PLAN.md: the blast of `sedov`, but the gas fills
 [-1, 1]^d and `wallLayers` rows of wall (`kinds == 1`) surround it, so the
-shock reflects off the walls (and, in 2D/3D, the corners) instead of leaving.
+shock reflects off the faces and corners. In 2D, CRKSPH can use the directed
+edges of the same box with `wallRepresentation=reflected`.
 `goalRadius` sets the end time as in `sedov` -- the time the free shock would
 reach that radius -- so a value above 1 runs past the first wall impact.
 
@@ -19,11 +20,11 @@ from typing import Dict
 import torch
 
 from ...caseUtils import buildSedov
-from ...runner import Case, RunContext, caseMain, registerCase
+from ...runner import Case, Parameter, RunContext, caseMain, registerCase
 from ..compressible.common import (COMPRESSIBLE_DEFAULTS, COMPRESSIBLE_PARAMS,
                            compressibleDiagnostics, configureCompressible,
                            paramExtraData)
-from .common import WALL_PARAMS
+from .common import configureReflected, finishWallSystem, wallSamplerTypes, WALL_PARAMS
 from ..common.plotting import Field, particlePlot
 from ..compressible.sedov import goalTime, sedovSolution
 from ..compressible.sedov import setupPlot as sedovProfileSetup
@@ -46,6 +47,15 @@ def configureScheme(ctx: RunContext) -> None:
     domain.min = torch.full_like(domain.min, -0.5 * L)
     domain.max = torch.full_like(domain.max, 0.5 * L)
     configureCompressible(ctx)
+    representation = ctx.param('wallRepresentation', 'sampled')
+    if representation not in ('sampled', 'reflected'):
+        raise ValueError("wallRepresentation must be 'sampled' or 'reflected'")
+    if ctx.scheme.name == 'PESPH' and representation != 'reflected':
+        raise NotImplementedError('PESPH wall cases require --wallRepresentation reflected')
+    if representation == 'reflected':
+        if ctx.spec.dim != 2:
+            raise NotImplementedError('Reflected Sedov walls require two dimensions')
+        configureReflected(ctx)
 
 
 def _appendWalls(state, nx: int, nw: int, dim: int):
@@ -76,13 +86,13 @@ def _appendWalls(state, nx: int, nw: int, dim: int):
 
 def buildSystem(ctx: RunContext):
     """The periodic `sedov` initial state, exactly (same sampler, same blast),
-    with the wall rows appended outside [-1, 1]^d."""
+    with walls outside [-1, 1]^d."""
     solution = sedovSolution(ctx)
     ctx.scratch['solution'] = solution
     ctx.spec = ctx.spec.merged(tLimit=goalTime(ctx, solution))
     nx, nw = ctx.spec.nx, ctx.param('wallLayers')
     system = buildSedov(
-        ctx.SimulationSystem, ctx.SimulationState,
+        *wallSamplerTypes(ctx),
         config=ctx.config,
         nx=nx, dim=ctx.spec.dim, domainExtent=2.0,
         periodicDomain=True,
@@ -91,9 +101,16 @@ def buildSystem(ctx: RunContext):
         gamma=ctx.param('gamma'), kernel=ctx.config.kernel,
         targetNeighbors=ctx.config.targetNeighbors,
         dtype=ctx.config.dtype, device=ctx.config.device)
-    _appendWalls(system.state, nx, nw, ctx.spec.dim)
+    if ctx.param('wallRepresentation', 'sampled') == 'reflected':
+        from ...configurations.rigidBody import BCType
+        from ..common.weaklyCompressible import attachElementObstacles
+
+        box = ('boxContainer', (1.0, 1.0), (0.0, 0.0))
+        system.state = attachElementObstacles(system.state, (box,), wallKind=BCType.freeSlip)
+    else:
+        _appendWalls(system.state, nx, nw, ctx.spec.dim)
     ctx.config.dx = 2.0 / nx
-    return system
+    return finishWallSystem(ctx, system)
 
 
 SEDOV_WALL_FIELDS = [
@@ -153,8 +170,13 @@ sedovWallsCase = registerCase(Case(
         E0=1.0,
         goalRadius=1.4,
         initialization='hat',
+        wallRepresentation='sampled',
         **WALL_PARAMS,
     ),
+    parameterDefinitions={
+        'wallRepresentation': Parameter('string', 'Gas wall representation.', 'wall',
+                                        choices=('sampled', 'reflected')),
+    },
 ))
 
 

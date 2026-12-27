@@ -47,6 +47,7 @@ def _det(M: wp.mat33f if scalar_t == wp.float32 else wp.mat33d, dim: int):
 def _crkTermsKernel(m0: wp.array(dtype=scalar_t), m1: wp.array2d(dtype=scalar_t), m2: wp.array2d(dtype=scalar_t),
                     dm0: wp.array2d(dtype=scalar_t), dm1: wp.array2d(dtype=scalar_t), dm2: wp.array2d(dtype=scalar_t),
                     numNeighbors: wp.array(dtype=wp.int32), dim: int, rtol: scalar_t,
+                    status: wp.array(dtype=wp.int32), invalid_bit: int,
                     A: wp.array(dtype=scalar_t), B: wp.array2d(dtype=scalar_t), gradA: wp.array2d(dtype=scalar_t),
                     gradB: wp.array2d(dtype=scalar_t)):
     i = wp.tid()
@@ -66,6 +67,8 @@ def _crkTermsKernel(m0: wp.array(dtype=scalar_t), m1: wp.array2d(dtype=scalar_t)
     tolerance = scalar_t(32.0) * (rtol / scalar_t(dim)) * (wp.abs(m0[i]) + wp.abs(projection))
     singular = wp.abs(_det(M2, dim)) < scalar_t(1.0e-14) or not wp.isfinite(denom) or denom <= tolerance
     if singular or numNeighbors[i] < 2:
+        if status:
+            wp.atomic_or(status, 0, invalid_bit)
         A[i] = scalar_t(1.0)
         for k in range(3):
             if k < dim:

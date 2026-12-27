@@ -16,6 +16,8 @@ CompressibleSystemUpdate` instead (its commented-out draft below is dead).
 from warpSPH.configurations.compute import neighborSearchOptions
 
 from .identity import ParticleIdentityState
+from ..rigidBody.elements import placeElementGroups, usesElementWalls
+from ..rigidBody.update import updateBodyPoses, updateBodyVelocities
 from warpSPHIntegrators.state import BaseIntegrationSystem, BaseState, ComponentUpdateSpec, PositionUpdateSpec, constant, get_reference_state, integrated, reference_state
 from warpSPHIntegrators.state.fields import update_component, update_position
 from dataclasses import dataclass
@@ -83,6 +85,12 @@ class CompSPHState(ParticleIdentityState):
     # Accepted prescribed-state projection: thermal and kinetic energy exchange.
     boundaryProjectionBudget: Optional[torch.Tensor] = constant(default=None)
 
+    rigidBodies: tuple = constant(default=(), tags=('rigid_bodies',))
+    sampledWallRows: object = constant(default=None)
+    bodyPoses: Optional[torch.Tensor] = integrated('dBodyPoses', default=None, tags=('body_pose',))
+    bodyVelocities: Optional[torch.Tensor] = integrated('dBodyVelocities', default=None, tags=('body_velocity',))
+    bodyAccelerations: Optional[torch.Tensor] = constant(default=None, tags=('body_acceleration',))
+
 
 # from .compressibleMonaghan import CompressibleSystemUpdate
 # from ..configurations.compSPHConfig import CompSPHConfig
@@ -97,7 +105,7 @@ class CompSPHState(ParticleIdentityState):
 #     drhodt: torch.Tensor = tagged(tags=('density_derivative',))
 
 from ..modules.compSPH.pairWork import PairWork, RerunRequest, beginPairWork, energyIncrement, STAGE_ZERO_REBUILD_SLACK
-from ..modules.compSPH.supportGrid import (RADIUS_HEADROOM, SupportGrid, ensureSupportGrid, growIfOutgrown, pairListCapacity, pairListGridFactory,
+from ..modules.compSPH.supportGrid import (RADIUS_HEADROOM, SupportGrid, supportGridScale, ensureSupportGrid, growForRequiredReach, growIfOutgrown, pairListCapacity, pairListGridFactory,
                                            rebuildNeeded, solvesOnGrid, takeListGridFlags)
 from ..utils.stepDecisions import StepDecision, recordingStepDecisions
 
@@ -125,6 +133,8 @@ class CompSPHSystem(BaseIntegrationSystem):
     #: Opt-in continuation adapters retain raw derivatives needed by Adams
     #: history; the legacy path keeps its step-average diagnostic replacement.
     retainStageDerivatives: bool = False
+    boundaryAdjacency: object = None
+    stageLoads: object = None
 
     def initialize(self, dt, *args, stageWeights=None, rerun=None, **kwargs):
         # A plain driver can safely leave the optional adapter: public adjacency
@@ -160,19 +170,20 @@ class CompSPHSystem(BaseIntegrationSystem):
         if verbose:   # self.t may be a device tensor: format it only when printing
             print(f'Initializing new state [t={self.t}]')
         return CompSPHSystem(state=state.initializeNewState(), adjacency=self.adjacency, t=self.t, domain=self.domain,
-                             pairWork=self.pairWork, supportGrid=self.supportGrid, listGrid=self.listGrid, sourceTerms=self.sourceTerms, spatialContext=self.spatialContext, canonicalExport=self.canonicalExport, retainStageDerivatives=self.retainStageDerivatives)
+                             pairWork=self.pairWork, supportGrid=self.supportGrid, listGrid=self.listGrid, sourceTerms=self.sourceTerms, spatialContext=self.spatialContext, canonicalExport=self.canonicalExport, retainStageDerivatives=self.retainStageDerivatives,
+                             boundaryAdjacency=self.boundaryAdjacency)
     
     def apply_position_update(self, update, spec: PositionUpdateSpec, **kwargs):
-        return update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
+        update_position(self, update, spec, 'position', 'position_derivative', 'velocity', 'velocity_derivative')
+        if usesElementWalls(self.state):
+            updateBodyPoses(self, update, spec)
+        return self
+
     def apply_velocity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
-        return update_component(self, update, spec, 'velocity', 'velocity_derivative')
-        # Passive particles only drift with the velocity update, they do not get accelerated
-        # if hasattr(update, 'passive') and update.passive is not None:
-            # if hasattr(update, 'dxdt') and update.dxdt is not None:
-            # self.state.velocities[update.passive] = update.dxdt[update.passive]
-            # else:
-                # updated.state.velocities[update.passive] = self.state.velocities[update.passive]
-        return updated
+        update_component(self, update, spec, 'velocity', 'velocity_derivative')
+        if usesElementWalls(self.state):
+            updateBodyVelocities(self, update, spec)
+        return self
 
     def apply_quantity_update(self, update, spec: ComponentUpdateSpec, **kwargs):
         updatedsystem = update_component(self, update, spec, 'internalEnergy', 'internalEnergy_derivative')
@@ -204,28 +215,34 @@ class CompSPHSystem(BaseIntegrationSystem):
     def prepareCapture(self, config):
         """Make the support grid the capture will read (sizing it reads the supports: not possible while recording)."""
         if self.supportGrid is not None:
-            ensureSupportGrid(self.supportGrid, self.state, config)
+            ensureSupportGrid(self.supportGrid, self.state, config, scale=supportGridScale(self.state))
 
     def graphKey(self):
         """What else a captured step is bound to: the grids whose static buffers it reads (a new grid is a recapture, as is a
         pending request for a larger support grid, which the capture makes)."""
         support, pairs = self.supportGrid, self.listGrid
-        return (id(support.build) if support else None, id(pairs.build) if pairs else None,
-                bool(support and support.radius < support.minRadius))
+        from ..rigidBody.elements import boundaryGraphKey
+        elements = None if self.boundaryAdjacency is None else boundaryGraphKey(self.boundaryAdjacency, self.domain)
+        return (elements, id(support.build) if support else None, id(pairs.build) if pairs else None,
+                bool(support and support.needsResize))
 
-    def _replayDecision(self, values, nInStep, nGrid, config, schemeConfig) -> StepDecision:
+    def _replayDecision(self, values, nInStep, nGrid, config, schemeConfig, imageReach, checkSupportGrid) -> StepDecision:
         """What a graphed step does with the numbers `finalize` would have read (see `utils/stepDecisions.py`): the values
-        are [in-step flags..., list-grid-too-small flags..., a support-grid limit was binding, buffer usage]."""
+        are [in-step flags..., list-grid-too-small flags..., required reflected reach (if any),
+        a support-grid limit was binding, buffer usage]."""
         listGrid, supportGrid = self.listGrid, self.supportGrid
 
         def redo(host):
-            return any(host[:nInStep + nGrid])        # a stage ran on a pair list that was too short (or came from a too-small grid)
+            gridEnd = nInStep + nGrid
+            growSupport = checkSupportGrid and growForRequiredReach(supportGrid, host[gridEnd])
+            return growSupport or any(host[:gridEnd])
 
         def apply(host, system):
             if host[-2]:
                 supportGrid.minRadius = RADIUS_HEADROOM * supportGrid.radius        # the next capture makes the larger grid
             if rebuildNeeded(listGrid, host[-1]):
-                rebuilt = SimpleNamespace(positions=system.state.positions, supports=system.state.supports)
+                supports = system.state.supports if imageReach is None else imageReach
+                rebuilt = SimpleNamespace(positions=system.state.positions, supports=supports)
                 for attempt in range(2):
                     system.adjacency = buildVerletList(
                         rebuilt,
@@ -260,6 +277,8 @@ class CompSPHSystem(BaseIntegrationSystem):
                 raise ValueError('endpoint-only finalization requires compatibleEnergy=False')
             returnValues, updateValues = [returnValues], [updateValues]
         self.adjacency = returnValues[-1][0]  # Assuming the adjacency list is the last return value from the derivative function
+        if len(returnValues[-1]) >= 4 and self.state.rigidBodies:
+            self.boundaryAdjacency, self.stageLoads = returnValues[-1][2:4]
         # Copy the last substeps values into the current state to ensure the final state is correct
         lastState = returnValues[-1][1]  # Assuming the state is the second return value from the derivative function
         # General attributes
@@ -277,27 +296,55 @@ class CompSPHSystem(BaseIntegrationSystem):
         # step-end flag rebuilds the list now, so the next step starts on a list that needs no check.
         rebuildForNextStep = False
         recording = recordingStepDecisions()
-        if solvesOnGrid(schemeConfig) and self.pairWork is not None:
+        gridPairs = solvesOnGrid(schemeConfig) and self.pairWork is not None
+        imageReach = None
+        boundary = self.boundaryAdjacency
+        if boundary is not None and config.domain.dim == 2 and usesElementWalls(self.state):
+            # The stages have consumed their geometry. Validate at the integrated
+            # poses and at the physical supports the state carries into the next step.
+            from ..modules.compressibleWall.crkIncident import validateCRKReflection
+            search = SimpleNamespace(positions=self.state.positions, supports=lastState.supports)
+            placeElementGroups(self.state, boundary)
+            continuation = validateCRKReflection(search, config.domain, boundary)
+            if gridPairs:
+                from ..modules.adaptiveSupport.optimalSupportOwen import imageSearchState
+                imageReach = imageSearchState(search, config.domain, continuation).supports
+        if gridPairs:
             with record_function("[warpSPH] - [compSPH finalize - 00] list flags"):
-                usage = verletUsage(self.state.positions, lastState.supports, self.adjacency, config.domain, config.verletScale)
+                supports = lastState.supports if imageReach is None else imageReach
+                usage = verletUsage(self.state.positions, supports, self.adjacency, config.domain, config.verletScale)
                 inStep = [f.to(usage.dtype) for f in (self.pairWork.flags or [])]
                 listGridTooSmall = [f.to(usage.dtype) for f in takeListGridFlags(self.listGrid)]   # the list came from a too-small grid
+                checks = inStep + listGridTooSmall
+                gridEnd = len(checks)
+                reach = self.pairWork.supportGridReach
+                if reach is not None:
+                    checks.append(reach)
                 if recording is not None:
                     # the step is being recorded into a CUDA graph: nothing is read here. The same numbers are read ONCE after
                     # each replay, together with the step time (utils/stepDecisions.py), and acted on there
                     outgrown = self.supportGrid.pending or []
                     self.supportGrid.pending, self.supportGrid.age = [], 0
                     anyOutgrown = torch.stack([f.to(usage.dtype) for f in outgrown]).max() if outgrown else torch.zeros_like(usage)
-                    recording.append(self._replayDecision(torch.stack(inStep + listGridTooSmall + [anyOutgrown, usage]),
-                                                          len(inStep), len(listGridTooSmall), config, schemeConfig))
+                    recording.append(self._replayDecision(torch.stack(checks + [anyOutgrown, usage]),
+                                                          len(inStep), len(listGridTooSmall), config, schemeConfig,
+                                                          imageReach, reach is not None))
                     values = None
                 else:
-                    values = torch.stack(inStep + listGridTooSmall + [usage]).tolist()
+                    values = torch.stack(checks + [usage]).tolist()
             if values is not None:
-                if any(values[:-1]):
-                    if any(values[len(inStep):-1]):
-                        self.listGrid.minRadius = 2.0 * self.listGrid.radius        # make a larger grid; rebuild from scratch
-                    self.rerunRequest = RerunRequest(halfVelocity=None, conservative=True, rebuildList=any(values[len(inStep):-1]))
+                growSupport = reach is not None and growForRequiredReach(self.supportGrid, values[gridEnd])
+                if growSupport:
+                    del self.supportGrid.pending[self.pairWork.supportGridPendingStart:]
+                    if self.pairWork.conservative:
+                        raise RuntimeError(
+                            f'Reflected Owen grid retry requires radius {values[gridEnd]}, '
+                            f'but the grid covers {self.supportGrid.searchRadius}')
+                if growSupport or any(values[:gridEnd]):
+                    growList = any(values[len(inStep):gridEnd])
+                    if growList:
+                        self.listGrid.minRadius = 2.0 * self.listGrid.radius
+                    self.rerunRequest = RerunRequest(halfVelocity=None, conservative=True, rebuildList=growList)
                     return self
                 rebuildForNextStep = rebuildNeeded(self.listGrid, values[-1])
         from ..modules.crk.energyControl import enabled as controlledEnergy
@@ -362,7 +409,8 @@ class CompSPHSystem(BaseIntegrationSystem):
 
         if rebuildForNextStep:
             with record_function("[warpSPH] - [compSPH finalize - 02] list for the next step"):
-                rebuilt = SimpleNamespace(positions=self.state.positions, supports=self.state.supports)
+                supports = self.state.supports if imageReach is None else imageReach
+                rebuilt = SimpleNamespace(positions=self.state.positions, supports=supports)
                 self.adjacency = buildVerletList(
                     rebuilt,
                     config.domain,

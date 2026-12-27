@@ -19,7 +19,8 @@ def deviceTimestep(dt, device):
 def computeRates(geometry, rho: torch.Tensor, vel: torch.Tensor, pres: torch.Tensor, gamma: float, dt: float = 0.0,
           mode: str = "MFM", order: int = 2, beta_min: float = 1.0, beta_max: float = 2.0,
           cond_crit: float = 100.0, psi1: float = 0.5, psi2: float = 0.25, timeCentredFrame: bool = True,
-          retry: bool = True, massFluxLimit: float = 0.1, faceGuard: int = 0, materials=None):
+          retry: bool = True, massFluxLimit: float = 0.1, faceGuard: int = 0, materials=None,
+          *, wallContinuation=None, bodyVelocity=None):
     """``dQ/dt`` of shape ``(N, 2 + dim)`` for ``Q = (m, m v, m e_tot)``, as ``scheme.mfmRates``."""
     from ...native import backend as frontend_backend
     native = frontend_backend() == 'native'
@@ -47,6 +48,10 @@ def computeRates(geometry, rho: torch.Tensor, vel: torch.Tensor, pres: torch.Ten
     with record_function('[warpSPH] - [meshless rates - 01] reconstruction'):
         if order >= 2:
             gRho, gVel, gP = geometry.gradients(rho, vel, pres)
+            if wallContinuation is not None:
+                from .walls import completeMeshlessGradients
+                completeMeshlessGradients(geometry, wallContinuation, rho, vel, pres, bodyVelocity,
+                                          gRho, gVel, gP)
             if native:
                 from warpSPHCore.mfm.limiters import conditionBeta
                 beta = conditionBeta(geometry.cond, beta_min, beta_max, cond_crit)

@@ -533,6 +533,12 @@ def _run(case: Case, spec: CaseSpec, startedAt: float, onVelocityAlarm=None) -> 
                 primary.add_note(f'Trajectory cleanup: {type(secondary).__name__}: {secondary}')
 
 
+_COMPRESSIBLE_ELEMENT_SCHEMES = (CompressibleSPHScheme.CRKSPH, CompressibleSPHScheme.CompSPH,
+                                 CompressibleSPHScheme.Monaghan, CompressibleSPHScheme.PESPH,
+                                 CompressibleSPHScheme.GSPH, CompressibleSPHScheme.MFM,
+                                 CompressibleSPHScheme.MFV)
+
+
 def _requireElementBodies(ctx, system):
     """Reject non-particle bodies a scheme cannot evaluate, before its setup uses them.
 
@@ -542,6 +548,13 @@ def _requireElementBodies(ctx, system):
     bodies = getattr(system.state, 'rigidBodies', ())
     if all(body.discretization is None for body in bodies):
         return
+    if ctx.scheme in _COMPRESSIBLE_ELEMENT_SCHEMES:
+        from warpSPHCore.radiusSearch import ChunkedAdjacency
+        if _runtime_backend != 'warp' or isinstance(system.adjacency, ChunkedAdjacency):
+            raise NotImplementedError('Reflected gas walls require unchunked Warp adjacency')
+        from ..modules.compressibleWall.crkIncident import requireCRKWalls
+        requireCRKWalls(system.state, ctx.config, ctx.schemeConfig)
+        return
     if ctx.scheme not in (WeaklyCompressibleSPHScheme.deltaSPH, WeaklyCompressibleSPHScheme.sun2017DeltaSPH,
                           WeaklyCompressibleSPHScheme.DualSPHysics):
         raise NotImplementedError(f'Non-particle body discretizations are not wired into {ctx.scheme.name}')
@@ -550,12 +563,22 @@ def _requireElementBodies(ctx, system):
 def _requireElementTerms(ctx, system):
     """Reject element terms the roster cannot evaluate on the first-step state.
 
-    Runs after any checkpoint restore and its case hook. The terms, kernel
-    and dimension are checked on the host before the element groups are
-    placed. The first step's search builds its lists from those groups.
+    Runs after any checkpoint restore and its case hook. Planar reflected
+    walls also validate the chart at the poses that will take the first step.
     """
-    from ..rigidBody.elements import hasElementBodies, placeElementBodies, usesElementWalls
+    from ..rigidBody.elements import hasElementBodies, placeElementBodies, placeElementGroups, usesElementWalls
     if not hasElementBodies(system.state):
+        return
+    if ctx.scheme in _COMPRESSIBLE_ELEMENT_SCHEMES:
+        planar = ctx.config.domain.dim == 2
+        boundary = getattr(system, 'boundaryAdjacency', None)
+        if boundary is None or (planar and ctx.spec.resumeFrom):
+            system.boundaryAdjacency = placeElementBodies(system.state)
+        elif planar:
+            placeElementGroups(system.state, boundary)
+        if planar:
+            from ..modules.compressibleWall.crkIncident import requireCRKReflection
+            requireCRKReflection(system.state, ctx.config.domain, system.boundaryAdjacency.groups)
         return
     if usesElementWalls(system.state):
         _requireActiveElementWalls(ctx, system.state)

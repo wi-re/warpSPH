@@ -24,11 +24,11 @@ from typing import Dict
 
 import torch
 
-from ...runner import Case, RunContext, caseMain, registerCase
+from ...runner import Case, Parameter, RunContext, caseMain, registerCase
 from ..compressible.common import (COMPRESSIBLE_DEFAULTS, COMPRESSIBLE_PARAMS,
                            compressibleDiagnostics, compressibleTimestep,
                            configureCompressible, paramExtraData)
-from .common import WALL_PARAMS, buildWalledBox, circleSDF, walledDomainBounds
+from .common import configureReflected, finishWallSystem, WALL_PARAMS, buildWalledBox, circleSDF, walledDomainBounds
 from ..common.plotting import Field, particlePlot
 
 __all__ = ['bowShockCase', 'bowShockStates']
@@ -56,6 +56,15 @@ def _centre(ctx: RunContext, t: float):
 def configureScheme(ctx: RunContext) -> None:
     walledDomainBounds(ctx, *_box(ctx))
     configureCompressible(ctx)
+    representation = ctx.param('wallRepresentation', 'sampled')
+    if representation not in ('sampled', 'reflected'):
+        raise ValueError("wallRepresentation must be 'sampled' or 'reflected'")
+    if representation == 'reflected':
+        lo, hi = _box(ctx)
+        start, radius = (ctx.param('startX'), ctx.param('startY')), ctx.param('radius')
+        if not (radius > 0 and all(a + radius < c < b - radius for a, c, b in zip(lo, start, hi))):
+            raise ValueError('The disc needs a positive radius and must start strictly inside the box')
+        configureReflected(ctx)
 
 
 def buildSystem(ctx: RunContext):
@@ -67,14 +76,27 @@ def buildSystem(ctx: RunContext):
     def stateAt(x):
         return (torch.full_like(x[:, 0], rho0), torch.full_like(x[:, 0], p0), torch.zeros_like(x))
 
+    def solidSDF(x):
+        return circleSDF(x, start, R)
+
+    if ctx.param('wallRepresentation', 'sampled') == 'reflected':
+        from ...configurations.rigidBody import BCType
+        from ..common.weaklyCompressible import attachElementObstacles
+
+        system = buildWalledBox(ctx, lo, hi, stateAt, solidSDF=solidSDF, sampleWalls=False)
+        halfSize = (0.5 * ctx.spec.L, 0.5 * ctx.param('height'))
+        obstacles = (('boxContainer', halfSize, (halfSize[0], 0.0)), ('circle', R, start))
+        system.state = attachElementObstacles(system.state, obstacles, wallKind=BCType.freeSlip)
+        system.state.bodyVelocities[1, 0] = e['U']
+        return finishWallSystem(ctx, system)
+
     def wallVelocity(x):
         # rows of the cylinder move, rows of the box do not
         v = torch.zeros_like(x)
         v[:, 0] = torch.where(circleSDF(x, start, R + 1e-6) <= 0, e['U'], 0.0).to(x.dtype)
         return v
 
-    return buildWalledBox(ctx, lo, hi, stateAt, solidSDF=lambda x: circleSDF(x, start, R),
-                          wallVelocity=wallVelocity)
+    return buildWalledBox(ctx, lo, hi, stateAt, solidSDF=solidSDF, wallVelocity=wallVelocity)
 
 
 def diagnostics(ctx: RunContext, state) -> Dict[str, float]:
@@ -141,8 +163,13 @@ bowShockCase = registerCase(Case(
         startY=0.0,
         radius=0.1,
         probeRadius=2.5,
+        wallRepresentation='sampled',
         **WALL_PARAMS,
     ),
+    parameterDefinitions={
+        'wallRepresentation': Parameter('string', 'Gas wall representation.', 'wall',
+                                        choices=('sampled', 'reflected')),
+    },
 ))
 
 
