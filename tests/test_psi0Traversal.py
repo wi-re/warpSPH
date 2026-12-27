@@ -23,9 +23,9 @@ def test_psi0AndOmegaAgreeAcrossTraversals(dim, periodic):
     dev = torch.device('cuda')
     pos, sup, n, dom, dx = generateNeighborTestData(14 if dim == 3 else 30, 30, dim, periodic, dev)
     g = torch.Generator().manual_seed(1)
-    pos = pos + 0.2 * dx * (torch.rand(pos.shape, generator=g) - 0.5).to(dev)
-    st = ParticleState(positions=pos, supports=sup, masses=torch.ones(n, device=dev) * dx ** dim,
-                       densities=torch.ones(n, device=dev), kinds=torch.zeros(n, dtype=torch.int32, device=dev))
+    pos = pos + 0.2 * dx * (torch.rand(pos.shape, dtype=pos.dtype, generator=g) - 0.5).to(dev)
+    st = ParticleState(positions=pos, supports=sup, masses=pos.new_ones(n) * dx ** dim,
+                       densities=pos.new_ones(n), kinds=torch.zeros(n, dtype=torch.int32, device=dev))
     props = OperationProperties(kernel=KernelFunctions.B7, supportMode=SupportScheme.Gather)
     adj = buildVerletList(st, dom, verletScale=1.0, supportMode=SupportScheme.Gather)
     grid = buildCompactHashMap(pos, pos, sup, sup, dom.periodic, dom, SupportScheme.Gather, n + 1)
