@@ -90,9 +90,12 @@ def test_failure_cleanup_preserves_primary_error_and_attempts_every_resource(mon
     class File:
         def close(self):
             events.append('file');raise OSError('file close failed')
-    ctx=SimpleNamespace(device=torch.device('cpu'),scratch={'trajectoryFile':File()})
+    ctx = SimpleNamespace(case=object(), spec=object(), device=torch.device('cpu'),
+                          scratch={'trajectoryFile': File()})
     monkeypatch.setattr(module,'prepareContext',lambda *a:ctx)
-    def fail(*a):raise primary
+    def fail(prepared, case, spec, *args):
+        assert prepared is ctx and case is ctx.case and spec is ctx.spec
+        raise primary
     monkeypatch.setattr(module,'_runContext',fail)
     monkeypatch.setattr(module,'_closeProgress',lambda ctx:events.append('progress'))
     def drain():
