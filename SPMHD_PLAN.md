@@ -1,9 +1,39 @@
 # Smoothed particle magnetohydrodynamics
 
-## Current decision, 26 December 2026
+## CUDA benchmark integration, 27 December 2026
 
-Keep the work experimental on `codex/spmhd`. The user requested a separate
-worktree on 22 December, a literature survey first and Sol subagents for
+The user approved completing the integration checks and merging into
+local `dev`. Revision `42fee739` incorporates the shared CRK changes at
+`73fca9ea`. Revision `4c708132` registers the supported scheme under
+[`schemes/magnetic`](src/warpSPH/schemes/magnetic/spmhd.py) and moves 11
+operator and graph test modules into normal discovery. Existing hydrodynamic
+defaults are unchanged.
+
+**Supported scope.** The [CUDA benchmark interface](docs/mhd_scaffolding.md#support-and-reference-limits)
+covers fresh runs in the prescribed particle order for 14 families and
+137 named presets. The reference solver and parameters belong to each
+preset. Full comparisons require FP64. The earlier short graph and eager
+checks covered all presets. In the [35 full comparisons](#runner-discrepancies-and-performance-26-december-2026),
+31 passed every check. Three differed only in an inactive timestep bound.
+Planar Brio–Wu remains a diagnostic with strict clock, rate and state misses.
+The [central wave controls](#startup-and-central-shock-26-december-2026)
+give no reason to change the scheme or relax the comparison. Restart,
+particle reordering and arbitrary 3D setups remain outside this scope.
+
+**Integration checks.** The [local evidence](reports/spmhd/merge27/README.md)
+records 211 FP32 and 212 FP64 magnetic checks, 316 comparison-tool checks,
+176 shared operator and graph checks, and 184 integration checks. Both
+FP64-only PESPH gradient checks passed separately. The first integration
+pass exposed a stale failure-cleanup fixture after the shared runner began
+forwarding the prepared case and spec. The fixture now verifies both
+objects before raising the intended allocation error. Cleanup behavior
+and the numerical model are unchanged. The documented Orszag–Tang
+configuration and import checks passed. The full repository suite was
+collected only. This integration used the existing external trajectories.
+
+## Experimental scope through 26 December 2026
+
+The user requested a separate worktree on 22 December, a literature survey first and Sol subagents for
 implementation and derivation. Experimental work can continue between
 reviews. The 23 December decision was to reproduce a complete established
 method before combining choices. On 25 December the user selected the
@@ -17,7 +47,7 @@ Revision `6286c656` removes the previous solver paths. It retains the
 independent reference readers, original input decks, continuum checks
 and validation criteria. The [implementation guide](docs/mhd_scaffolding.md)
 maps each equation and driver to its owner. The [normal runner integration](#normal-runner-integration-26-december-2026)
-adds experimental cases only in this worktree. Existing solver defaults are unchanged.
+first exposed the cases in the experimental worktree. Existing solver defaults are unchanged.
 
 On 26 December the user clarified the deliverable. Reproduce the behavior
 of existing implementations in warpSPH with the published or explicitly

@@ -25,7 +25,7 @@ the retained evidence, not blanket qualification. Follow owner-plan limits.
 
 | Plan | State | Kind | Next step / limitation | Last worked | Last surveyed |
 |---|---|---|---|---|---|
-| [Smoothed particle magnetohydrodynamics](SPMHD_PLAN.md) | Experimental | ambitious | [Runner and shock follow-up](SPMHD_PLAN.md#startup-and-central-shock-26-december-2026) measured 63% and 49% lower 2D/3D plot setup on plotting branch `915bf17`. Brio–Wu remains a strict trajectory miss. | 2026-12-26 | 2026-12-27 |
+| [Smoothed particle magnetohydrodynamics](SPMHD_PLAN.md) | CUDA benchmarks integrated | ambitious | [14 families and 137 presets](SPMHD_PLAN.md#cuda-benchmark-integration-27-december-2026) on local dev. Planar Brio–Wu remains a strict trajectory miss. | 2026-12-27 | 2026-12-27 |
 | [Forget your memory](DENSITY_MEMORY_PLAN.md) | Shear dataset and first fit complete | ambitious | One-frame Δv fit 99.01%; verified particle-frame equivariance. Cross-frame skill varies by launch. | 2026-12-14 | 2026-12-14 |
 | [Reference dataset for verification and training](REFERENCE_DATASET_PLAN.md) | 1D acoustic and Sod samples verified | ambitious | Review generator run settings before regenerating. Extend the two exact setups to a cross-scheme refinement matrix. | 2026-12-18 | 2026-12-18 |
 | [DualSPHysics reference scheme](DUALSPHYSICS_PLAN.md) | In progress | practical | DDT gradients verified on CPU and CUDA. Contact impulse and stage, density fit, inactive-wall mass and accepted wall state remain open. | 2026-12-19 | 2026-12-14 |
@@ -66,39 +66,72 @@ with their examples.
 
 ## Current user decisions
 
+- On 27 December 2026, the user approved completing the [SPMHD integration checks](SPMHD_PLAN.md#cuda-benchmark-integration-27-december-2026) and merging the CUDA benchmark feature into local dev.
+
 - On 27 December 2026, the user approved [merging the reviewed turbulence changes into local dev](DRIVEN_TURBULENCE_PLAN.md). The common CRK configuration remains opt-in.
+
 - On 26 December 2026, the user requested [syncing local dev with main](DRIVEN_TURBULENCE_PLAN.md) before integrating the turbulence changes.
+
 - On 26 December 2026, the user requested [thermal attribution and a merge-readiness review](DRIVEN_TURBULENCE_PLAN.md), including rule adherence, style, case use and duplicate implementations.
 - On 26 December 2026, the user approved the [matched 128² refinement](DRIVEN_TURBULENCE_PLAN.md) with separate momentum and velocity diagnostics.
 - On 26 December 2026, the user scoped [remaining performance work](DRIVEN_TURBULENCE_PLAN.md) to compatible energy, then a return to turbulence physics.
+
 - On 26 December 2026, the user requested [matched FP32 and FP64 Gresho measurements](DRIVEN_TURBULENCE_PLAN.md) to distinguish arithmetic costs from memory costs.
+
 - On 26 December 2026, the user approved the [Gresho pressure and 512² refinement checks](DRIVEN_TURBULENCE_PLAN.md) before changing the solver.
+
 - On 26 December 2026, the user requested [further Gresho refinement](DRIVEN_TURBULENCE_PLAN.md) to check for a fortuitously accurate coarse state before drawing convergence conclusions.
+
 - On 26 December 2026, the user requested [matched Gresho initial conditions](DRIVEN_TURBULENCE_PLAN.md) and error comparisons relative to physical accuracy. Agreement between two large failures carries little weight.
+
 - On 26 December 2026, the user prioritized working physics in the [driven CRKSPH comparison](DRIVEN_TURBULENCE_PLAN.md). Match Spheral parameters per case when useful for reference tests. Keep those controls distinct from the general setup.
+
 - On 26 December 2026, the user requested a separate plotting-library branch to investigate and reduce startup cost.
+
 - On 26 December 2026, the user requested continued SPMHD investigation and an explanation of startup cost.
+
 - On 26 December 2026, the user directed investigation of the five SPMHD reference differences before runner performance.
+
 - On 26 December 2026, the user requested normal runner integration, magnetic visualization and removal of duplicate execution machinery in the experimental SPMHD worktree.
+
 - On 26 December 2026, the user directed work through the SPMHD plan, starting with the pinned Phantom 3D waves.
+
 - On 26 December 2026, the user clarified that SPMHD success means matching existing implementations at each case’s published or specified settings. A universal parameter set is optional and new scheme development is out of scope.
+
 - On 26 December 2026, the user agreed to keep native Warp arithmetic and prioritize physical accuracy and convergence, retaining strict vortex comparisons as diagnostics.
+
 - On 25 December 2026, the user prioritized [cross-case physical tests](DRIVEN_TURBULENCE_PLAN.md) and a Spheral initial-noise control. Individual chaotic trajectory agreement is not a qualification gate.
+
 - On 25 December 2026, the user requested one [CRKSPH default for new problems](DRIVEN_TURBULENCE_PLAN.md) without case-specific hyperparameter tuning. Physical inputs and required physics modules such as MHD may vary.
+
 - On 25 December 2026, the user approved the [driven turbulence support comparison](DRIVEN_TURBULENCE_PLAN.md) and asked which Spheral CRKSPH choices apply across cases.
+
 - On 25 December 2026, the user requested all four [Spheral checks](DRIVEN_TURBULENCE_PLAN.md) in order. Compare pressure, artificial viscosity and compatible thermal work, then run short identically forced trajectories.
+
 - On 25 December 2026, the user prioritized matching established modern SPH schemes for [driven turbulence](DRIVEN_TURBULENCE_PLAN.md). After the literature survey the user preferred Spheral for direct comparisons. Keep SPH-EXA as published context and defer its 3D benchmark.
+
 - On 25 December 2026, the user agreed to retain the strict vortex comparison as a diagnostic, establish reference sensitivity for late times and investigate high GPU activity counts.
+
 - On 25 December 2026, the user directed the SPMHD rewrite to reuse existing base implementations throughout, then repeat the measurements.
+
 - On 25 December 2026, the user rejected the CPU MHD implementations and directed a fresh Warp GPU implementation with the existing module, scheme and state split. Prior solver results do not qualify it.
+
 - On 25 December 2026, the user directed multidimensional MHD verification in the separate experimental worktree, aiming for a broad benchmark set and a common configurable solver before a later merge.
+
 - On 25 December 2026, the user directed continuous SPMHD verification with intermediate comparisons and subagents for larger extensions.
+
 - On 25 December 2026, the user requested an executable-to-implementation SPMHD benchmark comparison using the pinned NDSPMHD plan.
+
 - On 24 December 2026, the user approved the [512² driven turbulence startup comparison](DRIVEN_TURBULENCE_PLAN.md) for seed 5678 at CFL 0.15 through t=4.
+
 - On 23 December 2026, the user approved the [driven turbulence resolution comparison](DRIVEN_TURBULENCE_PLAN.md) in a separate worktree, with both forcing bands and three seeds through t=10.
+
 - On 23 December 2026, the user requested a complete single-method SPMHD reproduction and comparison with published results before combining schemes.
+
 - On 22 December 2026, the user directed the SPMHD work to use Sol subagents for the main implementation and derivations.
+
 - On 22 December 2026, the user authorized continued investigation on separate experimental worktrees without review after each step.
+
 - On 22 December 2026, the user requested a separate worktree for a literature-first SPH magnetohydrodynamics investigation, implementation, validation and examples.
 
 - On 20 December 2026, the user chose a Core-only 0.8.1 PyPI patch and GitHub fixes for the release workflow failures.
