@@ -48,6 +48,106 @@ booleans are not integers, strings are not automatically converted to numbers,
 non-finite numbers and unknown fields are rejected. With PyYAML, write scientific
 notation as `1.0e-3`, not `1e-3` (which YAML 1.1 reads as a string).
 
+## Shared CRKSPH settings
+
+Set `solver.commonDefaults` to true for the same CRKSPH numerics across
+compressible cases. For example, this complete run document uses the
+registered physical inputs for Sod.
+
+```yaml
+schemaVersion: 1
+case: sod
+simulation:
+  nx: 256
+solver:
+  scheme: CRKSPH
+  commonDefaults: true
+```
+
+Use the same solver block for `linearWave`, `drivenTurbulence` or a new
+CRKSPH case. Change physical inputs, resolution, geometry, boundary conditions
+and output settings as needed. The equivalent Python selection is
+`RunConfiguration('sod', solver={'scheme': 'CRKSPH', 'commonDefaults': True})`.
+Use `.prepare()` to inspect the resolved settings without advancing time.
+
+The shared setup uses B7, a compact radius target of four particle spacings,
+kernel-mean symmetric pair support, one Owen lattice update per stage,
+fresh explicit midpoint stages and adaptive CFL 0.15. It keeps
+the native CRKSPH density, limiter, viscosity and compatible work policies.
+The runner recomputes the initial step after the case sets up the physical
+state and updates it after each accepted step. Case-specific physical
+limits, including the driven box's forcing and cooling constraints, remain
+active. Time bounds such as `maxDt` use the units of the problem.
+
+For a cold inflow, sound speed alone can permit two particles to cross in
+one step. The common clock also limits relative motion. For compact support
+radius `R` and velocity `v`, the extra upper bound is
+`CFL * min(R) / (n_h * norm(max(v) - min(v)))`, using componentwise
+velocity extrema. Uniform translation cancels. The global bound can restrict
+distant particles with no interacting pair between them. Use the run settings
+`simulation.minDt` and `simulation.maxDt` to bound the step. Set `minDt`
+small enough to resolve both signals. If both signals vanish, the clock
+uses `maxDt` subject to the usual growth cap. The runtime configuration
+defaults to `dtGrowthFactor = 1.1`. The run document does not expose
+that field.
+
+The common profile uses the raw midpoint energy predictor unless the run
+explicitly requests `solver.crkEnergyPredictor: compatible`. Both use native
+compatible pair work for the final update. Reported pressure, entropy and
+sound speed use the accepted internal energy and stored density. These
+diagnostics alone cannot establish that the intermediate stages were positive.
+Other conflicting numerical overrides raise an error. Use a versioned document
+or explicit runner keyword arguments to distinguish a requested value from
+a legacy `CaseSpec` default. The runner checks the solver again after
+sampling. Existing runs without this opt-in retain their case settings.
+Configuration checks establish which method runs. Physical accuracy still
+requires resolution and problem-specific validation.
+
+For small perturbations use a common FP64 reference across the comparison.
+The [example document](../examples/configuration/commonCRKSPH.yaml) sets
+`simulation.precision` before the CLI initializes the runtime. With Python,
+call `warpSPHBootstrap.bootstrap(precision='float64')` before importing
+warpSPH. The shared option does not change precision in a running process.
+A wave of amplitude 10⁻⁶ on a unit background can lose its phase and
+amplitude in FP32 even when total energy is conserved.
+
+## Cold converging flow
+
+The [Noh example](../examples/configuration/nohCompatibleCRKSPH.yaml)
+selects the existing compatible pair-work predictor for the midpoint as well.
+It uses the periodic one-dimensional case with a small positive specific
+internal energy of 10⁻⁸. The predictor is experimental and requires fresh
+midpoint stages. The driven source model currently requires the raw predictor.
+
+```sh
+python -m warpSPHRun --config examples/configuration/nohCompatibleCRKSPH.yaml
+```
+
+## Equal-spacing two-gas contact
+
+The [two-gas contact example](../examples/configuration/twoGasContactCRKSPH.yaml)
+uses CRKSPH with `crkDensityPolicy: sameMaterial` and `crkEvolution: summation`.
+Both gases start at rest with pressure 1, densities 1 and 0.25, and the same
+particle spacing. The density sum uses neighbors of the same material.
+The example selects its numerical settings explicitly because the common
+preset fixes the legacy density policy.
+
+```bash
+python -m warpSPHRun --config examples/configuration/twoGasContactCRKSPH.yaml
+```
+
+At nx 128 and 256 through t = 0.02, the equal-spacing test kept the peak
+pressure error below 5 × 10⁻⁷ and the peak spurious speed below 10⁻¹⁵.
+With `equalMass: true`, the same policy left local pressure and speed errors
+of about 0.355 and 0.0765 at both resolutions. The spacing jump left large
+local pressure forces even in a frozen control at uniform pressure, so the
+stationary equilibrium result is specific to equal spacing. These are two
+different particle layouts for the same continuum discontinuity. For a
+solver comparison, export one layout and initialize both solvers from the
+same particles, including masses, material labels and support radii. Score
+the peak errors against pressure 1 and velocity 0 on the same region and
+time interval. A similar large error in another code still fails this test.
+
 ## Document structure
 
 ```yaml
@@ -343,6 +443,44 @@ first heavy import. The existing `run(case, ...)`, CaseSpec, case hooks and flat
 configuration files remain usable. Existing arbitrary case-specific experiments
 are not silently subjected to a partly migrated schema; opt into the strict
 contract through RunConfiguration or a versioned file.
+
+## Mach 0.1 Gresho vortex with CRKSPH
+
+The [Gresho Python example](../examples/configuration/greshoCRKSPH.py)
+reproduces the 64² FP64 Spheral parameter control in warpSPH. It uses
+QuinticSpline, a support radius target of 4.53 particle spacings, CFL 0.25,
+and the native fresh midpoint stages. The CRK viscosity test uses kernel
+scale 3.0 and one-sided work, with the monotone pair-velocity clamp disabled.
+The case adds a uniform pressure offset to reach nominal Mach 0.1, rebuilds
+the thermodynamic state, and recomputes the acoustic timestep from the new
+sound speed.
+
+From the repository root in the `warp` environment:
+
+```bash
+PYTHONPATH=src:scripts python examples/configuration/greshoCRKSPH.py --check-only
+PYTHONPATH=src:scripts python examples/configuration/greshoCRKSPH.py --output reports/gresho-crksph
+```
+
+The first command samples particles on CPU and reports the initial Mach number
+and timestep. The GPU run publishes accepted steps to the viewer and writes
+VisPy video and state checkpoints under the output directory. Use `--nx`
+to change resolution and give each run a new output directory.
+
+For an independent reference run, import the same initial particle arrays
+and verify the physical support radii after converting to inverse smoothing
+tensors. The matched quintic has extent 3 in Spheral coordinates, hence
+`H = (3 / R) I` for compact radius `R`. The example retains warpSPH's
+native partition of compatible pair work and raw midpoint predictor.
+
+Compare each run to the steady analytic solution at the same physical
+times, using the actual particle radii. Check the radial and tangential
+velocity errors, kinetic energy and positivity separately. Recompute
+pressure from accepted density and internal energy. For this low-Mach
+case, normalize its RMS error by the pressure variation that supports
+the vortex, `3 + 4 ln(2) − 5` (about 0.773). Normalization by the large
+background pressure hides damage to the balance. A complete trajectory
+or an accurate total energy alone does not establish a steady vortex.
 
 ## Reproducibility and discovery
 

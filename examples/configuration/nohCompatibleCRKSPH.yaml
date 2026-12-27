@@ -1,0 +1,20 @@
+schemaVersion: 1
+case: noh
+simulation:
+  nx: 256
+  precision: float64
+  tLimit: 0.6
+  plot: true
+  video: true
+  plotBackend: vispy
+  show: false
+  progress: true
+  exportRoot: outputs/noh-compatible-crksph
+  stallProgress: 0.001
+  velocityAlarmPlotInterval: 1
+params:
+  uAmbient: 1.0e-8
+solver:
+  scheme: CRKSPH
+  commonDefaults: true
+  crkEnergyPredictor: compatible

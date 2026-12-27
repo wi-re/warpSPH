@@ -330,19 +330,27 @@ class CompSPHSystem(BaseIntegrationSystem):
         else:
             self.state.densities = self.state.crkMassDensities
 
-        # Compressible system specific attributes (internal eneryg is integrated)
-        self.state.totalEnergies.copy_(lastState.totalEnergies)
-        self.state.entropies.copy_(lastState.entropies)
-        self.state.pressures.copy_(lastState.pressures)
-        self.state.soundspeeds.copy_(lastState.soundspeeds)
+        # Compatible pair work changes u after the last RHS. The common CRK
+        # profile reports thermodynamics of the accepted state. Sourced
+        # systems already refresh these fields after applying their work.
+        if getattr(schemeConfig, 'commonDefaults', False) and self.sourceTerms is None:
+            from ..modules.eos import refreshEOS
+            s = self.state
+            refreshEOS(s, schemeConfig)
+            s.totalEnergies = s.masses * (s.internalEnergies + .5 * s.velocities.square().sum(-1))
+        else:
+            self.state.totalEnergies.copy_(lastState.totalEnergies)
+            self.state.entropies.copy_(lastState.entropies)
+            self.state.pressures.copy_(lastState.pressures)
+            self.state.soundspeeds.copy_(lastState.soundspeeds)
+            if getattr(schemeConfig, 'materials', None) is not None:
+                from ..modules.eos import refreshEOS
+                refreshEOS(self.state, schemeConfig)
 
         # Information for artificial viscosity switches
         self.state.divergence.copy_(lastState.divergence)
         self.state.alpha0s.copy_(lastState.alpha0s)
         self.state.alphas.copy_(lastState.alphas)
-        if getattr(schemeConfig, 'materials', None) is not None:
-            from ..modules.eos import refreshEOS
-            refreshEOS(self.state, schemeConfig)
         if self.sourceTerms is not None:
             from ..modules.forcing.primitive import finishSources
             finishSources(self, initialState, updateValues, weights, dt, schemeConfig,

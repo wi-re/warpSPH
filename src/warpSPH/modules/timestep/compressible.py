@@ -1,7 +1,10 @@
 """Adaptive timestep for the (fully) compressible system.
 
 Computes the CFL-limited timestep from the minimum sound-crossing time over
-the current sound speeds (via the ideal-gas EOS) and smoothing lengths,
+the current sound speeds (via the ideal-gas EOS) and smoothing lengths.
+Shared CRKSPH also bounds the time for particles to approach across one
+nominal spacing using a Galilean-invariant upper bound on pair speed.
+The result is
 clamped to `[config.minDt, config.maxDt]` and to at most
 `config.dtGrowthFactor` times the previous `dt`. Falls back to the
 caller-supplied fixed `dt` (raising if none given) when `config.adaptiveDt`
@@ -35,10 +38,18 @@ def computeTimestep(
         # The initial state contains density and pressure
         # we can get the internal energies for each state via the gas EOS
         u = system.state.internalEnergies
-        # c_s = system.soundspeeds.max()            
-        _, _, _, c_s = evaluateEOS(
-            system.state.densities, system.state.materials, compParams,
-            u=system.state.internalEnergies)
+        rho = system.state.densities
+        commonCRK = getattr(compParams, 'commonDefaults', False)
+        cold = None
+        if commonCRK and any(x.requires_grad or torch.autograd.forward_ad.unpack_dual(x).tangent is not None
+                             for x in (u, rho)):
+            # The sound-speed derivative is singular at zero energy. Restore
+            # the zero sound speed after evaluating a safe EOS input.
+            cold = u == 0
+            u = u.masked_fill(cold, 1.)
+        _, _, _, c_s = evaluateEOS(rho, system.state.materials, compParams, u=u)
+        if cold is not None:
+            c_s = c_s.masked_fill(cold & torch.isfinite(c_s), 0.)
 
 
         # print(f"Initial internal energy: u (min: {u.min()}, max: {u.max()}, mean: {u.mean()})")
@@ -61,8 +72,20 @@ def computeTimestep(
         xi = float(sphKernel_xi(config.kernel.value, config.dim))
         # xi = 1
 
+        if commonCRK:
+            # The velocity box diagonal bounds every pair's velocity difference
+            # without a neighbor traversal. R/n_h is the nominal particle spacing
+            # for compact support R. Retain the existing acoustic limit.
+            velocity = system.state.velocities
+            relativeSpeed = torch.linalg.vector_norm(velocity.amax(dim=0) - velocity.amin(dim=0))
+            signal = torch.maximum(c_s.max() * xi, relativeSpeed * config.n_h)
+            noSignal = signal == 0
+            acousticOrMotion = targetCFL * h / signal.masked_fill(noSignal, 1.)
+            bounded = acousticOrMotion.masked_fill(noSignal, config.maxDt).clamp(
+                min=config.minDt, max=config.maxDt)
+            return bounded if dt is None else bounded.clamp_max(config.dtGrowthFactor * dt)
+
         dt_cfl_left = targetCFL * h / (c_s * xi)
-        # dt_cfl_right = targetCFL * h / (c_s + h * xi)
         initial_dt = torch.min(dt_cfl_left)
         if initial_dt < config.minDt:
             print(f"Warning: initial dt {initial_dt.item()} is less than minDt {config.minDt}. Clamping to minDt.")
